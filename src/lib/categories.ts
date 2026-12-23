@@ -1,6 +1,6 @@
 import type { Category } from "@/types";
 
-export const HOME_CATEGORY_COUNT = 3;
+export const HOME_CATEGORY_COUNT = 4;
 
 export function shuffleCategories<T>(items: readonly T[]) {
   const next = [...items];

@@ -7,9 +7,18 @@ import { ServiceWorkerRegister } from "@/components/layout/ServiceWorkerRegister
 import { WebVitals } from "@/components/layout/WebVitals";
 import { getSetting } from "@/lib/admin/settings";
 import { resolveStoreCurrency } from "@/lib/calculator";
-import { getAllCategories, getNavCategories, getSiteContent } from "@/lib/data";
+import {
+  getAllCategories,
+  getActiveCampaignDisplay,
+  getNavCategories,
+  getSiteContent,
+} from "@/lib/data";
 import { filterNavCategories, navPriorityRank } from "@/lib/catalog/nav-visibility";
-import type { NavCategory } from "@/types";
+import type {
+  NavCategory,
+  PromoStripData,
+  SiteContentData,
+} from "@/types";
 
 /**
  * Mobile category rail order: Accessories leads the rail, then the Solar
@@ -35,14 +44,47 @@ function mobileCategoryRail(categories: Awaited<ReturnType<typeof getAllCategori
   }));
 }
 
+/**
+ * Landing promo-strip copy: active campaign banner when enabled, otherwise
+ * the hero headline. The retired sale-strip copy is intentionally never used.
+ */
+function buildPromoStrip(
+  content: SiteContentData,
+  campaign: Awaited<ReturnType<typeof getActiveCampaignDisplay>>,
+): PromoStripData {
+  const banner = campaign?.storefront;
+  if (banner?.bannerEnabled) {
+    const message = [banner.bannerTitle.trim(), banner.bannerSubtitle.trim()]
+      .filter(Boolean)
+      .join(" — ");
+    if (message) {
+      return {
+        message,
+        ctaLabel: banner.bannerCtaLabel.trim() || "Shop now",
+        ctaHref: banner.bannerCtaHref || "/search",
+      };
+    }
+  }
+
+  return {
+    message: [content.hero.titleStrong, content.hero.titleLight]
+      .filter(Boolean)
+      .join(" "),
+    ctaLabel: content.hero.cta.label,
+    ctaHref: content.hero.cta.href,
+  };
+}
+
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
-  const [content, general, contact, navCategories, allCategories] = await Promise.all([
+  const [content, general, contact, navCategories, allCategories, campaign] = await Promise.all([
     getSiteContent(),
     getSetting("general"),
     getSetting("contact"),
     getNavCategories(),
     getAllCategories(),
+    getActiveCampaignDisplay(),
   ]);
+  const promoStrip = buildPromoStrip(content, campaign);
 
   // Res.cloudinary.com serves every product/category image; warming the
   // connection before the first image request saves DNS + TCP + TLS round
@@ -77,6 +119,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
         contact={contact}
         categories={navCategories}
         mobileCategories={mobileCategoryRail(allCategories)}
+        promoStrip={promoStrip}
       />
       <main className="flex-1">{children}</main>
       <ServiceWorkerRegister />

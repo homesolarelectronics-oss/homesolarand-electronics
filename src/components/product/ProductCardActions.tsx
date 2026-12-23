@@ -106,7 +106,7 @@ export function ProductCardBuyRow({
         onClick={addToCart}
         disabled={outOfStock || product.price == null}
         aria-label="Add to cart"
-        className="flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] border-2 border-[#0B1F3A] bg-[#0B1F3A] px-3 text-[13px] font-semibold text-white transition-colors duration-150 pointer-fine:hover:bg-[#071527] active:bg-[#071527] disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 sm:shrink-0 sm:px-0 sm:text-[0px] lg:rounded-[10px] lg:border-[#B45309] lg:bg-[#D97706] lg:pointer-fine:hover:bg-[#F59E0B] lg:active:bg-[#B45309]"
+        className="flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] border-2 border-[#0B1F3A] bg-[#0B1F3A] px-3 text-[13px] font-semibold text-white transition-colors duration-150 pointer-fine:hover:bg-[#071527] active:bg-[#071527] disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 sm:shrink-0 sm:px-0 sm:text-[0px] lg:rounded-[10px] lg:border-amber lg:bg-amber lg:pointer-fine:hover:bg-amber-deep lg:active:bg-amber-ink"
       >
         {status === "added" ? (
           <>
@@ -115,7 +115,7 @@ export function ProductCardBuyRow({
           </>
         ) : (
           <>
-            <ShoppingCartPlus className="h-[18px] w-[18px]" strokeWidth={1.8} />
+            <ShoppingCartPlus className="h-[18px] w-[18px]" strokeWidth={2.5} />
             <span className="sm:hidden">Add in Cart</span>
           </>
         )}

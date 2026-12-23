@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CampaignBanner } from "@/components/home/CampaignBanner";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "@/components/product/ProductCard";
 import type { Product, SiteContentData } from "@/types";
 
@@ -41,7 +42,20 @@ export function SolarBestSellingPanel({
   const [total, setTotal] = useState(initialProducts.length);
   const [loading, setLoading] = useState(false);
 
+  const categoryLinks = useMemo(
+    () => [
+      { id: "all", slug: "", name: "Solar System Products" },
+      ...categories.map((category) => ({ id: category.id, slug: category.slug, name: category.name })),
+    ],
+    [categories],
+  );
+
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const hasMultipleCategories = categoryLinks.length > 1;
+
+  // Show unified nav when there are multiple categories (we know these have many products)
+  // The pagination total will be updated from the API on first page change
+  const showBottomNav = hasMultipleCategories;
 
   const loadCategory = useCallback(async (slug: string | null, targetPage: number) => {
     setLoading(true);
@@ -66,7 +80,7 @@ export function SolarBestSellingPanel({
   }, []);
 
   // When the page is opened on a category hash, load that category's page one
-// (deferred so the effect body itself performs no state updates).
+  // (deferred so the effect body itself performs no state updates).
   const initialSlug = selectedSlug;
   useEffect(() => {
     if (!initialSlug) return;
@@ -80,14 +94,6 @@ export function SolarBestSellingPanel({
       void loadCategory(slug, 1);
     },
     [loadCategory],
-  );
-
-  const categoryLinks = useMemo(
-    () => [
-      { id: "all", slug: "", name: "Solar System Products" },
-      ...categories.map((category) => ({ id: category.id, slug: category.slug, name: category.name })),
-    ],
-    [categories],
   );
 
   const isActive = (slug: string) => selectedSlug === (slug || null);
@@ -133,6 +139,10 @@ export function SolarBestSellingPanel({
       );
     });
 
+  const goToPage = useCallback((targetPage: number) => {
+    void loadCategory(selectedSlug, targetPage);
+  }, [selectedSlug, loadCategory]);
+
   return (
     <div className="flex flex-col gap-4">
       {/* Mobile access to the same hierarchy, above the cards. */}
@@ -177,29 +187,30 @@ export function SolarBestSellingPanel({
         </div>
       </div>
 
-      {total > PAGE_SIZE ? (
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-[12px] text-muted">
+      {/* Page navigation row: full-width white bar with chevrons + page number */}
+      {showBottomNav && pages > 1 ? (
+        <div className="flex items-center justify-center gap-4 bg-white border-t border-line px-4 py-3 lg:px-6">
+          <button
+            type="button"
+            onClick={() => goToPage(page - 1)}
+            disabled={page <= 1 || loading}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-navy shadow-sm transition-colors enabled:hover:border-brand enabled:hover:text-brand enabled:hover:shadow-[0_4px_12px_rgba(11,31,58,0.12)] disabled:opacity-40 disabled:shadow-none"
+            aria-label="Previous page"
+          >
+            <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+          </button>
+          <p className="text-[12px] font-medium text-muted whitespace-nowrap">
             Page {page} of {pages}
           </p>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => void loadCategory(selectedSlug, page - 1)}
-              disabled={page <= 1 || loading}
-              className="inline-flex h-9 items-center rounded-[4px] border border-line px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink transition-colors enabled:hover:border-brand enabled:hover:text-brand disabled:opacity-40"
-            >
-              Previous
-            </button>
-            <button
-              type="button"
-              onClick={() => void loadCategory(selectedSlug, page + 1)}
-              disabled={page >= pages || loading}
-              className="inline-flex h-9 items-center rounded-[4px] bg-amber px-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-navy transition-colors enabled:hover:bg-amber-deep disabled:opacity-40"
-            >
-              Next
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => goToPage(page + 1)}
+            disabled={page >= pages || loading}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-amber text-navy shadow-[0_4px_12px_rgba(217,119,6,0.25)] transition-colors enabled:hover:bg-amber-deep enabled:hover:shadow-[0_6px_16px_rgba(217,119,6,0.35)] disabled:opacity-40 disabled:shadow-none"
+            aria-label="Next page"
+          >
+            <ChevronRight className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
+          </button>
         </div>
       ) : null}
     </div>

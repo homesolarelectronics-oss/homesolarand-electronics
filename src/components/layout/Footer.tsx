@@ -62,8 +62,8 @@ export function Footer({
               <Image
                 src={brand.logo}
                 alt={brand.name}
-                width={588}
-                height={111}
+                width={867}
+                height={177}
                 className="h-auto w-[200px] max-w-full sm:w-[260px] lg:w-[280px]"
               />
             </Link>

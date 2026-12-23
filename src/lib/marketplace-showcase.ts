@@ -87,8 +87,8 @@ const CATEGORY_ICONS: Record<string, string> = {
   sensors: "radio",
 };
 
-/** How many "Frequently searched" cards to show. */
-const FREQUENT_CARD_COUNT = 3;
+/** How many products feed the paged "Frequently searched" card group. */
+const FREQUENT_MAX_ITEMS = 12;
 
 /**
  * Fallback search terms when the catalogue cannot supply real products, so the
@@ -236,7 +236,7 @@ export function buildMarketplaceShowcase({
   // catalogue has no photographed product to offer.
   const pool = products.filter((product) => product.image);
   const frequentlySearched = pool.length
-    ? pool.slice(0, FREQUENT_CARD_COUNT).map((product) => frequentFromProduct(product))
+    ? pool.slice(0, FREQUENT_MAX_ITEMS).map((product) => frequentFromProduct(product))
     : FREQUENT_FALLBACKS;
 
   return {

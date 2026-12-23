@@ -13,7 +13,7 @@ export function FrequentCard({ item }: { item: ShowcaseFrequentItem }) {
       className="group/card flex h-full flex-col rounded-[12px] bg-tile p-4 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(11,31,58,0.12)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand lg:h-[380px] lg:p-5"
     >
       <p className="text-[19px] font-semibold leading-tight tracking-[-0.01em] text-ink">Frequently searched</p>
-      <p className="mt-1 text-[12px] text-muted">{item.label}</p>
+      <p className="mt-1 line-clamp-2 text-[12px] leading-4 text-muted">{item.label}</p>
 
       <div className="mt-3 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-[10px] bg-white">
         <div className="relative h-full w-full">

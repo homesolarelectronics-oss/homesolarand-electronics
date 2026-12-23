@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 /** Master brand logo shipped in `public/logo`. */
-const MASTER_LOGO = "/logo/solarhome-logo-mark.png";
+const MASTER_LOGO = "/logo/logoo.png";
 
 type Motivation = {
   heading: string;
@@ -58,8 +58,8 @@ export function AuthShell({
             <Image
               src={logo}
               alt={brandName}
-              width={1536}
-              height={1024}
+              width={867}
+              height={177}
               priority
               className="h-[44px] w-auto sm:h-[48px]"
             />

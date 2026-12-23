@@ -273,7 +273,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
   general: {
     storeName: "Solar Home System & Electronic",
     tagline: "Clean Energy. Save More.",
-    logo: "/logo/solarhome-logo-mark.png",
+    logo: "/logo/logoo.png",
     logoLight: "/logo/solarhome-logo-mark.png",
     favicon: "/favicon.ico",
     currency: "RWF",
@@ -318,9 +318,21 @@ export const DEFAULT_SETTINGS: SettingsMap = {
     taxRate: 0,
     payments: { cashOnDelivery: true, mobileMoney: false, card: false },
     trustBadges: [
-      { icon: "truck", title: "Free Shipping", subtitle: "On orders over RWF 50,000" },
-      { icon: "shield", title: "Cash on Delivery", subtitle: "Pay at your doorstep" },
-      { icon: "headset", title: "24/7 Customer Support", subtitle: "" },
+      {
+        icon: "badge-check",
+        title: "Verified Supplier",
+        subtitle: "Connect with manufacturers with verified production capabilities",
+      },
+      {
+        icon: "shield",
+        title: "Order protection",
+        subtitle: "Stay protected at every stage, from payment to after-sales",
+      },
+      {
+        icon: "factory",
+        title: "Factory-direct pricing",
+        subtitle: "Quality solar products at direct-from-factory prices",
+      },
     ],
     shippingNote: "Delivery within Kigali usually takes 1-2 business days.",
   },
@@ -398,7 +410,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
       address: "123 Renewable Energy Way, Kigali, RW",
       phone: "0783110111",
       email: "info@solarhometech.rw",
-      logo: "/logo/solarhome-logo-mark.png",
+      logo: "/logo/logoo.png",
       pricesIncludeVat: false,
       vatRate: 0,
     },

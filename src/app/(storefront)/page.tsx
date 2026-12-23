@@ -1,20 +1,19 @@
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import { BestSelling } from "@/components/home/BestSelling";
 import { Categories } from "@/components/home/Categories";
 import { Clients } from "@/components/home/Clients";
 import { Featured } from "@/components/home/Featured";
-import { Hero } from "@/components/home/Hero";
 import { InStock } from "@/components/home/InStock";
+import { LandingHero } from "@/components/home/LandingHero";
 import { Meet } from "@/components/home/Meet";
 import { PromoSlot } from "@/components/home/PromoSlot";
-import { SaleStrip } from "@/components/home/SaleStrip";
+import { TrustSection } from "@/components/home/TrustSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSetting } from "@/lib/admin/settings";
 import {
   getActiveCampaignDisplay,
   getAllCategories,
   getDynamicFeaturedProducts,
-  getDynamicHeroProductsByCategory,
   getDynamicSolarSystemBestSellers,
   getSiteContent,
 } from "@/lib/data";
@@ -22,7 +21,6 @@ import { buildOrganization, buildStore, buildWebSite } from "@/lib/jsonld/organi
 import { getStoreIdentity } from "@/lib/jsonld/store";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { filterNavCategories } from "@/lib/catalog/nav-visibility";
-import type { SiteContentData } from "@/types";
 
 export async function generateMetadata() {
   const [general, seo] = await Promise.all([getSetting("general"), getSetting("seo")]);
@@ -38,9 +36,8 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   const content = await getSiteContent();
-  const [allCategories, heroProducts, featured, campaign, store, solarBestSellers] = await Promise.all([
+  const [allCategories, featured, campaign, store, solarBestSellers] = await Promise.all([
       getAllCategories(),
-      getDynamicHeroProductsByCategory(),
       getDynamicFeaturedProducts(),
       getActiveCampaignDisplay(),
       getStoreIdentity(),
@@ -55,23 +52,22 @@ export default async function HomePage() {
   const solarCategories = visibleCategories
     .filter((category) => category.parentSlug === "solar-system")
     .map((category) => ({ id: category.id, slug: category.slug, name: category.name }));
-  // The hero banner rotates through shoppable categories only. The super
-  // categories (Solar System, Electronics) are groupings the business relies
-  // for structure, not shelves a shopper lands on, so they stay out of it.
-  const heroCategories = visibleCategories.filter((category) => Boolean(category.parentSlug));
-
-  const promos = campaignPromos(content, campaign);
+  // Electronics subcategories for the Featured panel (mirrors SolarBestSellingPanel).
+  const electronicsCategories = visibleCategories
+    .filter((category) => category.parentSlug === "electronics")
+    .map((category) => ({ id: category.id, slug: category.slug, name: category.name }));
 
   const sections = {
     hero: (
-      <Hero
+      <LandingHero
         key="hero"
         hero={content.hero}
-        categories={heroCategories}
-        productsByCategory={heroProducts}
+        searchPlaceholder={content.header.searchPlaceholder}
+        searchEnabled={content.header.searchEnabled}
       />
     ),
-    sale: <SaleStrip key="sale" sale={content.sale} campaign={campaign} />,
+    // The promotional sale strip has been retired from the homepage.
+    sale: null,
     promos: (
       // The marketplace showcase now fetches its data from an API route
       // so the page can be statically generated while the showcase stays dynamic.
@@ -92,7 +88,14 @@ export default async function HomePage() {
         solarCategories={solarCategories}
       />
     ),
-    featured: <Featured key="featured" content={content.featured} products={featured} />,
+    featured: (
+      <Featured
+        key="featured"
+        content={content.featured}
+        products={featured}
+        electronicsCategories={electronicsCategories}
+      />
+    ),
     inStock: <InStock key="inStock" title="Explore Products" />,
     meet: <Meet key="meet" meet={content.meet} campaign={campaign} />,
     clients: <Clients key="clients" clients={content.clients} />,
@@ -103,28 +106,19 @@ export default async function HomePage() {
       <JsonLd data={buildOrganization(store)} />
       <JsonLd data={buildWebSite(store)} />
       <JsonLd data={buildStore(store)} />
-      {content.sectionOrder.map((section) => sections[section] ?? null)}
+      {content.sectionOrder.map((section) => (
+        <Fragment key={section}>
+          {section === "inStock" ? (
+            <TrustSection
+              logo={content.header.logo}
+              brandName={store.name}
+              badges={content.settings.trustBadges}
+            />
+          ) : null}
+          {sections[section] ?? null}
+        </Fragment>
+      ))}
     </div>
-  );
-}
-
-function campaignPromos(content: SiteContentData, campaign: Awaited<ReturnType<typeof getActiveCampaignDisplay>>) {
-  if (!campaign?.storefront.bannerEnabled) return content.promos;
-
-  return content.promos.map((promo, index) =>
-    index === 0
-      ? {
-          ...promo,
-          eyebrow: campaign.storefront.bannerEyebrow || promo.eyebrow,
-          title: campaign.storefront.bannerTitle || promo.title,
-          discount: campaign.storefront.bannerSubtitle || promo.discount,
-          image: campaign.storefront.bannerImage || promo.image,
-          cta: {
-            label: campaign.storefront.bannerCtaLabel || promo.cta.label,
-            href: campaign.storefront.bannerCtaHref || promo.cta.href,
-          },
-        }
-      : promo,
   );
 }
 

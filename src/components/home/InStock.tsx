@@ -190,7 +190,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
 
   if (loading) {
     return (
-      <section id="in-stock" className="pt-16 lg:pt-[98px]">
+      <section id="in-stock" className="pt-10 lg:pt-14">
         <SectionTitleBand>{title}</SectionTitleBand>
         <div className="container-page">
           <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
@@ -205,7 +205,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
 
   if (!products.length) {
     return (
-      <section id="in-stock" className="pt-16 lg:pt-[98px]">
+      <section id="in-stock" className="pt-10 lg:pt-14">
         <SectionTitleBand>{title}</SectionTitleBand>
         <div className="container-page">
           <p className="mt-6 text-center text-[13px] text-muted">No in-stock products right now.</p>
@@ -449,7 +449,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
   );
 
   return (
-    <section id="in-stock" className="pt-16 lg:pt-[98px]">
+    <section id="in-stock" className="pt-10 lg:pt-14">
       <SectionTitleBand>{title}</SectionTitleBand>
       <div className="container-page">
         {view === "grid" ? (

@@ -218,6 +218,13 @@ export type CtaLink = {
   href: string;
 };
 
+/** Promo strip shown on the landing homepage header. */
+export type PromoStripData = {
+  message: string;
+  ctaLabel: string;
+  ctaHref: string;
+};
+
 export type SocialLink = {
   label: string;
   href: string;

@@ -43,7 +43,7 @@ export async function GET() {
           image: { $regex: "^https://" },
         },
       },
-      { $sample: { size: 8 } },
+      { $sample: { size: 36 } },
       { $lookup: { from: "categories", localField: "category", foreignField: "_id", as: "category" } },
       { $unwind: "$category" },
       {

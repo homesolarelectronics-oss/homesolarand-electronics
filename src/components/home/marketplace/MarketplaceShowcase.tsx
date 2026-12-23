@@ -1,5 +1,5 @@
 import { CategorySidebar } from "@/components/home/marketplace/CategorySidebar";
-import { FrequentCard } from "@/components/home/marketplace/FrequentCard";
+import { FrequentSearchedGroup } from "@/components/home/marketplace/FrequentSearchedGroup";
 import { PromoCarousel } from "@/components/home/marketplace/PromoCarousel";
 import { ShowcaseIcon } from "@/components/home/marketplace/icons";
 import type { MarketplaceShowcaseData } from "@/lib/marketplace-showcase";
@@ -45,23 +45,17 @@ export function MarketplaceShowcase({ data }: { data: MarketplaceShowcaseData })
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:items-stretch lg:grid-cols-[22%_repeat(3,minmax(0,1fr))_1.5fr] lg:gap-4">
+      <div className="grid grid-cols-1 gap-3 md:flex md:h-[380px] md:items-stretch md:gap-3 md:overflow-x-auto md:pb-1 lg:grid lg:h-auto lg:grid-cols-[22%_minmax(0,3fr)_1.5fr] lg:gap-4 lg:overflow-visible lg:pb-0">
         {/* 1 — category sidebar (a horizontal pill row on small screens). */}
         <CategorySidebar items={data.categories} />
 
-        {/* 2 — the three cards. A scroll-snap row on mobile, real grid columns
-            from `md` up, where the wrapper itself stops being a box. */}
-        <div className="order-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 md:contents md:overflow-visible md:pb-0">
-          {data.frequentlySearched.map((item) => (
-            <div key={item.term} className="w-[240px] shrink-0 snap-start md:w-auto md:shrink">
-              <FrequentCard item={item} />
-            </div>
-          ))}
-        </div>
+        {/* 2 — three paged cards. The wrapper keeps the sidebar and promo in
+            one row while the chevrons page through the next three cards. */}
+        <FrequentSearchedGroup items={data.frequentlySearched} />
 
         {/* 3 — promo carousel: last column from `md` up. Phones skip it: the promo
             card is lazy-loaded, so the hidden variant costs them no image. */}
-        <div className="order-2 hidden md:order-none md:block">
+        <div className="order-2 hidden md:order-none md:block md:w-[320px] md:shrink-0 lg:w-auto lg:shrink">
           <PromoCarousel slides={data.promoSlides} quickActions={data.quickActions} />
         </div>
       </div>

@@ -1,7 +1,9 @@
 import {
   Activity,
+  BadgeCheck,
   BatteryCharging,
   CloudSun,
+  Factory,
   Headset,
   Leaf,
   Shield,
@@ -14,8 +16,10 @@ import {
 
 const productIcons: Record<string, LucideIcon> = {
   activity: Activity,
+  "badge-check": BadgeCheck,
   battery: BatteryCharging,
   "cloud-sun": CloudSun,
+  factory: Factory,
   headset: Headset,
   leaf: Leaf,
   shield: ShieldCheck,

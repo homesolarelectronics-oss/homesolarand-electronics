@@ -8,8 +8,8 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
   },
   header: {
     storeName: "Solar Home System & Electronic",
-    logo: "/logo/solarhome-logo-mark.png",
-    logoLight: "/logo/solarhome-logo-mark.png",
+    logo: "/logo/logoo.png",
+    logoLight: "/logo/logoo.png",
     currency: "RWF",
     currencies: ["RWF", "USD", "KES", "TZS", "UGX"],
     language: "ENG",
@@ -36,9 +36,9 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
           { label: "All Products", href: "/search" },
         ],
       },
-      { label: "About Us", href: "/about-us" },
-      { label: "FAQs", href: "/faq" },
       { label: "Contact Us", href: "/contact" },
+      { label: "FAQs", href: "/faq" },
+      { label: "About Us", href: "/about-us" },
     ],
   },
   hero: {
@@ -119,10 +119,10 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     productIds: [],
     banner: {
       eyebrow: "Featured",
-      title: "SOLAR SYSTEM",
-      titleLight: "2021 Collection",
-      cta: { label: "SHOP NOW", href: "/category/inverters" },
-      image: "/images/campaign/featured-product.jpg",
+      title: "ELECTRONICS",
+      titleLight: "Components & Modules",
+      cta: { label: "SHOP ELECTRONICS", href: "/category/electronics" },
+      image: "/images/categories/banner-electronics.jpg",
     },
   },
   meet: {
@@ -156,9 +156,21 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
   },
   settings: {
     trustBadges: [
-      { icon: "truck", title: "Free Shipping", subtitle: "On orders over RWF 50,000" },
-      { icon: "shield", title: "Cash on Delivery", subtitle: "Pay at your doorstep" },
-      { icon: "headset", title: "24/7 Customer Support", subtitle: "" },
+      {
+        icon: "badge-check",
+        title: "Verified Supplier",
+        subtitle: "Connect with manufacturers with verified production capabilities",
+      },
+      {
+        icon: "shield",
+        title: "Order protection",
+        subtitle: "Stay protected at every stage, from payment to after-sales",
+      },
+      {
+        icon: "factory",
+        title: "Factory-direct pricing",
+        subtitle: "Quality solar products at direct-from-factory prices",
+      },
     ],
   },
   sectionOrder: ["hero", "sale", "promos", "categories", "bestSelling", "featured", "inStock", "meet", "clients"],
