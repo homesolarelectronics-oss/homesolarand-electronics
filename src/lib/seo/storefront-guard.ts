@@ -25,6 +25,7 @@ const CODE_ROUTES = new Set([
   "favicon.ico",
   "feeds",
   "forgot-password",
+  "guides",
   "indexnow.txt",
   "invoice",
   "login",

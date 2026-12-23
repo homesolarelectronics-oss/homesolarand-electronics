@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
-import { getExploreFeedPage } from "@/lib/data";
+import { getExploreFeedPage, getStorefrontDepartmentPage } from "@/lib/data";
 import { ensureSessionId } from "@/lib/session";
 import { ExploreFeedState } from "@/models/ExploreFeedState";
 import { mergeSeenIds } from "@/lib/explore-feed";
@@ -20,6 +20,20 @@ export async function GET(request: NextRequest) {
     const params = request.nextUrl.searchParams;
     const limit = clampNumber(params.get("limit"), 100, 1, 100);
     const page = clampNumber(params.get("page"), 1, 1, 1000);
+    const department = params.get("department");
+
+    if (department === "solar" || department === "electronics") {
+      const { products, total } = await getStorefrontDepartmentPage(department, { page, limit });
+      return NextResponse.json({
+        ok: true,
+        products,
+        page,
+        limit,
+        total,
+        remaining: Math.max(0, total - page * limit),
+        hasMore: page * limit < total,
+      });
+    }
 
     const sessionId = await ensureSessionId();
     const seen = await readSeenIds(sessionId);

@@ -8,6 +8,7 @@ import { SectionTitleBand } from "@/components/home/SectionTitleBand";
 import { ProductCard } from "@/components/product/ProductCard";
 import { PriceRange } from "@/components/currency/Price";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
+import { DEPARTMENT_FILTER_EVENT } from "@/lib/home-filter";
 import {
   getProductDepartment,
   matchesSolarTerm,
@@ -22,7 +23,7 @@ const LIMIT = 8;
 
 const DEPARTMENTS = [
   { value: "all", label: "All" },
-  { value: "solar", label: "Solar" },
+  { value: "solar", label: "Solar System" },
   { value: "electronics", label: "Electronics" },
 ] as const;
 
@@ -58,15 +59,46 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
   const { formatStore } = useCurrency();
 
   useEffect(() => {
+    const onDepartmentFilter = (event: Event) => {
+      const department = (event as CustomEvent<{ department?: string }>).detail?.department;
+      if (department === "all" || department === "solar" || department === "electronics") {
+        setDepartment(department);
+        setPage(1);
+      }
+    };
+    window.addEventListener(DEPARTMENT_FILTER_EVENT, onDepartmentFilter);
+    return () => window.removeEventListener(DEPARTMENT_FILTER_EVENT, onDepartmentFilter);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadCategories = async () => {
+      try {
+        const res = await fetch("/api/home/in-stock/categories");
+        const data = await res.json();
+        if (!cancelled && data.ok) setCategories(data.categories ?? []);
+      } catch {
+        // Categories are filters; the shelf still works without them.
+      }
+    };
+    void loadCategories();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
     const load = async () => {
       setLoading(true);
       try {
-        const [productsRes, categoriesRes] = await Promise.all([
-          fetch("/api/home/in-stock?limit=100&page=1"),
-          fetch("/api/home/in-stock/categories"),
-        ]);
+        const query =
+          department === "all"
+            ? "/api/home/in-stock?limit=100&page=1"
+            : `/api/home/in-stock?department=${encodeURIComponent(department)}&limit=100&page=1`;
+        const productsRes = await fetch(query);
         const productsData = await productsRes.json();
-        const categoriesData = await categoriesRes.json();
+        if (cancelled) return;
         if (productsData.ok) {
           const items = productsData.products ?? [];
           // Shuffle products for dynamic/random display
@@ -77,14 +109,17 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
           setProducts(items);
           setRemotePage(1);
           setHasMoreRemote(Boolean(productsData.hasMore));
+          setPage(1);
         }
-        if (categoriesData.ok) setCategories(categoriesData.categories ?? []);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
-    load();
-  }, []);
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [department]);
 
   const loadMore = useCallback(async () => {
     if (fetchingRef.current) return;
@@ -92,7 +127,11 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
     setLoadingMore(true);
     try {
       const next = remotePage + 1;
-      const res = await fetch(`/api/home/in-stock?limit=100&page=${next}`);
+      const query =
+        department === "all"
+          ? `/api/home/in-stock?limit=100&page=${next}`
+          : `/api/home/in-stock?department=${encodeURIComponent(department)}&limit=100&page=${next}`;
+      const res = await fetch(query);
       const data = await res.json();
       if (data.ok) {
         const items: Product[] = data.products ?? [];
@@ -109,7 +148,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
       setLoadingMore(false);
       fetchingRef.current = false;
     }
-  }, [remotePage]);
+  }, [remotePage, department]);
 
   const range = useMemo(() => parsePriceRange(price), [price]);
 
@@ -190,7 +229,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
 
   if (loading) {
     return (
-      <section id="in-stock" className="pt-10 lg:pt-14">
+      <section id="in-stock" className="scroll-mt-28 pt-10 lg:scroll-mt-36 lg:pt-14">
         <SectionTitleBand>{title}</SectionTitleBand>
         <div className="container-page">
           <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
@@ -205,7 +244,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
 
   if (!products.length) {
     return (
-      <section id="in-stock" className="pt-10 lg:pt-14">
+      <section id="in-stock" className="scroll-mt-28 pt-10 lg:scroll-mt-36 lg:pt-14">
         <SectionTitleBand>{title}</SectionTitleBand>
         <div className="container-page">
           <p className="mt-6 text-center text-[13px] text-muted">No in-stock products right now.</p>
@@ -449,7 +488,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
   );
 
   return (
-    <section id="in-stock" className="pt-10 lg:pt-14">
+    <section id="in-stock" className="scroll-mt-28 pt-10 lg:scroll-mt-36 lg:pt-14">
       <SectionTitleBand>{title}</SectionTitleBand>
       <div className="container-page">
         {view === "grid" ? (

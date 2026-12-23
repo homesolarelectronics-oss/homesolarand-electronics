@@ -6,6 +6,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { cataloguePriceTiers } from "@/lib/price-bands";
 import { Category, type CategoryDocument } from "@/models/Category";
 import { Product, type ProductDocument } from "@/models/Product";
+import { LEGACY_ELECTRONICS_CATEGORY_SLUGS } from "@/lib/search-filters";
 import { Review } from "@/models/Review";
 import { SiteContent } from "@/models/SiteContent";
 import { Campaign } from "@/models/Campaign";
@@ -14,7 +15,7 @@ import { serializeCategory, serializeProduct, serializeReview } from "@/lib/seri
 import { normalizeSiteContent } from "@/lib/site-defaults";
 import { PRODUCT_PLACEHOLDER_PATHS } from "@/lib/product-image";
 import { SMALL_PART_CATEGORY_SLUGS } from "@/lib/catalog/small-parts";
-import { filterNavCategories, sortNavCategories } from "@/lib/catalog/nav-visibility";
+import { sortNavCategories } from "@/lib/catalog/nav-order";
 import {
   EXPLORE_CATEGORY_CAPS,
   EXPLORE_FEED_PAGE_SIZE,
@@ -210,10 +211,8 @@ export async function getHomeCategories(): Promise<CategoryType[]> {
 
   const countByCategory = new Map(counts.map((row) => [String(row._id), row.count]));
 
-  return filterNavCategories(
-    categories.map((category) =>
-      serializeCategory(category, countByCategory.get(category._id.toString()) ?? 0),
-    ),
+  return categories.map((category) =>
+    serializeCategory(category, countByCategory.get(category._id.toString()) ?? 0),
   );
 }
 
@@ -290,17 +289,16 @@ export async function getInStockCategories(): Promise<CategoryType[]> {
 
   const countByCategory = new Map(counts.map((row) => [String(row._id), row.count]));
 
-  return filterNavCategories(
-    categories
-      .map((category) => serializeCategory(category, countByCategory.get(category._id.toString()) ?? 0))
-      .filter((category) => (countByCategory.get(category.id) ?? 0) > 0),
-  );
+  return categories
+    .map((category) => serializeCategory(category, countByCategory.get(category._id.toString()) ?? 0))
+    .filter((category) => (countByCategory.get(category.id) ?? 0) > 0);
 }
 
 /**
- * Categories shown in the storefront navigation dropdown.
- * Read straight from the database so the menu always matches the catalogue,
- * minus the navigation-hidden leaves (see src/lib/catalog/nav-visibility.ts).
+ * Categories shown in the storefront navigation dropdown and mobile rail.
+ * Read straight from the database — every active category is included, so
+ * admin additions, renames, deactivation and deletions flow through to the
+ * storefront automatically (cache tag: "categories").
  */
 export async function getNavCategories(): Promise<NavCategoryType[]> {
   cacheLife("minutes");
@@ -313,14 +311,12 @@ export async function getNavCategories(): Promise<NavCategoryType[]> {
     .lean();
 
   return sortNavCategories(
-    filterNavCategories(
-      categories.map((category) => ({
-        id: category._id.toString(),
-        name: category.name,
-        slug: category.slug,
-        order: category.order ?? 0,
-      })),
-    ),
+    categories.map((category) => ({
+      id: category._id.toString(),
+      name: category.name,
+      slug: category.slug,
+      order: category.order ?? 0,
+    })),
   ).map((category) => ({ id: category.id, name: category.name, slug: category.slug }));
 }
 
@@ -535,6 +531,38 @@ export async function getDynamicFeaturedProducts(
 }
 
 /**
+ * Product names cycled inside the landing hero search field ("Are you
+ * looking for …?"). A random sample across the live catalogue keeps the
+ * suggestion fresh while the cache window holds, and every name is a real
+ * product a shopper can search for.
+ */
+export async function getSearchSuggestionProductNames(limit = 12): Promise<string[]> {
+  cacheLife("minutes");
+  cacheTag("products", "search-suggestions");
+
+  await connectToDatabase();
+  const target = Math.max(1, Math.min(limit, 30));
+  const rows = await Product.aggregate<{ name?: string }>([
+    { $match: { ...PUBLIC_PRODUCT, name: { $type: "string" } } },
+    { $sample: { size: target * 2 } },
+    { $project: { _id: 0, name: 1 } },
+  ]).exec();
+
+  const seen = new Set<string>();
+  const names: string[] = [];
+  for (const row of rows) {
+    const name = row.name?.trim();
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    names.push(name);
+    if (names.length >= target) break;
+  }
+  return names;
+}
+
+/**
  * Dynamic best selling products - randomized on each request
  * Balanced across price tiers for variety
  */
@@ -688,6 +716,92 @@ export type ExploreFeedPage = {
   /** Products this visitor has not been shown yet, after this page. */
   remaining: number;
 };
+
+/**
+ * Database filter mirroring `getProductDepartment` so the Explore Products
+ * department tabs can page through the full department instead of filtering
+ * the small random Explore draw down to nothing.
+ */
+async function storefrontDepartmentFilter(
+  department: "solar" | "electronics",
+): Promise<QueryFilter<ProductDocument>> {
+  await connectToDatabase();
+  const categories = await Category.find(PUBLIC_CATEGORY)
+    .select("_id slug parent")
+    .lean();
+  const byId = new Map(categories.map((category) => [String(category._id), category]));
+  const matchingCategoryIds: Types.ObjectId[] = [];
+
+  for (const category of categories) {
+    const parent = category.parent ? byId.get(String(category.parent)) : null;
+    const parentSlug = parent?.slug ?? null;
+    let categoryDepartment: "solar" | "electronics";
+    if (parentSlug) {
+      categoryDepartment = parentSlug === "solar-system" ? "solar" : "electronics";
+    } else if (LEGACY_ELECTRONICS_CATEGORY_SLUGS.has(category.slug)) {
+      categoryDepartment = "electronics";
+    } else {
+      categoryDepartment = "solar";
+    }
+    if (categoryDepartment === department) {
+      matchingCategoryIds.push(category._id as Types.ObjectId);
+    }
+  }
+
+  // Explicit product tags take precedence over the category tree, matching
+  // getProductDepartment: "electronics" wins over "solar".
+  const blockedTag = department === "solar" ? /^electronics$/i : /^solar$/i;
+  const ownTag = department === "solar" ? /^solar$/i : /^electronics$/i;
+
+  return {
+    $and: [
+      { tags: { $not: { $regex: blockedTag } } },
+      {
+        $or: [
+          { tags: { $regex: ownTag } },
+          { category: { $in: matchingCategoryIds } },
+        ],
+      },
+    ],
+  };
+}
+
+/**
+ * One page of in-stock products for a storefront department ("solar" or
+ * "electronics"). Used when a hero department tab narrows Explore Products.
+ */
+export async function getStorefrontDepartmentPage(
+  department: "solar" | "electronics",
+  options: { page?: number; limit?: number } = {},
+): Promise<{ products: ProductType[]; total: number }> {
+  unstable_noStore();
+  cacheTag("products", "explore-feed", `department-${department}`);
+
+  await connectToDatabase();
+  const context = await storefrontPricingContext();
+  const safeLimit = Math.min(Math.max(1, Math.floor(options.limit ?? 100)), 100);
+  const safePage = Math.max(1, Math.floor(options.page ?? 1));
+  const filter: QueryFilter<ProductDocument> = {
+    ...PUBLIC_PRODUCT,
+    stock: { $gt: 0 },
+    ...(await storefrontDepartmentFilter(department)),
+  };
+
+  const [rows, total] = await Promise.all([
+    Product.find(filter)
+      .sort({ createdAt: 1, _id: 1 })
+      .skip((safePage - 1) * safeLimit)
+      .limit(safeLimit)
+      .populate("category")
+      .lean(),
+    Product.countDocuments(filter),
+  ]);
+
+  return {
+    products: rows.map((product) => withPricing(serializeProduct(product as never), context)),
+    total,
+  };
+}
 
 /**
  * Explore Products page: a fresh random draw of main hardware plus small

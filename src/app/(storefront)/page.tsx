@@ -15,12 +15,12 @@ import {
   getAllCategories,
   getDynamicFeaturedProducts,
   getDynamicSolarSystemBestSellers,
+  getSearchSuggestionProductNames,
   getSiteContent,
 } from "@/lib/data";
 import { buildOrganization, buildStore, buildWebSite } from "@/lib/jsonld/organization";
 import { getStoreIdentity } from "@/lib/jsonld/store";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { filterNavCategories } from "@/lib/catalog/nav-visibility";
 
 export async function generateMetadata() {
   const [general, seo] = await Promise.all([getSetting("general"), getSetting("seo")]);
@@ -36,7 +36,14 @@ export async function generateMetadata() {
 
 export default async function HomePage() {
   const content = await getSiteContent();
-  const [allCategories, featured, campaign, store, solarBestSellers] = await Promise.all([
+  const [
+    allCategories,
+    featured,
+    campaign,
+    store,
+    solarBestSellers,
+    searchSuggestions,
+  ] = await Promise.all([
       getAllCategories(),
       getDynamicFeaturedProducts(),
       getActiveCampaignDisplay(),
@@ -44,18 +51,25 @@ export default async function HomePage() {
       // The Best Selling section is branded for Solar System, so its rotating
       // pool is drawn from the Solar System tree.
       getDynamicSolarSystemBestSellers(),
+      getSearchSuggestionProductNames(12),
     ]);
-  // The navigation menu decides which leaves a shopper browses; the pages
-  // themselves stay reachable (see src/lib/catalog/nav-visibility.ts).
-  const visibleCategories = filterNavCategories(allCategories);
-  const categories = visibleCategories.filter((category) => category.showOnHome);
-  const solarCategories = visibleCategories
+  const categories = allCategories.filter((category) => category.showOnHome);
+  const solarCategories = allCategories
     .filter((category) => category.parentSlug === "solar-system")
     .map((category) => ({ id: category.id, slug: category.slug, name: category.name }));
   // Electronics subcategories for the Featured panel (mirrors SolarBestSellingPanel).
-  const electronicsCategories = visibleCategories
+  const electronicsCategories = allCategories
     .filter((category) => category.parentSlug === "electronics")
     .map((category) => ({ id: category.id, slug: category.slug, name: category.name }));
+  // The Featured banner is branded for Electronics, so its background follows
+  // the live category image from the catalogue (admin edits flow through).
+  const electronicsCategoryImage = allCategories.find((category) => category.slug === "electronics")?.image;
+  const featuredContent = electronicsCategoryImage
+    ? {
+        ...content.featured,
+        banner: { ...content.featured.banner, image: electronicsCategoryImage },
+      }
+    : content.featured;
 
   const sections = {
     hero: (
@@ -63,6 +77,7 @@ export default async function HomePage() {
         key="hero"
         hero={content.hero}
         searchPlaceholder={content.header.searchPlaceholder}
+        searchSuggestions={searchSuggestions}
         searchEnabled={content.header.searchEnabled}
       />
     ),
@@ -91,7 +106,7 @@ export default async function HomePage() {
     featured: (
       <Featured
         key="featured"
-        content={content.featured}
+        content={featuredContent}
         products={featured}
         electronicsCategories={electronicsCategories}
       />

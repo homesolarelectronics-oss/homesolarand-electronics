@@ -152,32 +152,36 @@ export function SolarBestSellingPanel({
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
+      <div className="flex flex-col gap-4 lg:min-h-[460px] lg:flex-row lg:items-stretch">
         {/* Left tall column: stretches to exactly the height of the card grid on
             its right (flex stretch), so it grows and shrinks with the six-card
             height instead of forcing its own. */}
         <div
           data-testid="solar-left-column"
-          className="hidden lg:flex lg:w-[427px] lg:shrink-0 lg:flex-col"
+          className="relative hidden lg:block lg:w-[427px] lg:shrink-0"
         >
-          <CampaignBanner
-            banner={banner}
-            tone="navy"
-            className="flex-1"
-            style={{ minHeight: 300 }}
-          />
-          <nav
-            aria-label="Solar System categories"
-            className="shrink-0 space-y-1.5 bg-[linear-gradient(180deg,#013B78_0%,#01264E_100%)] px-8 py-6 text-white"
-          >
-            {hierarchyButtons("banner")}
-          </nav>
+          {/* Absolute fill keeps the category list from stretching the row (and
+              the product cards): the card grid alone decides the row height. */}
+          <div className="absolute inset-0 flex flex-col">
+            <CampaignBanner
+              banner={banner}
+              tone="navy"
+              className="flex-1"
+              style={{ minHeight: 230 }}
+            />
+            <nav
+              aria-label="Solar System categories"
+              className="max-h-[420px] min-h-0 shrink space-y-1.5 overflow-y-auto bg-[linear-gradient(180deg,#013B78_0%,#01264E_100%)] px-8 py-6 text-white [scrollbar-width:thin]"
+            >
+              {hierarchyButtons("banner")}
+            </nav>
+          </div>
         </div>
 
         {/* The cards. Their height is what the left column matches. */}
         <div
           data-testid="solar-card-grid"
-          className="grid flex-1 -mx-3 grid-cols-2 gap-1 lg:mx-0 lg:grid-cols-3 lg:gap-5"
+          className="grid flex-1 -mx-3 grid-cols-2 content-start gap-1 lg:mx-0 lg:grid-cols-3 lg:gap-5"
         >
           {loading
             ? Array.from({ length: PAGE_SIZE }).map((_, index) => (

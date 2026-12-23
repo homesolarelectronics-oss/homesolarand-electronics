@@ -10,6 +10,9 @@ import { HeaderCounts } from "@/components/layout/HeaderCounts";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { PromoStrip } from "@/components/layout/PromoStrip";
 import { SmartSearchDialog } from "@/components/search/SmartSearchDialog";
+import { SocialIcon } from "@/components/ui/SocialIcon";
+import { storefrontNavItems } from "@/lib/storefront-nav";
+import { buildWhatsAppLink } from "@/lib/whatsapp-core";
 import type { ContactSettings } from "@/lib/admin/settings-defaults";
 import type {
   NavCategory,
@@ -35,7 +38,6 @@ export function HomeHeader({
   brand,
   contact,
   categories,
-  mobileCategories,
   promoStrip,
   forceCompact = false,
 }: {
@@ -43,7 +45,6 @@ export function HomeHeader({
   brand: { name: string; logo: string };
   contact: ContactSettings;
   categories: NavCategory[];
-  mobileCategories?: NavCategory[];
   promoStrip: PromoStripData;
   /** Inner pages: stay in the compact search header permanently. */
   forceCompact?: boolean;
@@ -98,15 +99,13 @@ export function HomeHeader({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [header.searchEnabled]);
 
-  const rail = mobileCategories?.length ? mobileCategories : categories;
   const activeCategorySlug =
     pathname?.startsWith("/category/") ? pathname.split("/")[2] : null;
-  const navItems = header.nav.filter(
-    (item) =>
-      item.href !== "/" &&
-      item.source !== "categories" &&
-      item.href !== "/about-us",
-  );
+  const navItems = storefrontNavItems(header.nav);
+  const contactWhatsAppNumber = contact.whatsappNumber?.trim() || contact.primaryPhone?.trim() || "";
+  const contactWhatsAppHref = contactWhatsAppNumber
+    ? buildWhatsAppLink(contactWhatsAppNumber, `Hello ${brand.name}, I have a question.`)
+    : null;
   const spacerClass = forceCompact
     ? header.searchEnabled
       ? "h-[152px] lg:h-[112px]"
@@ -224,12 +223,28 @@ export function HomeHeader({
                 </a>
               ) : null}
               {contact.primaryPhone ? (
-                <a
-                  href={`tel:${contact.primaryPhone}`}
-                  className="transition-colors hover:text-navy"
-                >
-                  {contact.primaryPhone}
-                </a>
+                contactWhatsAppHref ? (
+                  <a
+                    href={contactWhatsAppHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Chat on WhatsApp at ${contact.primaryPhone}`}
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-navy"
+                  >
+                    <SocialIcon
+                      platform="whatsapp"
+                      className="h-[15px] w-[15px] shrink-0 text-[#25D366]"
+                    />
+                    {contact.primaryPhone}
+                  </a>
+                ) : (
+                  <a
+                    href={`tel:${contact.primaryPhone}`}
+                    className="transition-colors hover:text-navy"
+                  >
+                    {contact.primaryPhone}
+                  </a>
+                )
               ) : null}
             </div>
           </div>
@@ -244,7 +259,7 @@ export function HomeHeader({
               }`}
             >
               <div className="flex min-w-0 items-center justify-start">
-                <MobileMenu header={header} categories={categories} />
+                <MobileMenu header={header} />
               </div>
               <Link
                 href="/"
@@ -306,7 +321,7 @@ export function HomeHeader({
                 >
                   All
                 </Link>
-                {rail.map((category) => {
+                {categories.map((category) => {
                   const active = activeCategorySlug === category.slug;
                   return (
                     <Link

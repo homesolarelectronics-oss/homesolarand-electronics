@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { HeroCategoryTabs } from "@/components/home/HeroCategoryTabs";
 import { HeroSearchBox } from "@/components/search/HeroSearchBox";
 import type { SiteContentData } from "@/types";
 
@@ -10,10 +10,12 @@ import type { SiteContentData } from "@/types";
 export function LandingHero({
   hero,
   searchPlaceholder,
+  searchSuggestions,
   searchEnabled,
 }: {
   hero: SiteContentData["hero"];
   searchPlaceholder: string;
+  searchSuggestions?: string[];
   searchEnabled: boolean;
 }) {
   return (
@@ -36,38 +38,11 @@ export function LandingHero({
           {hero.titleLight ? ` ${hero.titleLight}` : ""}
         </h1>
 
-        <nav
-          aria-label="Shop by view"
-          className="flex items-center justify-center gap-5 sm:gap-8 lg:gap-12"
-        >
-          <Link
-            href="/search"
-            className="relative pb-2 text-[19px] font-bold tracking-[-0.02em] text-amber-ink transition-colors sm:text-[24px] lg:text-[30px]"
-          >
-            Products
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-amber"
-            />
-          </Link>
-          <span aria-hidden="true" className="h-6 w-px bg-line lg:h-8" />
-          <Link
-            href="/categories"
-            className="pb-2 text-[19px] font-bold tracking-[-0.02em] text-navy transition-colors hover:text-amber-ink sm:text-[24px] lg:text-[30px]"
-          >
-            Categories
-          </Link>
-          <Link
-            href="/guides"
-            className="pb-2 text-[19px] font-bold tracking-[-0.02em] text-navy transition-colors hover:text-amber-ink sm:text-[24px] lg:text-[30px]"
-          >
-            Guides
-          </Link>
-        </nav>
+        <HeroCategoryTabs />
 
         {searchEnabled ? (
-          <div className="mx-auto mt-5 max-w-[840px] lg:mt-7">
-            <HeroSearchBox placeholder={searchPlaceholder} />
+          <div className="mx-auto mt-5 max-w-[1120px] lg:mt-7">
+            <HeroSearchBox placeholder={searchPlaceholder} suggestions={searchSuggestions} />
           </div>
         ) : null}
       </div>

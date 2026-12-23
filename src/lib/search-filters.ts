@@ -36,7 +36,7 @@ export const PRICE_BUCKETS = [
 const SOLAR_SUPER_SLUG = "solar-system";
 
 /** Fallback for products whose category slug predates the super categories. */
-const LEGACY_ELECTRONICS_CATEGORY_SLUGS = new Set([
+export const LEGACY_ELECTRONICS_CATEGORY_SLUGS = new Set([
   "accessories",
   "diodes-rectifiers",
   "igbts",

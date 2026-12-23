@@ -7,7 +7,6 @@
  * Icons are stored as names and resolved against the lucide map in
  * `components/home/marketplace/icons.ts` — add a name there to use a new icon.
  */
-import { isSmallPartCategorySlug } from "@/lib/catalog/small-parts";
 
 export type ShowcaseLink = { label: string; href: string; icon: string };
 
@@ -73,18 +72,40 @@ export type MarketplaceShowcaseData = {
 
 /** Icon per category slug, falling back to the generic package icon. */
 const CATEGORY_ICONS: Record<string, string> = {
+  accessories: "layers",
+  audio: "volume-2",
+  "integrated-circuits": "cpu",
+  resistors: "zap",
+  transistors: "cpu",
+  capacitors: "battery-charging",
+  "diodes-rectifiers": "zap",
+  inductors: "gauge",
+  "home-appliances": "cooking-pot",
+  "solar-system": "sun",
   "solar-panels": "sun",
   "solar-batteries": "battery-charging",
   "charge-controllers": "gauge",
   "solar-inverters": "zap",
   "solar-lighting": "lightbulb",
+  "solar-accessories": "wrench",
+  electronics: "cpu",
+  "sensors-modules": "scan-search",
   "microcontrollers-boards": "cpu",
   "motors-pumps": "fan",
   displays: "monitor",
-  audio: "volume-2",
   "tools-equipment": "wrench",
-  "home-appliances": "cooking-pot",
-  sensors: "radio",
+  inverters: "zap",
+  batteries: "battery-charging",
+  lighting: "lightbulb",
+  "water-heating": "droplets",
+  igbts: "cpu",
+  "logic-ics": "cpu",
+  mosfets: "cpu",
+  "memory-ics": "cpu",
+  "optoelectronics-sensors": "lightbulb",
+  potentiometers: "gauge",
+  switches: "toggle-left",
+  "voltage-regulators": "zap",
 };
 
 /** How many products feed the paged "Frequently searched" card group. */
@@ -182,16 +203,14 @@ function frequentFromProduct(product: ShowcaseProduct): ShowcaseFrequentItem {
 /**
  * Builds the section data from the live catalogue.
  *
- * The sidebar lists the shoppable (leaf) categories only: super categories are
- * business structure the business relies on, and small-part categories stay
- * out of showcases. The cards and the rotating promo image come from real
- * products drawn from Electronics and Solar System.
+ * The sidebar shows every active category the navigation shows, in the same
+ * order. The cards and the rotating promo image come from real products drawn
+ * from the live catalogue.
  */
 export type ShowcaseCategoryInput = {
   id: string;
   name: string;
   slug: string;
-  parentSlug?: string | null;
 };
 
 export function buildMarketplaceShowcase({
@@ -205,9 +224,8 @@ export function buildMarketplaceShowcase({
   categories: ShowcaseCategoryInput[];
   products: ShowcaseProduct[];
 }): MarketplaceShowcaseData {
-  const leafCategories = categories
-    .filter((category) => Boolean(category.slug) && Boolean(category.parentSlug))
-    .filter((category) => !isSmallPartCategorySlug(category.slug))
+  const sidebarCategories = categories
+    .filter((category) => Boolean(category.slug))
     .map((category) => ({
       id: category.id,
       label: category.name,
@@ -249,7 +267,7 @@ export function buildMarketplaceShowcase({
     },
     categories: [
       { id: "all", label: "Categories for you", icon: "star", href: "/categories" },
-      ...leafCategories,
+      ...sidebarCategories,
     ],
     frequentlySearched,
     promoSlides: promoSlides(pool),

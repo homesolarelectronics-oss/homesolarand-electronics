@@ -844,13 +844,6 @@ const siteContent: SiteContentData = {
     wishlistLabel: "Wishlist",
     cartLabel: "Cart",
     nav: [
-      { label: "Home", href: "/" },
-      {
-        label: "Categories",
-        href: "/categories",
-        source: "categories",
-        children: [],
-      },
       {
         label: "Products",
         href: "/search",
@@ -862,17 +855,13 @@ const siteContent: SiteContentData = {
       },
       {
         label: "Pages",
-        href: "#",
+        href: "/about-us",
         children: [
-          { label: "About Us", href: "#" },
-          { label: "Contact Us", href: "#" },
-          { label: "FAQs", href: "#" },
+          { label: "About Us", href: "/about-us" },
+          { label: "Contact Us", href: "/contact" },
+          { label: "FAQs", href: "/faq" },
         ],
       },
-      { label: "Blog", href: "#" },
-      { label: "Elements", href: "#" },
-      { label: "About Us", href: "#" },
-      { label: "Buy Rider", href: "#" },
     ],
   },
   hero: {
@@ -945,10 +934,10 @@ const siteContent: SiteContentData = {
     title: "Featured",
     banner: {
       eyebrow: "Featured",
-      title: "SOLAR SYSTEM",
-      titleLight: "2021 Collection",
-      cta: { label: "SHOP NOW", href: "/category/inverters" },
-      image: "/images/campaign/featured-product.jpg",
+      title: "ELECTRONIC COMPONENTS",
+      titleLight: "{year} Collection",
+      cta: { label: "SHOP NOW", href: "/category/electronics" },
+      image: "/images/categories/electronics.jpg",
     },
   },
   meet: {
@@ -1045,19 +1034,17 @@ const seedPages = [
     title: "About Us",
     slug: "about-us",
     excerpt:
-      "Solar Home System & Electronic supplies solar and electrical equipment for homes and businesses in Rwanda.",
-    seoTitle: "About Solar Home System & Electronic",
+      "A Kigali-based supplier of solar energy equipment, electronic spare parts, embedded systems and IoT components for customers across Rwanda.",
+    seoTitle: "About Us | Solar & Electronic Spare Parts",
     seoDescription:
-      "Learn what Solar Home System & Electronic supplies, who we serve and how to get product advice before you buy.",
-    content: `<p>Solar Home System &amp; Electronic supplies solar panels, inverters, batteries, lighting, water-heating systems and installation accessories for homes and businesses in Rwanda.</p>
+      "Learn about Solar Home System & Electronic — your Rwanda supplier of solar systems, electronic spare parts, embedded systems and IoT components, with product advice before you buy.",
+    content: `<p>Solar Home System &amp; Electronic is based in Kigali and sells solar equipment, electronic spare parts, embedded systems and IoT components to households, businesses, installers, technicians, students and makers across Rwanda.</p>
 <h2>What we do</h2>
-<p>We help customers choose equipment that matches their energy needs, budget and installation plans. Our catalogue covers complete solar home systems as well as the components needed to extend or repair an existing installation.</p>
-<h2>Who we serve</h2>
-<p>We work with homeowners, renters, shops, offices, installers and small businesses. If you are unsure which panel, inverter or battery suits your load, contact us before ordering so we can check compatibility.</p>
+<p>We keep two ranges under one roof: solar power equipment for homes and businesses, and electronic components for repairs, prototyping and connected devices. The catalogue covers complete solar systems as well as the smaller parts needed to extend or repair an existing installation.</p>
+<h2>Who we work with</h2>
+<p>Our customers include homeowners, shops, offices, solar installers, repair technicians, students and small businesses. If you are not sure whether a panel, inverter, battery, spare part or development board fits your project, send us the model or specifications before ordering and we will check compatibility.</p>
 <h2>How to buy</h2>
-<p>Browse the catalogue, add products to your cart and complete checkout. For orders that need delivery or installation advice, our team will confirm the details with you before dispatch.</p>
-<h2>Contact</h2>
-<p>Our phone, email and business address are shown on the contact page and in the footer of every page.</p>`,
+<p>Browse the catalogue, add products to your cart and complete checkout with your delivery location. Our team confirms availability, compatibility and delivery details before dispatch. Orders are delivered across Rwanda, with fees and timing depending on the destination.</p>`,
     faqs: [],
     order: 1,
   },

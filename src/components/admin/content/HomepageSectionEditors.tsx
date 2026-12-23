@@ -466,7 +466,11 @@ export function ProductSectionEditor({
               onChange={(event) => setValue({ ...value, banner: { ...value.banner, title: event.target.value } })}
             />
           </Field>
-          <Field label="Title accent" htmlFor={`${section}-banner-title-light`}>
+          <Field
+            label="Title accent"
+            htmlFor={`${section}-banner-title-light`}
+            hint="Use {year} to show the current year automatically, e.g. {year} Collection."
+          >
             <input
               id={`${section}-banner-title-light`}
               className="admin-field"
@@ -500,6 +504,11 @@ export function ProductSectionEditor({
             label="Banner image"
             value={value.banner.image}
             onChange={(image) => setValue({ ...value, banner: { ...value.banner, image } })}
+            hint={
+              section === "featured"
+                ? "The Featured banner uses the Electronics category image automatically when that category exists."
+                : undefined
+            }
           />
         </div>
       </FormSection>

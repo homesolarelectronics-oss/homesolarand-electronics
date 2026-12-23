@@ -4,7 +4,6 @@ import { Search } from "lucide-react";
 import { ProductCard } from "@/components/product/ProductCard";
 import { SearchFilters } from "@/components/search/SearchFilters";
 import { getAllCategories, searchProducts } from "@/lib/data";
-import { filterNavCategories } from "@/lib/catalog/nav-visibility";
 import {
   getProductDepartment,
   matchesSolarTerm,
@@ -53,9 +52,6 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   const range = parsePriceRange(price);
 
   const categories = await getAllCategories();
-  // The filter menus follow the storefront navigation, so the leaves kept
-  // out of it stay out of the dropdown and the popular-categories row too.
-  const visibleCategories = filterNavCategories(categories);
   // The department is resolved from the category tree and pushed into the
   // query itself: the 48-result cap must not be applied before the department
   // filter, or one department ends up empty.
@@ -130,7 +126,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
       </div>
 
       <SearchFilters
-        categories={visibleCategories.map((item) => ({
+        categories={categories.map((item) => ({
           slug: item.slug,
           name: item.name,
           productCount: item.productCount,
@@ -171,7 +167,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
           </Link>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <p className="text-[13px] text-muted">Popular categories:</p>
-            {visibleCategories
+            {categories
               .slice()
               .sort((a, b) => (b.productCount ?? 0) - (a.productCount ?? 0))
               .slice(0, 6)

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ChevronRight } from "lucide-react";
+import { AboutPage } from "@/components/about/AboutPage";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { getSetting } from "@/lib/admin/settings";
 import { getPageRedirect, getPublishedPage } from "@/lib/data";
 import { buildFaqJsonLd, buildWebPageJsonLd } from "@/lib/jsonld/page";
 import { getStoreIdentity } from "@/lib/jsonld/store";
@@ -65,6 +67,20 @@ export default async function StorefrontPage({ params }: PageProps) {
           slug: page.slug,
           store,
         });
+
+  if (page.slug === "about-us") {
+    const [general, contact] = await Promise.all([getSetting("general"), getSetting("contact")]);
+    return (
+      <>
+        <JsonLd data={schema} />
+        <AboutPage
+          page={page}
+          contact={contact}
+          brand={{ name: general.storeName, logo: general.logo || "/logo/logoo.png" }}
+        />
+      </>
+    );
+  }
 
   return (
     <article className="container-page pb-16 pt-6 lg:pb-24 lg:pt-10">

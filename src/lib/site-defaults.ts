@@ -20,13 +20,6 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     wishlistLabel: "Wishlist",
     cartLabel: "Cart",
     nav: [
-      { label: "Home", href: "/" },
-      {
-        label: "Categories",
-        href: "/categories",
-        source: "categories",
-        children: [],
-      },
       {
         label: "Products",
         href: "/search",
@@ -36,9 +29,15 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
           { label: "All Products", href: "/search" },
         ],
       },
-      { label: "Contact Us", href: "/contact" },
-      { label: "FAQs", href: "/faq" },
-      { label: "About Us", href: "/about-us" },
+      {
+        label: "Pages",
+        href: "/about-us",
+        children: [
+          { label: "About Us", href: "/about-us" },
+          { label: "Contact Us", href: "/contact" },
+          { label: "FAQs", href: "/faq" },
+        ],
+      },
     ],
   },
   hero: {
@@ -119,10 +118,10 @@ export const DEFAULT_SITE_CONTENT: SiteContentData = {
     productIds: [],
     banner: {
       eyebrow: "Featured",
-      title: "ELECTRONICS",
-      titleLight: "Components & Modules",
-      cta: { label: "SHOP ELECTRONICS", href: "/category/electronics" },
-      image: "/images/categories/banner-electronics.jpg",
+      title: "ELECTRONIC COMPONENTS",
+      titleLight: "{year} Collection",
+      cta: { label: "SHOP NOW", href: "/category/electronics" },
+      image: "/images/categories/electronics.jpg",
     },
   },
   meet: {

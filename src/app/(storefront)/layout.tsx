@@ -8,41 +8,14 @@ import { WebVitals } from "@/components/layout/WebVitals";
 import { getSetting } from "@/lib/admin/settings";
 import { resolveStoreCurrency } from "@/lib/calculator";
 import {
-  getAllCategories,
   getActiveCampaignDisplay,
   getNavCategories,
   getSiteContent,
 } from "@/lib/data";
-import { filterNavCategories, navPriorityRank } from "@/lib/catalog/nav-visibility";
 import type {
-  NavCategory,
   PromoStripData,
   SiteContentData,
 } from "@/types";
-
-/**
- * Mobile category rail order: Accessories leads the rail, then the Solar
- * System department and its categories, then the rest of the catalogue. The
- * desktop dropdown keeps the catalogue-wide order from `getNavCategories`, so
- * this only affects mobile.
- */
-function mobileCategoryRail(categories: Awaited<ReturnType<typeof getAllCategories>>): NavCategory[] {
-  const visible = filterNavCategories(categories);
-  const lead = visible.filter((category) => navPriorityRank(category.slug) === 0);
-  const rest = visible.filter((category) => navPriorityRank(category.slug) !== 0);
-  const solar = rest.filter(
-    (category) => category.slug === "solar-system" || category.parentSlug === "solar-system",
-  );
-  const others = rest.filter(
-    (category) => !(category.slug === "solar-system" || category.parentSlug === "solar-system"),
-  );
-
-  return [...lead, ...solar, ...others].map((category) => ({
-    id: category.id,
-    name: category.name,
-    slug: category.slug,
-  }));
-}
 
 /**
  * Landing promo-strip copy: active campaign banner when enabled, otherwise
@@ -76,12 +49,11 @@ function buildPromoStrip(
 }
 
 export default async function StorefrontLayout({ children }: { children: React.ReactNode }) {
-  const [content, general, contact, navCategories, allCategories, campaign] = await Promise.all([
+  const [content, general, contact, navCategories, campaign] = await Promise.all([
     getSiteContent(),
     getSetting("general"),
     getSetting("contact"),
     getNavCategories(),
-    getAllCategories(),
     getActiveCampaignDisplay(),
   ]);
   const promoStrip = buildPromoStrip(content, campaign);
@@ -118,7 +90,6 @@ export default async function StorefrontLayout({ children }: { children: React.R
         brand={{ name: general.storeName, logo: general.logo }}
         contact={contact}
         categories={navCategories}
-        mobileCategories={mobileCategoryRail(allCategories)}
         promoStrip={promoStrip}
       />
       <main className="flex-1">{children}</main>

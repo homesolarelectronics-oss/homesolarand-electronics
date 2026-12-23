@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Category } from "@/models/Category";
 import { Product } from "@/models/Product";
 import { SMALL_PART_CATEGORY_SLUGS } from "@/lib/catalog/small-parts";
+import { getNavCategories } from "@/lib/data";
 import { buildMarketplaceShowcase } from "@/lib/marketplace-showcase";
 
 export async function GET() {
@@ -67,35 +68,14 @@ export async function GET() {
       categorySlug: String(product.categorySlug ?? ""),
     }));
 
-    // Fetch categories for the sidebar and resolve the parent slug used to
-    // keep super categories out of the leaf list.
-    const homeCategories = await Category.find({ showOnHome: true })
-      .select("name slug parent")
-      .lean();
-    const parentIds = [
-      ...new Set(
-        homeCategories
-          .map((category) => category.parent)
-          .filter((parent): parent is NonNullable<typeof parent> => Boolean(parent))
-          .map(String),
-      ),
-    ];
-    const parents = await Category.find({ _id: { $in: parentIds } })
-      .select("_id slug")
-      .lean();
-    const parentSlugById = new Map(parents.map((parent) => [String(parent._id), parent.slug]));
-
-    const transformedCategories = homeCategories.map((category) => ({
-      id: String(category._id),
-      name: category.name,
-      slug: category.slug,
-      parentSlug: category.parent ? parentSlugById.get(String(category.parent)) ?? null : null,
-    }));
+    // Sidebar categories use the same active, ordered list as the header's
+    // "All categories" menu so both surfaces always match the catalogue.
+    const categories = await getNavCategories();
 
     const data = buildMarketplaceShowcase({
       storeName: "Solar Home System & Electronic",
       whatsappNumber: "250783110111",
-      categories: transformedCategories,
+      categories,
       products: pool,
     });
 

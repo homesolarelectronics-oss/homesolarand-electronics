@@ -10,8 +10,6 @@ type HeaderProps = {
   brand: { name: string; logo: string };
   contact: ContactSettings;
   categories: NavCategory[];
-  /** Mobile category rail order (Solar System first); desktop nav keeps `categories`. */
-  mobileCategories?: NavCategory[];
   /** Landing promo strip copy derived from the active campaign / defaults. */
   promoStrip?: PromoStripData | null;
 };
@@ -23,6 +21,11 @@ type HeaderProps = {
  */
 export function Header({ promoStrip, ...props }: HeaderProps) {
   const pathname = usePathname();
+
+  // The About page uses a standalone breadcrumb bar instead of the storefront
+  // navbar, so the page can present its own full-width layout from the top.
+  if (pathname === "/about-us" || pathname === "/about") return null;
+
   const isHome = pathname === "/";
   const fallbackPromo: PromoStripData = {
     message: [props.content.hero.titleStrong, props.content.hero.titleLight]
@@ -38,7 +41,6 @@ export function Header({ promoStrip, ...props }: HeaderProps) {
       brand={props.brand}
       contact={props.contact}
       categories={props.categories}
-      mobileCategories={props.mobileCategories}
       promoStrip={promoStrip ?? fallbackPromo}
       forceCompact={!isHome}
     />

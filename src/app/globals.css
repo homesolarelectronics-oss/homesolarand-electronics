@@ -396,6 +396,28 @@ small {
 }
 
 
+/* Landing hero search prompt: typewriter caret for the rotating product hint. */
+@keyframes hero-caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.hero-typewriter-caret {
+  animation: hero-caret-blink 1s steps(1, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-typewriter-caret {
+    animation: none;
+  }
+}
+
 /* Marketplace showcase: thin scrollbar for the vertical category list. */
 .marketplace-scroll {
   scrollbar-width: thin;
