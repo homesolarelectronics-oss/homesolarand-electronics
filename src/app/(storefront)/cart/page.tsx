@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { CartView } from "@/components/cart/CartView";
 import { getSetting } from "@/lib/admin/settings";
 import { readSessionId } from "@/lib/session";
@@ -28,6 +29,10 @@ const emptyCart: CartResponse = {
 };
 
 export default async function CartPage() {
+  // The cart quote reads campaign pricing, which stamps `new Date()` onto the
+  // render. That value is unstable across renders, so the route has to be
+  // rendered per request rather than as a static shell.
+  await connection();
   const sessionId = await readSessionId();
   const [initialCart, contact, whatsappOrder, whatsappNumber] = await Promise.all([
     sessionId ? getCart(sessionId) : Promise.resolve(emptyCart),

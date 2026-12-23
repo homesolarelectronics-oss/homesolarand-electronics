@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { CSSProperties } from "react";
-import { resolveBannerYear } from "@/lib/banner-copy";
 import type { SiteContentData } from "@/types";
 
 export function CampaignBanner({
@@ -17,11 +16,10 @@ export function CampaignBanner({
   /** Inline styles win over the class-based min height (used when the banner must stretch). */
   style?: CSSProperties;
 }) {
-  const year = new Date().getFullYear();
-  const eyebrow = resolveBannerYear(banner.eyebrow, year);
-  const title = resolveBannerYear(banner.title, year);
-  const titleLight = resolveBannerYear(banner.titleLight, year);
-  const ctaLabel = resolveBannerYear(banner.cta.label, year);
+  const eyebrow = banner.eyebrow;
+  const title = banner.title;
+  const titleLight = banner.titleLight;
+  const ctaLabel = banner.cta.label;
 
   return (
     <Link

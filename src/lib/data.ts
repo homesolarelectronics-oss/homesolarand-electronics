@@ -12,6 +12,7 @@ import { SiteContent } from "@/models/SiteContent";
 import { Campaign } from "@/models/Campaign";
 import { Page } from "@/models/Page";
 import { serializeCategory, serializeProduct, serializeReview } from "@/lib/serialize";
+import { resolveBannerCopy } from "@/lib/banner-copy";
 import { normalizeSiteContent } from "@/lib/site-defaults";
 import { PRODUCT_PLACEHOLDER_PATHS } from "@/lib/product-image";
 import { SMALL_PART_CATEGORY_SLUGS } from "@/lib/catalog/small-parts";
@@ -131,7 +132,22 @@ export async function getSiteContent(): Promise<SiteContentData> {
 
   await connectToDatabase();
   const document = await SiteContent.findOne({ key: "home" }).lean();
-  return normalizeSiteContent(document?.content);
+  const content = normalizeSiteContent(document?.content);
+  // Resolve the banner `{year}` token inside this cached scope so the value is
+  // captured once per cache window instead of reading the clock in a Client
+  // Component during prerender.
+  const year = new Date().getFullYear();
+  return {
+    ...content,
+    bestSelling: {
+      ...content.bestSelling,
+      banner: resolveBannerCopy(content.bestSelling.banner, year),
+    },
+    featured: {
+      ...content.featured,
+      banner: resolveBannerCopy(content.featured.banner, year),
+    },
+  };
 }
 
 export async function getPricingCampaigns(): Promise<PricingCampaign[]> {
