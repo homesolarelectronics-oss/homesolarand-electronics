@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
+import { z } from "zod";
 import { connectToDatabase } from "@/lib/mongodb";
 import { VisitHistory } from "@/models/VisitHistory";
 import { ensureSessionId } from "@/lib/session";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { sanitizePlainText } from "@/lib/sanitize";
+import { apiError, zodDetails } from "@/lib/api";
+import { hasValidOrigin } from "@/lib/request-security";
 
 const MAX_PRODUCTS = 12;
 const MAX_SEARCHES = 8;
+
+const visitSchema = z
+  .object({
+    productId: z.string().regex(/^[a-f\d]{24}$/i, "Invalid product id.").optional(),
+    searchQuery: z.string().trim().max(200, "Search term is too long.").optional(),
+  })
+  .refine((value) => Boolean(value.productId || value.searchQuery));
 
 export async function GET() {
   try {
@@ -28,14 +39,17 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!hasValidOrigin(request)) {
+      return apiError("Cross-site request blocked.", 403);
+    }
+
     const sessionId = await ensureSessionId();
     if (!sessionId) return NextResponse.json({ ok: false, error: "No session" }, { status: 400 });
 
     const body = await request.json().catch(() => null);
-    const { productId, searchQuery } = body as { productId?: string; searchQuery?: string };
-
-    if (!productId && !searchQuery) {
-      return NextResponse.json({ ok: false, error: "Nothing to record" }, { status: 400 });
+    const parsed = visitSchema.safeParse(body);
+    if (!parsed.success) {
+      return apiError("Invalid visit history entry.", 400, zodDetails(parsed.error));
     }
 
     const dnt = request.headers.get("dnt") === "1";
@@ -48,36 +62,34 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: false, error: "Rate limit exceeded" }, { status: 429 });
     }
 
+    const productId = parsed.data.productId;
+    const searchQuery = parsed.data.searchQuery ? sanitizePlainText(parsed.data.searchQuery) : "";
+    if (!productId && !searchQuery) {
+      return NextResponse.json({ ok: false, error: "Nothing to record" }, { status: 400 });
+    }
+
     await connectToDatabase();
-    const history = await VisitHistory.findOne({ sessionId });
+    let history = await VisitHistory.findOne({ sessionId });
+    if (!history) {
+      history = await VisitHistory.create({ sessionId, productIds: [], searchQueries: [] });
+    }
 
     if (productId) {
       const productObjId = new Types.ObjectId(productId);
-      if (history) {
-        const idx = history.productIds.findIndex((id) => id.equals(productObjId));
-        if (idx !== -1) history.productIds.splice(idx, 1);
-        history.productIds.unshift(productObjId);
-        if (history.productIds.length > MAX_PRODUCTS) history.productIds.pop();
-        await history.save();
-      } else {
-        await VisitHistory.create({ sessionId, productIds: [productObjId], searchQueries: [] });
-      }
+      const idx = history.productIds.findIndex((id) => id.equals(productObjId));
+      if (idx !== -1) history.productIds.splice(idx, 1);
+      history.productIds.unshift(productObjId);
+      if (history.productIds.length > MAX_PRODUCTS) history.productIds.pop();
     }
 
     if (searchQuery) {
-      const trimmed = searchQuery.trim();
-      if (trimmed) {
-        if (history) {
-          const idx = history.searchQueries.findIndex((q) => q.toLowerCase() === trimmed.toLowerCase());
-          if (idx !== -1) history.searchQueries.splice(idx, 1);
-          history.searchQueries.unshift(trimmed);
-          if (history.searchQueries.length > MAX_SEARCHES) history.searchQueries.pop();
-          await history.save();
-        } else {
-          await VisitHistory.create({ sessionId, productIds: [], searchQueries: [trimmed] });
-        }
-      }
+      const idx = history.searchQueries.findIndex((q) => q.toLowerCase() === searchQuery.toLowerCase());
+      if (idx !== -1) history.searchQueries.splice(idx, 1);
+      history.searchQueries.unshift(searchQuery);
+      if (history.searchQueries.length > MAX_SEARCHES) history.searchQueries.pop();
     }
+
+    await history.save();
 
     return NextResponse.json({ ok: true });
   } catch {

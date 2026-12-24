@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { BuyingGuide } from "@/models/BuyingGuide";
+import { sanitizeRichText } from "@/lib/sanitize";
 
 export async function GET(
   request: NextRequest,
@@ -15,7 +16,8 @@ export async function GET(
       return NextResponse.json({ ok: false, error: "Guide not found" }, { status: 404 });
     }
 
-    return NextResponse.json({ ok: true, guide });
+    const { content, ...rest } = guide;
+    return NextResponse.json({ ok: true, guide: { ...rest, content: sanitizeRichText(content ?? "") } });
   } catch {
     return NextResponse.json({ ok: false, error: "Failed to fetch guide" }, { status: 500 });
   }

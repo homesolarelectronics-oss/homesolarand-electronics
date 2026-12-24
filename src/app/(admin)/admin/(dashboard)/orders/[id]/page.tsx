@@ -278,7 +278,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 </div>
                 {order.tax > 0 ? (
                   <div className="flex justify-between gap-4">
-                    <dt className="text-admin-muted">Tax</dt>
+                    <dt className="text-admin-muted">
+                      {order.ebmRequested ? `VAT added (${order.taxRate || 18}%)` : "Tax"}
+                    </dt>
                     <dd className="text-ink">{money(order.tax, general.currencySymbol)}</dd>
                   </div>
                 ) : null}
@@ -291,6 +293,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </dl>
               {order.shippingNote ? (
                 <p className="mt-3 text-[11px] leading-5 text-admin-muted">{order.shippingNote}</p>
+              ) : null}
+              {order.ebmRequested ? (
+                <p className="mt-2 text-[11px] font-medium leading-5 text-admin-muted">
+                  EBM receipt requested by the customer.
+                </p>
               ) : null}
             </section>
 

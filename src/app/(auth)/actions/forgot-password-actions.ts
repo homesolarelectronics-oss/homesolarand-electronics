@@ -8,6 +8,8 @@ import { actionError, actionOk, fieldErrorsFromZod, runAction, type ActionResult
 import { emailSchema } from "@/schemas/common";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Customer } from "@/models/Customer";
+import { getClientIp } from "@/lib/admin/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const forgotSchema = z.object({
   email: emailSchema,
@@ -18,6 +20,16 @@ export async function forgotPasswordAction(input: unknown): Promise<ActionResult
     const parsed = forgotSchema.safeParse(input);
     if (!parsed.success) {
       return actionError("Enter a valid email address.", fieldErrorsFromZod(parsed.error));
+    }
+
+    const ip = await getClientIp();
+    const emailKey = parsed.data.email.toLowerCase();
+    const [allowedByIp, allowedByEmail] = await Promise.all([
+      checkRateLimit(`forgot:ip:${ip}`, 10, 15 * 60 * 1000),
+      checkRateLimit(`forgot:email:${emailKey}`, 5, 60 * 60 * 1000),
+    ]);
+    if (!allowedByIp || !allowedByEmail) {
+      return actionError("Too many reset requests. Please try again later.");
     }
 
     await connectToDatabase();
@@ -72,6 +84,11 @@ export async function resetPasswordAction(input: unknown): Promise<ActionResult<
     const parsed = resetSchema.safeParse(input);
     if (!parsed.success) {
       return actionError("Check the form and try again.", fieldErrorsFromZod(parsed.error));
+    }
+
+    const ip = await getClientIp();
+    if (!(await checkRateLimit(`reset:ip:${ip}`, 20, 15 * 60 * 1000))) {
+      return actionError("Too many attempts. Please try again later.");
     }
 
     await connectToDatabase();

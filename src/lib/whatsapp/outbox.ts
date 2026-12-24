@@ -344,7 +344,7 @@ export async function processOutbox(limit = 20): Promise<ProcessOutboxResult> {
         attempts: { $lt: MAX_ATTEMPTS },
       },
       { $set: { status: "sending" }, $inc: { attempts: 1 } },
-      { sort: { nextAttemptAt: 1 }, new: true },
+      { sort: { nextAttemptAt: 1 }, returnDocument: "after" },
     );
     if (!message) break;
     processed += 1;

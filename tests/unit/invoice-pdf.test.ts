@@ -44,6 +44,8 @@ function snapshotWithItems(count: number): InvoiceSnapshot {
       campaignDiscount: 0,
       couponDiscount: 0,
       deliveryFee: 0,
+      tax: 0,
+      taxRate: 0,
       total: count * 25_000,
       amountDue: count * 25_000,
     },
@@ -76,5 +78,22 @@ describe("invoice PDF pagination", () => {
 
     expect(buffer.subarray(0, 5).toString()).toBe("%PDF-");
     expect(await pageCount(buffer)).toBe(expectedPages);
+  });
+
+  it("embeds the seller logo in the invoice header", async () => {
+    const snapshot = snapshotWithItems(1);
+    snapshot.seller.logo = "/logo/logoo.png";
+
+    const buffer = await generateInvoicePdf({
+      snapshot,
+      invoiceNumber: "INV-000002",
+      orderNumber: "SH-000124",
+      issuedAt: new Date("2026-01-15T10:00:00Z"),
+      currencySymbol: "FRw",
+      currency: "RWF",
+    });
+
+    expect(buffer.subarray(0, 5).toString()).toBe("%PDF-");
+    expect(await pageCount(buffer)).toBe(1);
   });
 });

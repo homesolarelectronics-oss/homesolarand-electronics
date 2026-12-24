@@ -84,7 +84,10 @@ export type OrderDocument = {
   couponId?: Types.ObjectId | null;
   shipping: number;
   shippingNote: string;
+  /** VAT added on top of the subtotal when an EBM receipt was requested. */
   tax: number;
+  taxRate: number;
+  ebmRequested: boolean;
   total: number;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
@@ -191,6 +194,8 @@ const orderSchema = new Schema<OrderDocument>(
     shipping: { type: Number, default: 0, min: 0 },
     shippingNote: { type: String, default: "" },
     tax: { type: Number, default: 0, min: 0 },
+    taxRate: { type: Number, default: 0, min: 0, max: 100 },
+    ebmRequested: { type: Boolean, default: false },
     total: { type: Number, required: true, min: 0 },
     status: {
       type: String,

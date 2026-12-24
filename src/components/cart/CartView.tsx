@@ -8,11 +8,17 @@ import {
   Loader2,
   Minus,
   Plus,
+  ShoppingCart,
   Tag,
   Trash2,
   X,
 } from "lucide-react";
 import { Price } from "@/components/currency/Price";
+import { PlaceOrderMark } from "@/components/checkout/PlaceOrderMark";
+import {
+  DocumentHeader,
+  type DocumentSeller,
+} from "@/components/document/DocumentHeader";
 import type { CartLine, CartResponse } from "@/types";
 
 type CartViewProps = {
@@ -21,6 +27,7 @@ type CartViewProps = {
   helperText: string;
   supportEmail: string;
   supportPhone: string;
+  seller: DocumentSeller;
 };
 
 type CouponState = { status: "idle" | "loading"; message: string | null };
@@ -47,6 +54,7 @@ export function CartView({
   helperText,
   supportEmail,
   supportPhone,
+  seller,
 }: CartViewProps) {
   const [cart, setCart] = useState<CartResponse>(initialCart);
   const [busyKey, setBusyKey] = useState<string | null>(null);
@@ -211,307 +219,384 @@ export function CartView({
 
   if (!cart.items.length) {
     return (
-      <div className="bg-tile px-8 py-20 text-center">
-        <h2 className="text-[26px] font-semibold text-ink">Your cart is empty</h2>
-        <p className="mt-3 text-[13px] text-muted">
-          Explore solar panels, inverters, batteries, and more.
-        </p>
-        <Link
-          href="/search"
-          className="mt-7 inline-flex h-11 items-center rounded-[4px] bg-navy px-7 text-[10px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-deep"
-        >
-          Shop products
-        </Link>
-      </div>
+      <section className="border border-line bg-white p-6 shadow-[0_18px_50px_-32px_rgba(11,31,58,0.35)] sm:p-10 print:border-0 print:p-0 print:shadow-none">
+        <DocumentHeader
+          seller={seller}
+          title="Cart"
+          subtitle="Order review"
+          note="Review your items and continue to checkout to generate your invoice."
+        />
+        <div className="mt-10 border-y border-line py-14 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-tile text-navy">
+            <ShoppingCart className="h-5 w-5" strokeWidth={1.8} />
+          </span>
+          <h2 className="mt-4 text-[20px] font-semibold text-ink">Your cart is empty</h2>
+          <p className="mx-auto mt-2 max-w-md text-[13px] leading-6 text-muted">
+            Explore solar panels, inverters, batteries, and more.
+          </p>
+          <Link
+            href="/search"
+            className="mx-auto mt-6 inline-flex h-12 items-center justify-center rounded-[6px] border border-[#D97706] bg-[#F59E0B] px-8 text-[13px] font-bold tracking-[0.04em] text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)]"
+          >
+            Shop products
+          </Link>
+        </div>
+      </section>
     );
   }
 
   const blocking = hasBlockingNotice(cart);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-      <div className="space-y-3">
-        {notice ? (
-          <div
-            role="alert"
-            className="flex items-start justify-between gap-3 border border-danger/30 bg-danger-pale px-4 py-3 text-[12px] text-danger"
-          >
-            <span>{notice}</span>
-            <button
-              type="button"
-              onClick={() => setNotice(null)}
-              aria-label="Dismiss message"
-              className="text-danger/70 transition-colors hover:text-danger"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        ) : null}
+    <section className="border border-line bg-white p-6 shadow-[0_18px_50px_-32px_rgba(11,31,58,0.35)] sm:p-10 print:border-0 print:p-0 print:shadow-none">
+      <DocumentHeader
+        seller={seller}
+        title="Cart"
+        subtitle="Order review"
+        note="Review your items, then continue to checkout to confirm your order."
+      />
 
-        {cart.items.map((line) => {
-          const options = variantLabel(line);
-          const busy = busyKey === line.key;
-          const originalPrice = line.product.pricing?.originalPrice ?? null;
-
-          return (
-            <article key={line.key} className="border border-line bg-white p-4 sm:p-5">
-              <div className="flex gap-4">
-                <Link
-                  href={`/product/${line.product.slug}`}
-                  className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-[4px] bg-tile sm:h-[112px] sm:w-[112px]"
-                >
-                  <Image
-                    src={line.product.image}
-                    alt={line.product.name}
-                    fill
-                    sizes="112px"
-                    className="object-cover"
-                  />
-                </Link>
-                <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <Link
-                        href={`/product/${line.product.slug}`}
-                        className="text-[15px] font-semibold text-navy transition-colors hover:text-brand"
-                      >
-                        {line.product.name}
-                      </Link>
-                      <p className="mt-1 text-[12px] text-muted">
-                        {line.product.category.name}
-                        {options ? ` · ${options}` : ""}
-                      </p>
-                      <p className="mt-2 flex flex-wrap items-baseline gap-2 text-[13px]">
-                        <span className="font-medium text-ink">
-                          <Price value={line.unitPrice} />
-                        </span>
-                        {originalPrice && originalPrice > line.unitPrice ? (
-                          <span className="text-[11px] text-muted line-through">
-                            <Price value={originalPrice} />
-                          </span>
-                        ) : null}
-                        <span className="text-[11px] text-muted">each</span>
-                      </p>
-                    </div>
-                    <p className="whitespace-nowrap text-[15px] font-semibold text-ink">
-                      <Price value={line.lineTotal} />
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div
-                      className="flex h-9 items-center rounded-[4px] border border-line"
-                      aria-label={`Quantity for ${line.product.name}`}
-                    >
-                      <button
-                        type="button"
-                        aria-label={`Decrease quantity of ${line.product.name}`}
-                        onClick={() => void changeQuantity(line, line.quantity - 1)}
-                        disabled={busy}
-                        className="flex h-9 w-9 items-center justify-center text-navy transition-colors hover:bg-tile disabled:opacity-40"
-                      >
-                        <Minus className="h-3.5 w-3.5" />
-                      </button>
-                      <span className="w-8 text-center text-[13px] font-medium" aria-live="polite">
-                        {line.quantity}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={`Increase quantity of ${line.product.name}`}
-                        onClick={() => void changeQuantity(line, line.quantity + 1)}
-                        disabled={busy || line.quantity >= Math.min(99, line.stock)}
-                        className="flex h-9 w-9 items-center justify-center text-navy transition-colors hover:bg-tile disabled:opacity-40"
-                      >
-                        <Plus className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <button
-                        type="button"
-                        onClick={() => void moveToWishlist(line)}
-                        disabled={busy}
-                        className="flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-brand disabled:opacity-40"
-                      >
-                        <Heart className="h-3.5 w-3.5" /> Move to wishlist
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void removeLine(line)}
-                        disabled={busy}
-                        className="flex items-center gap-1.5 text-[11px] text-muted transition-colors hover:text-danger disabled:opacity-40"
-                      >
-                        {busy ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-3.5 w-3.5" />
-                        )}
-                        Remove
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {line.notice === "unavailable" ? (
-                <p className="mt-3 border-t border-line pt-3 text-[12px] text-danger">
-                  This item is no longer available. Remove it to continue to checkout.
-                </p>
-              ) : null}
-              {line.notice === "stock" ? (
-                <p className="mt-3 border-t border-line pt-3 text-[12px] text-warning">
-                  Only {line.stock} left in stock. Reduce the quantity to continue to checkout.
-                </p>
-              ) : null}
-            </article>
-          );
-        })}
-      </div>
-
-      <aside className="h-fit bg-tile p-6 lg:sticky lg:top-[110px]">
-        <h2 className="text-[19px] font-semibold text-ink">Order summary</h2>
-        <dl className="mt-5 space-y-3 text-[13px]">
-          <div className="flex justify-between gap-4 text-muted">
-            <dt>Items</dt>
-            <dd>{cart.count}</dd>
-          </div>
-          <div className="flex justify-between gap-4 text-muted">
-            <dt>Subtotal</dt>
-            <dd className="text-ink">
-              <Price value={cart.subtotal} />
-            </dd>
-          </div>
-          {cart.campaignDiscount > 0 ? (
-            <div className="flex justify-between gap-4 text-muted">
-              <dt>Campaign discount</dt>
-              <dd className="text-success">
-                −<Price value={cart.campaignDiscount} />
-              </dd>
-            </div>
-          ) : null}
-          {cart.coupon ? (
-            <div className="flex items-start justify-between gap-4 text-muted">
-              <dt className="flex items-center gap-1.5">
-                <Tag className="h-3.5 w-3.5" />
-                {cart.coupon.code}
-              </dt>
-              <dd className="flex items-center gap-2 text-success">
-                −<Price value={cart.coupon.discount} />
-                <button
-                  type="button"
-                  onClick={() => void removeCoupon()}
-                  aria-label={`Remove coupon ${cart.coupon.code}`}
-                  className="text-muted transition-colors hover:text-danger"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </dd>
-            </div>
-          ) : null}
-          <div className="flex justify-between gap-4 text-muted">
-            <dt>Shipping</dt>
-            <dd className="text-ink">
-              {cart.shippingPending ? (
-                "Calculated at checkout"
-              ) : cart.freeShipping || cart.shipping === 0 ? (
-                "Free"
-              ) : (
-                <Price value={cart.shipping} />
-              )}
-            </dd>
-          </div>
-          {cart.tax > 0 ? (
-            <div className="flex justify-between gap-4 text-muted">
-              <dt>Tax</dt>
-              <dd className="text-ink">
-                <Price value={cart.tax} />
-              </dd>
-            </div>
-          ) : null}
-          <div className="flex justify-between gap-4 border-t border-line pt-3 text-[15px] font-semibold text-ink">
-            <dt>Total</dt>
-            <dd>
-              <Price value={cart.total} />
-            </dd>
-          </div>
-        </dl>
-
-        <form onSubmit={applyCoupon} className="mt-5">
-          <label htmlFor="coupon-code" className="text-[11px] font-medium text-muted">
-            Coupon code
-          </label>
-          <div className="mt-1.5 flex gap-2">
-            <input
-              id="coupon-code"
-              value={couponCode}
-              onChange={(event) => setCouponCode(event.target.value)}
-              autoComplete="off"
-              className="h-10 min-w-0 flex-1 rounded-[4px] border border-line bg-white px-3 text-[12px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand"
-              placeholder="Enter code"
-            />
-            <button
-              type="submit"
-              disabled={coupon.status === "loading" || couponCode.trim().length < 2}
-              className="h-10 rounded-[4px] border border-navy px-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-navy transition-colors hover:bg-navy hover:text-white disabled:opacity-40"
-            >
-              {coupon.status === "loading" ? "Applying" : "Apply"}
-            </button>
-          </div>
-          {coupon.message || cart.couponError ? (
-            <p className="mt-2 text-[11px] text-danger">{coupon.message ?? cart.couponError}</p>
-          ) : null}
-        </form>
-
-        {orderingAvailable ? (
-          blocking ? (
-            <button
-              type="button"
-              disabled
-              className="mt-6 h-12 w-full cursor-not-allowed rounded-[4px] bg-navy/40 text-[10px] font-semibold uppercase tracking-[0.14em] text-white"
-            >
-              Checkout
-            </button>
-          ) : (
-            <Link
-              href="/checkout"
-              className="mt-6 flex h-12 w-full items-center justify-center rounded-[4px] bg-amber text-[10px] font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:bg-amber-deep"
-            >
-              Proceed to checkout
-            </Link>
-          )
-        ) : (
+      {notice ? (
+        <div
+          role="alert"
+          className="mt-6 flex items-start justify-between gap-3 border border-danger/30 bg-danger-pale px-4 py-3 text-[12px] text-danger"
+        >
+          <span>{notice}</span>
           <button
             type="button"
-            disabled
-            className="mt-6 h-12 w-full cursor-not-allowed rounded-[4px] bg-navy/40 text-[10px] font-semibold uppercase tracking-[0.14em] text-white"
+            onClick={() => setNotice(null)}
+            aria-label="Dismiss message"
+            className="text-danger/70 transition-colors hover:text-danger"
           >
-            Checkout unavailable
+            <X className="h-4 w-4" />
           </button>
-        )}
+        </div>
+      ) : null}
 
-        {orderingAvailable ? (
-          blocking ? (
-            <p className="mt-3 text-[11px] leading-5 text-muted">
-              Resolve the item notices above before checking out.
+      <section className="mt-8">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-navy">
+              Items in your cart
+            </h2>
+            <p className="mt-1 text-[11px] text-muted">
+              {cart.items.length} {cart.items.length === 1 ? "line" : "lines"} · {cart.count}{" "}
+              {cart.count === 1 ? "unit" : "units"}
             </p>
-          ) : (
-            <p className="mt-3 text-[11px] leading-5 text-muted">{helperText}</p>
-          )
-        ) : (
-          <div className="mt-3 space-y-1 text-[11px] leading-5 text-muted">
+          </div>
+          <Link
+            href="/"
+            className="text-[11px] text-muted underline underline-offset-2 hover:text-ink print:hidden"
+          >
+            Continue shopping
+          </Link>
+        </div>
+
+        <div className="mt-3 overflow-x-auto border border-line">
+          <table className="w-full min-w-[700px] text-left text-[12px]">
+            <thead className="bg-tile text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
+              <tr>
+                <th scope="col" className="px-4 py-3">
+                  Item
+                </th>
+                <th scope="col" className="px-3 py-3 text-center">
+                  Qty
+                </th>
+                <th scope="col" className="px-3 py-3 text-right">
+                  Unit price
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Line total
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {cart.items.map((line) => {
+                const options = variantLabel(line);
+                const busy = busyKey === line.key;
+                const originalPrice = line.product.pricing?.originalPrice ?? null;
+
+                return (
+                  <tr key={line.key} className="align-top">
+                    <td className="px-4 py-4">
+                      <div className="flex items-start gap-3">
+                        <Link
+                          href={`/product/${line.product.slug}`}
+                          className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[4px] bg-tile"
+                        >
+                          <Image
+                            src={line.product.image}
+                            alt={line.product.name}
+                            fill
+                            sizes="64px"
+                            className="object-cover"
+                          />
+                        </Link>
+                        <div className="min-w-0">
+                          <Link
+                            href={`/product/${line.product.slug}`}
+                            className="font-medium text-navy transition-colors hover:text-brand"
+                          >
+                            {line.product.name}
+                          </Link>
+                          <p className="mt-0.5 text-[11px] text-muted">
+                            {line.product.category.name}
+                            {options ? ` · ${options}` : ""}
+                          </p>
+                          <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px]">
+                            <button
+                              type="button"
+                              onClick={() => void moveToWishlist(line)}
+                              disabled={busy}
+                              className="flex items-center gap-1.5 text-muted transition-colors hover:text-brand disabled:opacity-40"
+                            >
+                              <Heart className="h-3.5 w-3.5" /> Move to wishlist
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void removeLine(line)}
+                              disabled={busy}
+                              className="flex items-center gap-1.5 text-muted transition-colors hover:text-danger disabled:opacity-40"
+                            >
+                              {busy ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3.5 w-3.5" />
+                              )}
+                              Remove
+                            </button>
+                          </div>
+                          {line.notice === "unavailable" ? (
+                            <p className="mt-2 max-w-[340px] text-[11px] leading-5 text-danger">
+                              This item is no longer available. Remove it to continue to checkout.
+                            </p>
+                          ) : null}
+                          {line.notice === "stock" ? (
+                            <p className="mt-2 max-w-[340px] text-[11px] leading-5 text-warning">
+                              Only {line.stock} left in stock. Reduce the quantity to continue to
+                              checkout.
+                            </p>
+                          ) : null}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-3 py-4">
+                      <div
+                        role="group"
+                        aria-label={`Quantity for ${line.product.name}`}
+                        className="mx-auto flex h-9 w-fit items-center rounded-[4px] border border-line"
+                      >
+                        <button
+                          type="button"
+                          aria-label={`Decrease quantity of ${line.product.name}`}
+                          onClick={() => void changeQuantity(line, line.quantity - 1)}
+                          disabled={busy}
+                          className="flex h-9 w-9 items-center justify-center text-navy transition-colors hover:bg-tile disabled:opacity-40"
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <span
+                          className="w-8 text-center text-[13px] font-medium"
+                          aria-live="polite"
+                        >
+                          {line.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Increase quantity of ${line.product.name}`}
+                          onClick={() => void changeQuantity(line, line.quantity + 1)}
+                          disabled={busy || line.quantity >= Math.min(99, line.stock)}
+                          className="flex h-9 w-9 items-center justify-center text-navy transition-colors hover:bg-tile disabled:opacity-40"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                    <td className="px-3 py-4 text-right">
+                      <span className="font-medium text-ink">
+                        <Price value={line.unitPrice} />
+                      </span>
+                      {originalPrice && originalPrice > line.unitPrice ? (
+                        <span className="mt-0.5 block text-[11px] text-muted line-through">
+                          <Price value={originalPrice} />
+                        </span>
+                      ) : null}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-4 text-right font-semibold text-ink">
+                      <Price value={line.lineTotal} />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_330px]">
+        <div className="space-y-5">
+          <section>
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-navy">
+              Coupon code
+            </h2>
+            <p className="mt-1 text-[11px] leading-5 text-muted">
+              Have a discount code? Apply it and the totals update instantly.
+            </p>
+            <form onSubmit={applyCoupon} className="mt-3 max-w-md">
+              <label htmlFor="coupon-code" className="sr-only">
+                Coupon code
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="coupon-code"
+                  value={couponCode}
+                  onChange={(event) => setCouponCode(event.target.value)}
+                  autoComplete="off"
+                  className="h-11 min-w-0 flex-1 rounded-[4px] border border-line bg-white px-3 text-[12px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand"
+                  placeholder="Enter code"
+                />
+                <button
+                  type="submit"
+                  disabled={coupon.status === "loading" || couponCode.trim().length < 2}
+                  className="h-11 rounded-[4px] border border-navy px-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-navy transition-colors hover:bg-navy hover:text-white disabled:opacity-40"
+                >
+                  {coupon.status === "loading" ? "Applying" : "Apply"}
+                </button>
+              </div>
+              {coupon.message || cart.couponError ? (
+                <p className="mt-2 text-[11px] text-danger">
+                  {coupon.message ?? cart.couponError}
+                </p>
+              ) : null}
+            </form>
+          </section>
+
+          <div className="border border-line bg-tile/40 p-4 text-[11px] leading-5 text-muted">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-navy">
+              Delivery
+            </p>
+            <p className="mt-1">
+              Shipping is calculated at checkout after you choose a province and district. Your
+              final invoice is generated when you place the order.
+            </p>
+          </div>
+        </div>
+
+        <aside className="h-fit border border-line bg-tile/60 p-5">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-navy">
+            Order summary
+          </h2>
+          <dl className="mt-4 space-y-3 text-[12px]">
+            <div className="flex justify-between gap-4 text-muted">
+              <dt>Items</dt>
+              <dd className="text-ink">{cart.count}</dd>
+            </div>
+            <div className="flex justify-between gap-4 text-muted">
+              <dt>Subtotal</dt>
+              <dd className="text-ink">
+                <Price value={cart.subtotal} />
+              </dd>
+            </div>
+            {cart.campaignDiscount > 0 ? (
+              <div className="flex justify-between gap-4 text-muted">
+                <dt>Campaign discount</dt>
+                <dd className="text-success">
+                  −<Price value={cart.campaignDiscount} />
+                </dd>
+              </div>
+            ) : null}
+            {cart.coupon ? (
+              <div className="flex items-start justify-between gap-4 text-muted">
+                <dt className="flex items-center gap-1.5">
+                  <Tag className="h-3.5 w-3.5" />
+                  {cart.coupon.code}
+                </dt>
+                <dd className="flex items-center gap-2 text-success">
+                  −<Price value={cart.coupon.discount} />
+                  <button
+                    type="button"
+                    onClick={() => void removeCoupon()}
+                    aria-label={`Remove coupon ${cart.coupon.code}`}
+                    className="text-muted transition-colors hover:text-danger"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </dd>
+              </div>
+            ) : null}
+            <div className="flex justify-between gap-4 text-muted">
+              <dt>Shipping</dt>
+              <dd className="text-ink">
+                {cart.shippingPending ? (
+                  "Calculated at checkout"
+                ) : cart.freeShipping || cart.shipping === 0 ? (
+                  "Free"
+                ) : (
+                  <Price value={cart.shipping} />
+                )}
+              </dd>
+            </div>
+            {cart.taxAdded && cart.tax > 0 ? (
+              <div className="flex justify-between gap-4 text-muted">
+                <dt>VAT added ({cart.taxRate || 18}%)</dt>
+                <dd className="text-ink">
+                  <Price value={cart.tax} />
+                </dd>
+              </div>
+            ) : null}
+            <div className="flex justify-between gap-4 border-t border-line pt-3 text-[15px] font-semibold text-ink">
+              <dt>Total</dt>
+              <dd>
+                <Price value={cart.total} />
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-3 text-[11px] leading-5 text-muted">
+            VAT is added at checkout only if you request an EBM receipt.
+          </p>
+        </aside>
+      </div>
+
+      <div className="mt-10 border-t border-line pt-7 text-center print:hidden">
+        {!orderingAvailable ? (
+          <div className="mx-auto max-w-[460px] border border-warning/30 bg-warning-pale px-4 py-3 text-left text-[12px] leading-5 text-warning">
             <p>Ordering is temporarily unavailable. Please contact us.</p>
-            <p>
-              <a href={`tel:${supportPhone}`} className="underline underline-offset-2 hover:text-ink">
+            <p className="mt-1">
+              <a href={`tel:${supportPhone}`} className="underline underline-offset-2">
                 {supportPhone}
               </a>
               {" · "}
-              <a href={`mailto:${supportEmail}`} className="underline underline-offset-2 hover:text-ink">
+              <a href={`mailto:${supportEmail}`} className="underline underline-offset-2">
                 {supportEmail}
               </a>
             </p>
           </div>
+        ) : blocking ? (
+          <p className="mx-auto max-w-[460px] text-[12px] leading-5 text-danger">
+            Resolve the item notices above before checking out.
+          </p>
+        ) : (
+          <p className="mx-auto max-w-[460px] text-[12px] leading-5 text-muted">{helperText}</p>
         )}
-      </aside>
-    </div>
+
+        {orderingAvailable && !blocking ? (
+          <Link
+            href="/checkout"
+            className="mx-auto mt-4 flex h-14 w-full max-w-[420px] items-center justify-center gap-2.5 rounded-[6px] border border-[#D97706] bg-[#F59E0B] px-8 text-[14px] font-bold tracking-[0.04em] text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0"
+          >
+            <PlaceOrderMark className="h-5 w-5" />
+            Proceed to checkout
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            className="mx-auto mt-4 flex h-14 w-full max-w-[420px] cursor-not-allowed items-center justify-center rounded-[6px] bg-navy/40 px-8 text-[14px] font-bold tracking-[0.04em] text-white"
+          >
+            {orderingAvailable ? "Resolve item notices to continue" : "Checkout unavailable"}
+          </button>
+        )}
+      </div>
+    </section>
   );
 }

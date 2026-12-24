@@ -213,6 +213,8 @@ export async function getOrderDetails(orderId: string): Promise<ActionResult<{
     couponCode: string;
     shipping: number;
     tax: number;
+    taxRate: number;
+    ebmRequested: boolean;
     total: number;
     formattedTotal: string;
     formattedSubtotal: string;
@@ -282,6 +284,8 @@ export async function getOrderDetails(orderId: string): Promise<ActionResult<{
         couponCode: order.couponCode,
         shipping: order.shipping,
         tax: order.tax,
+        taxRate: order.taxRate ?? 0,
+        ebmRequested: Boolean(order.ebmRequested),
         total: order.total,
         formattedTotal: formatMoney(order.total, currencySymbol),
         formattedSubtotal: formatMoney(order.subtotal, currencySymbol),

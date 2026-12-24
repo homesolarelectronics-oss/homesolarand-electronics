@@ -50,6 +50,7 @@ function resultFor(
     orderNumber: string;
     token: string;
     whatsapp: { number: string; message: string };
+    customer?: { email?: string; phone?: string } | null;
   },
   created = false,
 ): WhatsAppOrderResult {
@@ -71,7 +72,20 @@ export async function createWhatsAppOrder(
   await connectToDatabase();
 
   const existing = await Order.findOne({ idempotencyKey: input.idempotencyKey }).lean();
-  if (existing) return resultFor(existing);
+  if (existing) {
+    // Never replay another customer's order token if an idempotency key is reused.
+    if (
+      existing.customer &&
+      (existing.customer.email?.toLowerCase() !== input.customer.email.toLowerCase() ||
+        existing.customer.phone !== input.customer.phone)
+    ) {
+      throw new CheckoutError(
+        "This checkout session has expired. Refresh the page and try again.",
+        409,
+      );
+    }
+    return resultFor(existing);
+  }
 
   const number = await getWhatsAppNumber();
   if (!number) {
@@ -100,6 +114,7 @@ export async function createWhatsAppOrder(
     district: location.name,
     province: location.province,
     customerIdentity,
+    ebm: input.ebm,
   });
 
   if (!quote.items.length) throw new CheckoutError("Your cart is empty.", 422);
@@ -212,6 +227,8 @@ export async function createWhatsAppOrder(
       shipping: quote.shipping,
       shippingNote: shipping.shippingNote,
       tax: quote.tax,
+      taxRate: quote.taxRate,
+      ebmRequested: input.ebm,
       total: quote.total,
       status: "new",
       paymentStatus: "unpaid",
@@ -341,6 +358,5 @@ export async function createWhatsAppOrder(
 }
 
 export async function orderConfirmationUrl(orderNumber: string, token: string) {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  return `${base}/order/${encodeURIComponent(orderNumber)}?t=${encodeURIComponent(token)}`;
+  return `${getSiteUrl()}/order/${encodeURIComponent(orderNumber)}?t=${encodeURIComponent(token)}`;
 }

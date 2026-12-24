@@ -13,6 +13,7 @@ export type SitemapSource = {
   products: SitemapSourceEntry[];
   categories: SitemapSourceEntry[];
   pages: SitemapSourceEntry[];
+  guides?: SitemapSourceEntry[];
 };
 
 export type SitemapEntry = {
@@ -39,6 +40,7 @@ export function buildSitemapEntries(source: SitemapSource, siteUrl: string): Sit
     ...source.products.map((entry) => timestamp(entry.updatedAt)),
     ...source.categories.map((entry) => timestamp(entry.updatedAt)),
     ...source.pages.map((entry) => timestamp(entry.updatedAt)),
+    ...(source.guides ?? []).map((entry) => timestamp(entry.updatedAt)),
   ].filter((value) => value > 0);
   const now = new Date().toISOString();
   const homeLastModified = allDates.length ? new Date(Math.max(...allDates)).toISOString() : now;
@@ -80,6 +82,16 @@ export function buildSitemapEntries(source: SitemapSource, siteUrl: string): Sit
       changeFrequency: "monthly",
       priority: 0.5,
       images: page.images.map((image) => toAbsoluteUrl(image)),
+    });
+  }
+
+  for (const guide of source.guides ?? []) {
+    entries.push({
+      url: `${siteUrl}/guides/${guide.slug}`,
+      lastModified: iso(guide.updatedAt, now),
+      changeFrequency: "monthly",
+      priority: 0.6,
+      images: guide.images.map((image) => toAbsoluteUrl(image)),
     });
   }
 

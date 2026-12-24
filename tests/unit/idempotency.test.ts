@@ -51,6 +51,7 @@ const input: CheckoutInput = {
   },
   notes: "Call before delivery",
   whatsappOptIn: true,
+  ebm: false,
   honeypot: "",
 };
 

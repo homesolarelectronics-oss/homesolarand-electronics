@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy-policy" },
 };
 
-const LAST_UPDATED = "18 November 2026";
+const LAST_UPDATED = "24 December 2026";
 
 export default async function PrivacyPolicyPage() {
   const [general, contact] = await Promise.all([getSetting("general"), getSetting("contact")]);
@@ -105,11 +105,32 @@ export default async function PrivacyPolicyPage() {
 
       <LegalSection title="6. Cookies and similar technologies">
         <p>
-          We use cookies and similar technologies to keep the website working, remember your
-          preferences, understand how the website is used and, where permitted, support marketing.
-          Essential cookies are needed for core features such as your cart and account. You can
-          control cookies through your browser settings; disabling some cookies may affect how the
-          website works.
+          We use a small number of first-party cookies and similar technologies to keep the website
+          working, remember your preferences and understand how the website is used. We do not use
+          third-party advertising trackers on this website.
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong className="font-medium text-ink">Essential:</strong> cookies that keep you
+            signed in, protect forms against cross-site requests, and remember your cart, wishlist
+            and checkout progress.
+          </li>
+          <li>
+            <strong className="font-medium text-ink">Analytics:</strong> a first-party visitor
+            identifier cookie, together with a session identifier, lets us count page views, product
+            interests and site performance in aggregate. Analytics events are retained for up to 12
+            months and session profiles for up to 60 days; analytics event records do not include
+            your IP address.
+          </li>
+          <li>
+            <strong className="font-medium text-ink">Preferences:</strong> a cookie remembers which
+            homepage layout you last saw so the homepage can alternate its presentation.
+          </li>
+        </ul>
+        <p>
+          Where your browser sends a Global Privacy Control or Do Not Track signal, we do not send
+          analytics events. You can also clear or block cookies through your browser settings;
+          disabling essential cookies may stop parts of the website from working.
         </p>
       </LegalSection>
 
@@ -119,6 +140,9 @@ export default async function PrivacyPolicyPage() {
           policy, including to complete orders, provide warranty support, resolve disputes, meet
           tax and accounting requirements, and comply with the law. When information is no longer
           needed, we delete it or anonymise it. Marketing preferences are kept until you opt out.
+          Analytics events are automatically deleted after 12 months and session profiles after 60
+          days. Invoice and order records are kept for the period required by Rwandan tax and
+          accounting law.
         </p>
       </LegalSection>
 

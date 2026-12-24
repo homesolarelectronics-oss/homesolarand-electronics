@@ -240,7 +240,9 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 </div>
                 {order.tax > 0 ? (
                   <div className="flex justify-between">
-                    <dt className="text-muted">Tax</dt>
+                    <dt className="text-muted">
+                      {order.ebmRequested ? `VAT added (${order.taxRate || 18}%)` : "Tax"}
+                    </dt>
                     <dd className="font-medium text-ink">
                       {currencySymbol} {order.tax.toLocaleString()}
                     </dd>

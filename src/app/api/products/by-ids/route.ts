@@ -1,24 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
+import { z } from "zod";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
 import { getPricingCampaigns } from "@/lib/data";
 import { getEffectivePrice, type PricingContext } from "@/lib/pricing";
 import { serializeProduct } from "@/lib/serialize";
+import { apiError, zodDetails } from "@/lib/api";
+import { hasValidOrigin } from "@/lib/request-security";
+
+const MAX_IDS = 4;
+const bodySchema = z.object({
+  ids: z.array(z.string().regex(/^[a-f\d]{24}$/i)).max(MAX_IDS).default([]),
+});
 
 export async function POST(request: NextRequest) {
   try {
+    if (!hasValidOrigin(request)) {
+      return apiError("Cross-site request blocked.", 403);
+    }
+
     const body = await request.json().catch(() => null);
-    const { ids } = body as { ids: string[] };
-
-    if (!Array.isArray(ids) || ids.length === 0) {
-      return NextResponse.json({ ok: true, products: [] });
+    const parsed = bodySchema.safeParse(body);
+    if (!parsed.success) {
+      return apiError("Invalid product ids.", 422, zodDetails(parsed.error));
     }
 
-    const validIds = ids.filter((id) => Types.ObjectId.isValid(id)).map((id) => new Types.ObjectId(id));
-    if (validIds.length === 0) {
+    const uniqueIds = [...new Set(parsed.data.ids.map((id) => id.toLowerCase()))].slice(0, MAX_IDS);
+    if (uniqueIds.length === 0) {
       return NextResponse.json({ ok: true, products: [] });
     }
+    const validIds = uniqueIds.map((id) => new Types.ObjectId(id));
 
     await connectToDatabase();
     const campaigns = await getPricingCampaigns();

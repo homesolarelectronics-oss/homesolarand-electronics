@@ -59,6 +59,7 @@ export const checkoutSchema = z.object({
   }),
   notes: plainText(0, 800, "Notes are too long."),
   whatsappOptIn: z.boolean().default(false),
+  ebm: z.boolean().default(false),
   honeypot: z.string().max(200).default(""),
 });
 

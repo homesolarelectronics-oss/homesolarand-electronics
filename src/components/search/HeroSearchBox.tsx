@@ -47,12 +47,11 @@ export function HeroSearchBox({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            aria-label={`${placeholder} — open search`}
             className="flex w-full items-center gap-3 text-left"
           >
-            <Search className="h-5 w-5 shrink-0 text-amber-ink" strokeWidth={2.1} />
+            <Search className="h-5 w-5 shrink-0 text-amber-ink" strokeWidth={2.1} aria-hidden="true" />
             {activeSuggestion ? (
-              <span className="flex min-w-0 flex-1 items-baseline gap-1.5 truncate text-[15px] font-medium text-muted/80 sm:text-[18px]">
+              <span className="flex min-w-0 flex-1 items-baseline gap-1.5 truncate text-[15px] font-medium text-muted sm:text-[18px]">
                 <span className="shrink-0">Are you looking for</span>
                 <span className="flex min-w-0 items-baseline">
                   <HeroTypewriter key={typewriterTarget} text={typewriterTarget} />
@@ -63,6 +62,7 @@ export function HeroSearchBox({
                 {placeholder}
               </span>
             )}
+            <span className="sr-only"> — open search</span>
           </button>
 
           <div className="mt-4 flex flex-col gap-3 sm:mt-5 sm:flex-row sm:items-center sm:justify-between">

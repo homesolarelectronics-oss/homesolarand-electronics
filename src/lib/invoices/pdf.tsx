@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
 import QRCode from "qrcode";
 import type { InvoiceSnapshot } from "@/lib/invoices";
@@ -24,6 +26,7 @@ const styles = StyleSheet.create({
   },
   headerRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start" },
   brandBlock: { maxWidth: "58%" },
+  logo: { width: 168, height: 34, objectFit: "contain", marginBottom: 5 },
   brandName: { fontSize: 16, fontWeight: "bold" as const, color: NAVY },
   brandLine: { marginTop: 2, fontSize: 8, color: MUTED },
   titleBlock: { maxWidth: "40%", textAlign: "right" as const },
@@ -181,6 +184,79 @@ async function qrDataUrl(url: string, width = 320): Promise<string | null> {
   }
 }
 
+function imageMime(filePath: string): string {
+  const extension = path.extname(filePath).toLowerCase();
+  if (extension === ".jpg" || extension === ".jpeg") return "image/jpeg";
+  if (extension === ".webp") return "image/webp";
+  if (extension === ".svg") return "image/svg+xml";
+  if (extension === ".gif") return "image/gif";
+  return "image/png";
+}
+
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+const MAX_LOGO_DATA_URL = 3 * 1024 * 1024;
+
+/** Rejects loopback, link-local and private-network targets to avoid SSRF via the logo URL. */
+function isPrivateHostname(hostname: string): boolean {
+  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal") || host.endsWith(".local")) {
+    return true;
+  }
+  if (host === "::1" || host === "::" || host.startsWith("fc") || host.startsWith("fd") || host.startsWith("fe80")) {
+    return true;
+  }
+  const ipv4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!ipv4) return false;
+  const [a, b] = [Number(ipv4[1]), Number(ipv4[2])];
+  if (a > 255 || b > 255) return true;
+  return (
+    a === 0 ||
+    a === 10 ||
+    a === 127 ||
+    (a === 100 && b >= 64 && b <= 127) ||
+    (a === 169 && b === 254) ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168)
+  );
+}
+
+/** Loads the seller logo as a data URL so react-pdf can embed it on every invoice. */
+async function logoDataUrl(logo: string | undefined): Promise<string | null> {
+  const source = (logo ?? "").trim();
+  if (!source) return null;
+
+  try {
+    if (source.startsWith("data:image/")) {
+      return source.length <= MAX_LOGO_DATA_URL ? source : null;
+    }
+    if (/^https?:\/\//i.test(source)) {
+      const parsed = new URL(source);
+      if (parsed.protocol !== "https:" || isPrivateHostname(parsed.hostname)) return null;
+      const response = await fetch(parsed, {
+        redirect: "error",
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!response.ok) return null;
+      const contentType = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+      if (!/^image\/(png|jpeg|webp|gif)$/.test(contentType)) return null;
+      const declared = Number(response.headers.get("content-length") ?? "0");
+      if (declared > MAX_LOGO_BYTES) return null;
+      const bytes = Buffer.from(await response.arrayBuffer());
+      if (bytes.length > MAX_LOGO_BYTES) return null;
+      return `data:${contentType};base64,${bytes.toString("base64")}`;
+    }
+
+    const publicDir = path.resolve(process.cwd(), "public");
+    const relative = source.startsWith("/") ? source.slice(1) : source;
+    const filePath = path.resolve(publicDir, relative);
+    if (!filePath.startsWith(`${publicDir}${path.sep}`)) return null;
+    const bytes = await readFile(filePath);
+    return `data:${imageMime(filePath)};base64,${bytes.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
 function addressLines(snapshot: InvoiceSnapshot): string[] {
   return [
     snapshot.delivery.line1,
@@ -206,6 +282,7 @@ export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Buffer
   const siteUrl = getSiteUrl();
   const deliveryUrl = deliveryToken ? `${siteUrl}/delivery/${deliveryToken}` : "";
   const qr = await qrDataUrl(deliveryUrl);
+  const logo = await logoDataUrl(snapshot.seller.logo);
   const pages = chunkItems(snapshot.items, ITEMS_PER_PAGE);
   const amountDue = snapshot.totals.amountDue > 0 ? snapshot.totals.amountDue : 0;
   const money = (value: number) => formatMoney(value, currencySymbol, decimals);
@@ -218,6 +295,10 @@ export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Buffer
           <Page key={pageIndex} size="A4" style={styles.page}>
             <View style={styles.headerRow}>
               <View style={styles.brandBlock}>
+                {logo ? (
+                  // eslint-disable-next-line jsx-a11y/alt-text -- react-pdf images have no alt prop
+                  <Image src={logo} style={styles.logo} />
+                ) : null}
                 <Text style={styles.brandName}>{snapshot.seller.businessName || "Invoice"}</Text>
                 {snapshot.seller.address ? <Text style={styles.brandLine}>{snapshot.seller.address}</Text> : null}
                 {snapshot.seller.phone || snapshot.seller.email ? (
@@ -313,6 +394,14 @@ export async function generateInvoicePdf(input: InvoicePdfInput): Promise<Buffer
                       <Text style={styles.totalLabel}>Delivery fee</Text>
                       <Text style={styles.totalValue}>{money(snapshot.totals.deliveryFee)}</Text>
                     </View>
+                    {snapshot.totals.tax > 0 ? (
+                      <View style={styles.totalLine}>
+                        <Text style={styles.totalLabel}>
+                          VAT ({snapshot.totals.taxRate || 18}%)
+                        </Text>
+                        <Text style={styles.totalValue}>{money(snapshot.totals.tax)}</Text>
+                      </View>
+                    ) : null}
                     <View style={styles.grandLine}>
                       <Text style={styles.grandLabel}>Total</Text>
                       <Text style={styles.grandValue}>{money(snapshot.totals.total)}</Text>

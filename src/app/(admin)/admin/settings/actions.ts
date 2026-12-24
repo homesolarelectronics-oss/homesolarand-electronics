@@ -38,7 +38,7 @@ async function saveSection<K extends SectionKey>(key: K, value: SettingsMap[K]) 
   await Setting.findOneAndUpdate(
     { key },
     { $set: { value, updatedBy: "dashboard" } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
   return { before: auditValue(before?.value ?? null), after: auditValue(value) };
 }
@@ -240,7 +240,7 @@ export async function sendTestWhatsAppAction(
           customer: { name: "Test Customer", phone: to, email: "" },
           delivery: { line1: "", district: "", sector: "", landmark: "", city: "", notes: "" },
           items: [],
-          totals: { subtotal: 0, campaignDiscount: 0, couponDiscount: 0, deliveryFee: 0, total: 0, amountDue: 0 },
+          totals: { subtotal: 0, campaignDiscount: 0, couponDiscount: 0, deliveryFee: 0, tax: 0, taxRate: 0, total: 0, amountDue: 0 },
           payment: { method: "cash_on_delivery", status: "unpaid" },
           notes: "",
           terms: invoices.terms,

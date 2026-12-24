@@ -85,7 +85,7 @@ export function DeliveryConfirmForm({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        pin: pinRequired ? pin : "000000",
+        ...(pinRequired ? { pin } : {}),
         confirmedBy: confirmedBy.trim(),
         collectedAmount: Number(collectedAmount),
         collectedMethod: method,

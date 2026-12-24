@@ -221,7 +221,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
               </div>
               {order.tax > 0 ? (
                 <div className="flex justify-between gap-4 text-muted">
-                  <dt>Tax</dt>
+                  <dt>{order.ebmRequested ? `VAT added (${order.taxRate || 18}%)` : "Tax"}</dt>
                   <dd className="text-ink">
                     <Price value={order.tax} />
                   </dd>

@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getCustomerSession } from "@/lib/auth/customer";
 import { AccountLayout } from "@/components/account/AccountLayout";
 import ProfileForm from "./ProfileForm";
@@ -11,7 +12,7 @@ export default async function ProfilePage() {
   const session = await getCustomerSession();
 
   if (!session) {
-    return null;
+    redirect("/login?next=/account/profile");
   }
 
   return (

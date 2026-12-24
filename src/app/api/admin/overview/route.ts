@@ -177,6 +177,13 @@ async function getInventorySummary() {
 export async function GET(request: Request) {
   try {
     const session = await getAdminSession();
+    if (!session) {
+      return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+    }
+    if (!can(session.role, "dashboard:read")) {
+      return Response.json({ ok: false, error: "Forbidden" }, { status: 403 });
+    }
+
     await connectToDatabase();
     const { searchParams } = new URL(request.url);
     const period = searchParams.get("period") ?? "7d";
@@ -193,9 +200,22 @@ export async function GET(request: Request) {
       from = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     } else if (period === "30d") {
       from = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-    } else if (period === "custom" && fromParam && toParam) {
-      from = new Date(fromParam);
-      to = new Date(toParam);
+    } else if (period === "custom") {
+      const parsedFrom = fromParam ? new Date(fromParam) : null;
+      const parsedTo = toParam ? new Date(toParam) : null;
+      if (
+        !parsedFrom ||
+        !parsedTo ||
+        Number.isNaN(parsedFrom.getTime()) ||
+        Number.isNaN(parsedTo.getTime())
+      ) {
+        return Response.json({ ok: false, error: "Invalid date range." }, { status: 400 });
+      }
+      from = parsedFrom;
+      to = parsedTo;
+      if (from > to) {
+        return Response.json({ ok: false, error: "Invalid date range." }, { status: 400 });
+      }
     } else {
       from = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     }
@@ -205,6 +225,44 @@ export async function GET(request: Request) {
 
     const general = await getSetting("general");
     const currencySymbol = general.currencySymbol ?? "FRw";
+
+    // The dashboard is also the photographer's landing page. They only need
+    // inventory and order counts, not revenue or customer metrics.
+    if (!can(session.role, "reports:read")) {
+      const [inventorySummary, inStockTotal, superCategoryCounts, lowStockProducts, statusRows] =
+        await Promise.all([
+          getInventorySummary(),
+          getInStockTotal(),
+          getSuperCategoryCounts(),
+          getLowStockProducts(),
+          Order.aggregate<{ _id: string; count: number }>([
+            { $match: { createdAt: { $gte: from, $lte: to } } },
+            { $group: { _id: "$status", count: { $sum: 1 } } },
+          ]),
+        ]);
+      const statusCounts = new Map(statusRows.map((row) => [row._id, row.count]));
+      const openStatuses: OrderStatus[] = ["new", "contacted", "confirmed", "processing", "out_for_delivery"];
+      return Response.json({
+        ok: true,
+        canEditInventory: can(session.role, "inventory:write"),
+        orders: statusRows.reduce((sum, row) => sum + row.count, 0),
+        pendingOrders: openStatuses.reduce((sum, status) => sum + (statusCounts.get(status) ?? 0), 0),
+        deliveredOrders: statusCounts.get("delivered") ?? 0,
+        stockUnits: inventorySummary.units,
+        lowStockCount: inventorySummary.low,
+        outOfStockCount: inventorySummary.out,
+        inStockTotal,
+        superCategoryCounts,
+        lowStockProducts: lowStockProducts.map((product) => ({
+          id: String(product._id),
+          name: product.name,
+          slug: product.slug,
+          stock: product.stock,
+          category: product.category,
+        })),
+        currencySymbol,
+      });
+    }
 
     const [current, previous] = await Promise.all([
       getOrderReportMetrics(from, to),
@@ -330,7 +388,7 @@ export async function GET(request: Request) {
       ok: true,
       // Lets the dashboard offer the photo shortcut only to roles that can
       // actually capture inventory (the photographer portal).
-      canEditInventory: session ? can(session.role, "inventory:write") : false,
+      canEditInventory: can(session.role, "inventory:write"),
       revenue,
       revenueChange,
       orders,

@@ -4,6 +4,15 @@ import { getFraudReviewQueue, reviewFraudScore } from "@/lib/fraud";
 import { getAdminSession } from "@/lib/admin/auth";
 import { can } from "@/lib/admin/permissions";
 import { Types } from "mongoose";
+import { z } from "zod";
+import { apiError, zodDetails } from "@/lib/api";
+import { hasValidOrigin } from "@/lib/request-security";
+
+const reviewSchema = z.object({
+  orderId: z.string().regex(/^[a-f\d]{24}$/i, "Invalid order id."),
+  decision: z.enum(["approve", "reject"]),
+  note: z.string().trim().max(1000).optional(),
+});
 
 export async function GET() {
   const session = await getAdminSession();
@@ -20,20 +29,28 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!hasValidOrigin(request, { requireOrigin: true })) {
+    return NextResponse.json({ ok: false, error: "Cross-site request blocked." }, { status: 403 });
+  }
+
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   if (!can(session.role, "orders:write")) return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
 
+  const body = await request.json().catch(() => null);
+  const parsed = reviewSchema.safeParse(body);
+  if (!parsed.success) {
+    return apiError("Invalid fraud review request.", 400, zodDetails(parsed.error));
+  }
+
   try {
-    const body = await request.json();
-    const { orderId, decision, note } = body as { orderId: string; decision: "approve" | "reject"; note?: string };
-
-    if (!orderId || !decision) {
-      return NextResponse.json({ ok: false, error: "orderId and decision are required" }, { status: 400 });
-    }
-
     await connectToDatabase();
-    await reviewFraudScore(new Types.ObjectId(orderId), new Types.ObjectId(session.id), decision, note);
+    await reviewFraudScore(
+      new Types.ObjectId(parsed.data.orderId),
+      new Types.ObjectId(session.id),
+      parsed.data.decision,
+      parsed.data.note,
+    );
 
     return NextResponse.json({ ok: true });
   } catch {

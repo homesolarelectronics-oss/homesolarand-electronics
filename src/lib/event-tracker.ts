@@ -94,8 +94,19 @@ function queueEvent(event: EventPayload): void {
   }
 }
 
+function privacyOptOut(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return (
+    nav.doNotTrack === "1" ||
+    nav.globalPrivacyControl === true ||
+    (window as unknown as { doNotTrack?: string }).doNotTrack === "1"
+  );
+}
+
 export function trackEvent(event: EventPayload): void {
   if (typeof window === "undefined") return;
+  if (privacyOptOut()) return;
   queueEvent(event);
 }
 
@@ -127,15 +138,16 @@ export function trackClick(productId: string, metadata?: Record<string, unknown>
   trackEvent({ type: "click", productId, metadata });
 }
 
-export function mergeAnonIdToUser(userId: string): void {
+export function mergeAnonIdToUser(_userId?: string): void {
   if (typeof window === "undefined") return;
+  if (privacyOptOut()) return;
   const anonId = getAnonId();
   if (!anonId) return;
 
   fetch("/api/events/merge", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ anonId, userId }),
+    body: JSON.stringify({ anonId }),
     keepalive: true,
   }).catch(() => {});
 
@@ -182,13 +194,13 @@ export function useEventTracker(): {
 
 if (typeof window !== "undefined") {
   window.addEventListener("beforeunload", () => {
-    if (eventQueue.length > 0) {
+    if (eventQueue.length > 0 && !privacyOptOut()) {
       flushEvents();
     }
   });
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden" && eventQueue.length > 0) {
+    if (document.visibilityState === "hidden" && eventQueue.length > 0 && !privacyOptOut()) {
       flushEvents();
     }
   });

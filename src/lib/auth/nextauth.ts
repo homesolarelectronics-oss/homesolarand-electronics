@@ -25,7 +25,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       // Google tells us whether it has verified the address. Never link an
       // unverified address to an existing customer account.
-      if ((profile as { email_verified?: boolean } | undefined)?.email_verified === false) {
+      if ((profile as { email_verified?: boolean } | undefined)?.email_verified !== true) {
         return "/login?error=AccessDenied";
       }
 

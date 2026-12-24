@@ -39,7 +39,7 @@ async function changeItemStock(
     : { $inc: { stock: delta } };
 
   const product = await Product.findOneAndUpdate(filter, update, {
-    new: true,
+    returnDocument: "after",
     arrayFilters: variantSku ? [{ "variant.sku": variantSku }] : undefined,
   }).lean();
 
@@ -89,7 +89,7 @@ export async function deductOrderStock(orderId: string, actorEmail: string) {
   const order = await Order.findOneAndUpdate(
     { _id: orderId, stockDeducted: { $ne: true } },
     { $set: { stockDeducted: true } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
   if (!order) return false;
 
@@ -106,7 +106,7 @@ export async function restoreOrderStock(orderId: string, actorEmail: string) {
   const order = await Order.findOneAndUpdate(
     { _id: orderId, stockDeducted: true },
     { $set: { stockDeducted: false } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
   if (!order) return false;
 

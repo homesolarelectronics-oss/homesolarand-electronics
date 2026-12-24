@@ -1,15 +1,7 @@
 import { NextResponse } from "next/server";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
 import { processOutbox } from "@/lib/whatsapp/outbox";
-
-
-function authorized(request: Request, secret: string): boolean {
-  if (!secret) return false;
-  const header = request.headers.get("authorization") ?? "";
-  const bearer = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
-  const direct = request.headers.get("x-cron-secret") ?? "";
-  return bearer === secret || direct === secret;
-}
+import { isCronAuthorized } from "@/lib/cron-auth";
 
 export async function GET(request: Request) {
   const config = getWhatsAppConfig();
@@ -19,7 +11,7 @@ export async function GET(request: Request) {
       { status: 503 },
     );
   }
-  if (!authorized(request, config.cronSecret)) {
+  if (!isCronAuthorized(request, config.cronSecret)) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
 

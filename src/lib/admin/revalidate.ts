@@ -13,6 +13,7 @@ const STOREFRONT_TAGS = [
   "navigation",
   "footer",
   "pages",
+  "guides",
   "reviews",
   "media",
 ] as const;

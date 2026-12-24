@@ -10,10 +10,10 @@ import {
   addMoney,
   maxMoney,
   mulMoney,
-  percentOfMoney,
   roundMoney,
   subMoney,
 } from "@/lib/money";
+import { resolveVatRate, vatAddedTo } from "@/lib/tax";
 import { serializeProduct } from "@/lib/serialize";
 import type { CartResponse } from "@/types";
 
@@ -32,6 +32,8 @@ export type CartQuoteOptions = {
   province?: string | null;
   couponCode?: string | null;
   customerIdentity?: string | null;
+  /** Set when the customer asks for an EBM (RRA VAT) receipt at checkout. */
+  ebm?: boolean;
 };
 
 export type CartQuote = CartResponse & {
@@ -53,6 +55,7 @@ export type CartQuote = CartResponse & {
     discount: number;
   }>;
   taxRate: number;
+  taxAdded: boolean;
   shippingRate: number;
   hasUnavailable: boolean;
   hasStockIssue: boolean;
@@ -149,7 +152,11 @@ export async function quoteCart(
       : shipping.zones.length
         ? shippingRate
         : 0;
-  const tax = percentOfMoney(payableSubtotal, shipping.taxRate);
+  // Requesting an EBM (RRA) receipt adds VAT on top of the discounted goods
+  // subtotal. VAT is calculated on goods only, never on shipping.
+  const taxAdded = Boolean(options.ebm);
+  const taxRate = taxAdded ? resolveVatRate(shipping.taxRate) : 0;
+  const tax = taxAdded ? vatAddedTo(payableSubtotal, taxRate).vat : 0;
 
   return {
     items: lines.map((line) => ({
@@ -171,7 +178,9 @@ export async function quoteCart(
     couponDiscount,
     shipping: shippingCost,
     tax,
-    total: addMoney(payableSubtotal, shippingCost, tax),
+    taxRate,
+    taxAdded,
+    total: addMoney(payableSubtotal, tax, shippingCost),
     freeShipping: freeShipping || thresholdMet,
     shippingPending,
     coupon:
@@ -196,7 +205,6 @@ export async function quoteCart(
       campaignName: line.quote.campaignName ?? null,
       discount: line.campaignDiscount,
     })),
-    taxRate: shipping.taxRate,
     shippingRate,
     hasUnavailable: lines.some((line) => line.unavailable),
     hasStockIssue: lines.some((line) => line.stockIssue),

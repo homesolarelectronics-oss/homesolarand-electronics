@@ -191,7 +191,7 @@ export async function createOrUpdateCustomerFromGoogle(data: GoogleCustomerProfi
     return Customer.findByIdAndUpdate(
       customerByGoogleId._id,
       { $set: profileFields },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     ).lean();
   }
 
@@ -206,7 +206,7 @@ export async function createOrUpdateCustomerFromGoogle(data: GoogleCustomerProfi
     return Customer.findByIdAndUpdate(
       customerByEmail._id,
       { $set: { ...profileFields, googleId } },
-      { new: true, runValidators: true },
+      { returnDocument: "after", runValidators: true },
     ).lean();
   }
 

@@ -107,7 +107,7 @@ export function ProductQA({ productId, customerId, customerName, autoPublish }: 
             <div className="flex items-start gap-3">
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 text-[12px] text-muted mb-2">
-                  {q.customerId ? (
+                  {q.hasCustomer || q.customerId ? (
                     <>
                       <User className="h-3.5 w-3.5" />
                       <span>{customerName || "Customer"}</span>

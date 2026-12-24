@@ -28,8 +28,12 @@ async function getCachedSearchResults(query: string, limit: number) {
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const query = searchParams.get("q")?.trim() ?? "";
-    const limit = Math.min(COMMERCE_CONFIG.search.maxResults, Math.max(1, Number.parseInt(searchParams.get("limit") ?? "20", 10)));
+    const query = (searchParams.get("q") ?? "").trim().slice(0, 120);
+    const parsedLimit = Number.parseInt(searchParams.get("limit") ?? "20", 10);
+    const limit = Math.min(
+      COMMERCE_CONFIG.search.maxResults,
+      Math.max(1, Number.isFinite(parsedLimit) ? parsedLimit : 20),
+    );
 
     if (!query) {
       return NextResponse.json({ ok: true, products: [], query: "" });

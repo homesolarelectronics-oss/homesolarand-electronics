@@ -4,7 +4,9 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:
 
 function key() {
   const secret = process.env.APP_SECRET;
-  if (!secret) throw new Error("APP_SECRET is not set");
+  if (!secret || secret.length < 32) {
+    throw new Error("APP_SECRET must be set and at least 32 characters");
+  }
   return createHash("sha256").update(secret).digest();
 }
 

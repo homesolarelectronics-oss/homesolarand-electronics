@@ -41,5 +41,8 @@ eventSchema.index({ productId: 1, type: 1, createdAt: -1 });
 eventSchema.index({ anonId: 1, createdAt: -1 });
 eventSchema.index({ type: 1, createdAt: -1 });
 eventSchema.index({ "metadata.sessionId": 1, createdAt: -1 });
+// Analytics events are only useful for personalisation/trending windows (max
+// 60 days) and notification dedupe windows; expire raw records after a year.
+eventSchema.index({ createdAt: 1 }, { expireAfterSeconds: 365 * 24 * 60 * 60 });
 
 export const Event: Model<EventDocument> = models.Event || model<EventDocument>("Event", eventSchema);

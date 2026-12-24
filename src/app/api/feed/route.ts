@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
 import { SessionEvent } from "@/models/SessionEvent";
 import { SessionProfile } from "@/models/SessionProfile";
+import { cookies } from "next/headers";
 import { getCustomerSession } from "@/lib/auth/customer";
 import { getSetting } from "@/lib/admin/settings";
 import { getPricingCampaigns } from "@/lib/data";
@@ -158,10 +159,16 @@ function jaccardSimilarity(setA: Set<string>, setB: Set<string>): number {
 export async function GET(request: NextRequest) {
   try {
     const session = await getCustomerSession();
-    const sessionId = session?.id ?? null;
+    let sessionId = session?.id ?? null;
+    if (!sessionId) {
+      const cookieStore = await cookies();
+      const anonId = cookieStore.get("hs_anon_id")?.value;
+      if (anonId && /^[a-f\d]{32}$/i.test(anonId)) sessionId = anonId;
+    }
 
     const { searchParams } = new URL(request.url);
-    const limit = Math.min(50, Math.max(1, Number.parseInt(searchParams.get("limit") ?? "20", 10)));
+    const parsedLimit = Number.parseInt(searchParams.get("limit") ?? "20", 10);
+    const limit = Math.min(50, Math.max(1, Number.isFinite(parsedLimit) ? parsedLimit : 20));
 
     const { products } = await getSessionProducts(sessionId ?? "anon", limit);
 

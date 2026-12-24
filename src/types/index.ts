@@ -399,7 +399,10 @@ export type CartResponse = {
   campaignDiscount: number;
   couponDiscount: number;
   shipping: number;
+  /** VAT added on top of the subtotal when an EBM receipt is requested. */
   tax: number;
+  taxRate: number;
+  taxAdded: boolean;
   total: number;
   freeShipping: boolean;
   shippingPending?: boolean;
@@ -450,6 +453,7 @@ export type ProductQuestion = {
   id: string;
   productId: string;
   customerId: string | null;
+  hasCustomer?: boolean;
   question: string;
   answer: string | null;
   status: "pending" | "published" | "rejected";

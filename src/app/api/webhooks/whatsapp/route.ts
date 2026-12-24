@@ -3,6 +3,9 @@ import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { MessageOutbox } from "@/models/MessageOutbox";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
+import { safeEqual } from "@/lib/request-security";
+
+const MAX_WEBHOOK_BYTES = 1024 * 1024;
 
 
 function verifySignature(rawBody: string, signature: string, secret: string): boolean {
@@ -24,7 +27,7 @@ export async function GET(request: Request) {
   if (!config.webhookVerifyToken) {
     return NextResponse.json({ ok: false, error: "Webhook verify token is not configured." }, { status: 503 });
   }
-  if (mode === "subscribe" && token === config.webhookVerifyToken) {
+  if (mode === "subscribe" && token && safeEqual(token, config.webhookVerifyToken)) {
     return new Response(challenge, { status: 200, headers: { "Content-Type": "text/plain" } });
   }
   return NextResponse.json({ ok: false, error: "Verification failed." }, { status: 403 });
@@ -51,7 +54,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "WHATSAPP_APP_SECRET is not configured." }, { status: 503 });
   }
 
+  const declaredLength = Number.parseInt(request.headers.get("content-length") ?? "", 10);
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_WEBHOOK_BYTES) {
+    return NextResponse.json({ ok: false, error: "Payload too large." }, { status: 413 });
+  }
+
   const rawBody = await request.text();
+  if (rawBody.length > MAX_WEBHOOK_BYTES) {
+    return NextResponse.json({ ok: false, error: "Payload too large." }, { status: 413 });
+  }
   const signature = request.headers.get("x-hub-signature-256") ?? "";
   if (!verifySignature(rawBody, signature, config.appSecret)) {
     return NextResponse.json({ ok: false, error: "Invalid signature." }, { status: 401 });

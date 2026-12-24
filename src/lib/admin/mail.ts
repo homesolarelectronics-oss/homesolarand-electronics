@@ -4,6 +4,7 @@ import nodemailer from "nodemailer";
 import { connectToDatabase } from "@/lib/mongodb";
 import { decryptSecret } from "@/lib/admin/crypto";
 import { getSetting } from "@/lib/admin/settings";
+import { getSiteUrl } from "@/lib/site";
 import { EmailTemplate } from "@/models/EmailTemplate";
 import { EmailLog } from "@/models/EmailLog";
 import { generateInvoicePdf } from "@/lib/invoices/pdf";
@@ -96,6 +97,10 @@ export async function sendEmail(input: SendInput): Promise<SendResult> {
       port: config.port,
       secure: config.secure,
       auth: config.username ? { user: config.username, pass: config.password } : undefined,
+      // No user-supplied addresses, paths or remote URLs are allowed as
+      // attachments or content sources; only server-generated buffers.
+      disableFileAccess: true,
+      disableUrlAccess: true,
     });
 
     const info = await transport.sendMail({
@@ -230,5 +235,5 @@ export async function sendRawEmail(options: {
 }
 
 export function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  return getSiteUrl();
 }

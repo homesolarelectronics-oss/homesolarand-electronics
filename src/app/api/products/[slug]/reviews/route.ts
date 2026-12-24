@@ -7,6 +7,8 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { ensureSessionId } from "@/lib/session";
 import { Review } from "@/models/Review";
 import { recomputeProductRating } from "@/lib/reviews";
+import { getClientIp } from "@/lib/admin/auth";
+import { hasValidOrigin } from "@/lib/request-security";
 
 const reviewSchema = z.object({
   author: z.string().trim().min(2).max(80),
@@ -34,6 +36,10 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> },
 ) {
+  if (!hasValidOrigin(request)) {
+    return apiError("Cross-site request blocked.", 403);
+  }
+
   const { slug } = await params;
   const product = await getProductBySlugOrId(slug);
   if (!product) return apiError("Product not found.", 404);
@@ -45,12 +51,9 @@ export async function POST(
   }
 
   const sessionId = await ensureSessionId();
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    request.headers.get("x-real-ip") ??
-    "unknown";
+  const ip = await getClientIp();
 
-  if (!(await checkRateLimit(`review:${ip}:${sessionId}`))) {
+  if (!(await checkRateLimit(`review:${ip}:${sessionId}`, 5, 30 * 60 * 1000))) {
     return apiError("Too many reviews submitted. Please try again later.", 429);
   }
 

@@ -167,7 +167,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             </div>
             {order.tax > 0 ? (
               <div className="flex justify-between text-sm">
-                <span className="text-muted">Tax</span>
+                <span className="text-muted">
+                  {order.ebmRequested ? `VAT added (${order.taxRate || 18}%)` : "Tax"}
+                </span>
                 <span className="font-medium text-ink">{formatMoney(order.tax, currencySymbol)}</span>
               </div>
             ) : null}

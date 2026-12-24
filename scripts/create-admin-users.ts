@@ -16,7 +16,6 @@
  */
 import dotenv from "dotenv";
 import bcrypt from "bcryptjs";
-import crypto from "node:crypto";
 import mongoose from "mongoose";
 import { AdminUser } from "../src/models/AdminUser";
 import type { AdminRole } from "../src/lib/admin/permissions";
@@ -31,17 +30,18 @@ const PASSWORD_ENV: Record<string, string> = {
 };
 
 /**
- * The account's password: the environment value when set, otherwise a strong
- * generated one that is printed so the operator can use it once.
+ * The account's password always comes from the environment. Passwords are
+ * never generated or printed, so they cannot leak into terminal or CI logs.
  */
 function passwordFor(role: string): string {
   const envVar = PASSWORD_ENV[role];
-  const fromEnv = envVar ? process.env[envVar] : undefined;
-  if (fromEnv && fromEnv.trim()) return fromEnv.trim();
-
-  const generated = crypto.randomBytes(18).toString("base64url");
-  console.log(`  ${envVar ?? "password"} is not set — using this generated password: ${generated}`);
-  return generated;
+  const fromEnv = envVar ? process.env[envVar]?.trim() : undefined;
+  if (!fromEnv || fromEnv.length < 12) {
+    throw new Error(
+      `${envVar ?? "Password env var"} must be set to a strong password (12+ characters) in .env.local before running this script.`,
+    );
+  }
+  return fromEnv;
 }
 
 const ACCOUNTS: Array<{ name: string; email: string; role: AdminRole; envVar: string }> = [
@@ -71,7 +71,7 @@ async function main() {
         forcePasswordChange: false,
         sessionVersion: 1,
       });
-      console.log(`Created ${account.role} account: ${account.email} / ${password}`);
+      console.log(`Created ${account.role} account: ${account.email}`);
       continue;
     }
 
@@ -84,7 +84,7 @@ async function main() {
       // Drop any live sessions so the new password takes effect immediately.
       existing.sessionVersion += 1;
       await existing.save();
-      console.log(`Reset ${account.role} account: ${account.email} / ${password}`);
+      console.log(`Reset ${account.role} account: ${account.email}`);
       continue;
     }
 

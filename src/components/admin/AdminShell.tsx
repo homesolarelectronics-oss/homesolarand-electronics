@@ -421,7 +421,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main id="main-content" className="min-w-0 flex-1">{children}</main>
       </div>
 
       <Dialog.Root open={paletteOpen} onOpenChange={setPaletteOpen}>

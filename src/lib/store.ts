@@ -130,7 +130,7 @@ export async function addToCart(
       },
       {
         arrayFilters: [{ "item.product": product._id, "item.variantSku": resolvedSku }],
-        new: true,
+        returnDocument: "after",
       },
     );
     if (incremented) return getCart(sessionId);
@@ -174,7 +174,7 @@ export async function addToCart(
           },
           $setOnInsert: { sessionId },
         },
-        { upsert: true, new: true },
+        { upsert: true, returnDocument: "after" },
       );
       if (pushed) return getCart(sessionId);
     } catch (error) {
@@ -270,7 +270,7 @@ export async function addToWishlist(sessionId: string, productId: string) {
   await Wishlist.findOneAndUpdate(
     { sessionId },
     { $setOnInsert: { sessionId }, $addToSet: { products: product._id } },
-    { upsert: true, new: true },
+    { upsert: true, returnDocument: "after" },
   );
 
   return getWishlist(sessionId);

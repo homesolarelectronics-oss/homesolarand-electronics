@@ -21,6 +21,7 @@ import { actionError, actionOk, fieldErrorsFromZod, runAdminAction, type ActionR
 import { emailSchema } from "@/schemas/common";
 import { sendTemplatedEmail, siteUrl } from "@/lib/admin/mail";
 import { isAdminRole, permissionsFor } from "@/lib/admin/permissions";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const loginSchema = z.object({
   email: emailSchema,
@@ -175,6 +176,16 @@ export async function requestPasswordResetAction(input: unknown): Promise<Action
       return actionError("Enter a valid email address.", fieldErrorsFromZod(parsed.error));
     }
 
+    const ip = await getClientIp();
+    const emailKey = parsed.data.email.toLowerCase();
+    const [allowedByIp, allowedByEmail] = await Promise.all([
+      checkRateLimit(`admin-forgot:ip:${ip}`, 10, 15 * 60 * 1000),
+      checkRateLimit(`admin-forgot:email:${emailKey}`, 5, 60 * 60 * 1000),
+    ]);
+    if (!allowedByIp || !allowedByEmail) {
+      return actionError("Too many reset requests. Please try again later.");
+    }
+
     await connectToDatabase();
     const user = await AdminUser.findOne({ email: parsed.data.email, active: true }).lean();
     if (user) {
@@ -217,6 +228,11 @@ export async function resetPasswordAction(input: unknown): Promise<ActionResult<
     const parsed = resetSchema.safeParse(input);
     if (!parsed.success) {
       return actionError("Check the form and try again.", fieldErrorsFromZod(parsed.error));
+    }
+
+    const ip = await getClientIp();
+    if (!(await checkRateLimit(`admin-reset:ip:${ip}`, 20, 15 * 60 * 1000))) {
+      return actionError("Too many attempts. Please try again later.");
     }
 
     await connectToDatabase();

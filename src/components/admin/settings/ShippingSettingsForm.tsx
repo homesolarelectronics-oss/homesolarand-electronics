@@ -18,7 +18,10 @@ export function ShippingSettingsForm({ initial }: { initial: ShippingSettings })
 
   return (
     <SettingsSectionForm form={form}>
-      <FormSection title="Delivery pricing" description="The threshold and tax rate are applied by the pricing engine at order creation.">
+      <FormSection
+        title="Delivery pricing"
+        description="The free-shipping threshold is applied at checkout. The VAT rate is added when a customer requests an EBM receipt; leave at 0 to fall back to Rwanda's 18%."
+      >
         <FieldGrid columns={3}>
           <Field label="Free shipping threshold" htmlFor="freeShippingThreshold" error={fieldError(form, "freeShippingThreshold")}>
             <input
@@ -33,7 +36,7 @@ export function ShippingSettingsForm({ initial }: { initial: ShippingSettings })
               }
             />
           </Field>
-          <Field label="Tax rate (%)" htmlFor="taxRate" error={fieldError(form, "taxRate")}>
+          <Field label="VAT rate (%)" htmlFor="taxRate" error={fieldError(form, "taxRate")}>
             <input
               id="taxRate"
               type="number"

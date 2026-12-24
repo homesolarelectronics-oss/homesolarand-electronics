@@ -79,6 +79,11 @@ describe("checkout schema", () => {
     expect(invalidKey.success).toBe(false);
   });
 
+  it("defaults the EBM receipt choice to false and keeps the customer's choice", () => {
+    expect(checkoutSchema.parse(validInput()).ebm).toBe(false);
+    expect(checkoutSchema.parse({ ...validInput(), ebm: true }).ebm).toBe(true);
+  });
+
   it("requires the province, district and delivery address", () => {
     const input = validInput();
     expect(

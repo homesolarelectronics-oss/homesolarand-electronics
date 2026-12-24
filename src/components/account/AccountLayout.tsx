@@ -91,7 +91,7 @@ export function AccountLayout({ children }: { children: React.ReactNode }) {
           />
         )}
 
-        <main className="flex-1 lg:ml-0">
+        <main id="main-content" className="flex-1 lg:ml-0">
           <header className="sticky top-0 z-20 bg-white border-b border-line lg:hidden">
             <div className="flex h-16 items-center justify-between px-4">
               <button

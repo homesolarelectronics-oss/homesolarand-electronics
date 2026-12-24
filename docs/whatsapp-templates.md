@@ -15,7 +15,7 @@ environment variables; nothing in this document is stored in the database.
 | `WHATSAPP_APP_SECRET` | Verifies `X-Hub-Signature-256` on the webhook. |
 | `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | Echoed during Meta webhook verification. |
 | `CRON_SECRET` | Bearer token for `GET /api/cron/outbox`. |
-| `INVOICE_SIGNING_SECRET` | HMAC key for delivery codes. Falls back to `APP_SECRET`. |
+| `INVOICE_SIGNING_SECRET` | HMAC key for invoice and delivery tokens/codes. Set a dedicated 32+ character value in production; `APP_SECRET` is only a development fallback. |
 
 ## Approval
 

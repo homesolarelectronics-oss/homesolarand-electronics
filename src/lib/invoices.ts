@@ -70,6 +70,9 @@ export type InvoiceTotals = {
   campaignDiscount: number;
   couponDiscount: number;
   deliveryFee: number;
+  /** VAT added when the customer requested an EBM receipt. */
+  tax: number;
+  taxRate: number;
   total: number;
   amountDue: number;
 };
@@ -169,6 +172,8 @@ export function toInvoiceSnapshot(invoice: Record<string, unknown>): InvoiceSnap
       campaignDiscount: Number(totals.campaignDiscount ?? 0),
       couponDiscount: Number(totals.couponDiscount ?? 0),
       deliveryFee: Number(totals.deliveryFee ?? 0),
+      tax: Number(totals.tax ?? 0),
+      taxRate: Number(totals.taxRate ?? 0),
       total: Number(totals.total ?? 0),
       amountDue: Number(totals.amountDue ?? totals.total ?? 0),
     },
@@ -197,6 +202,11 @@ export function getInvoiceSigningSecret(): string {
   if (configured) return configured;
   const appSecret = process.env.APP_SECRET?.trim();
   if (appSecret) return appSecret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "INVOICE_SIGNING_SECRET or APP_SECRET must be configured in production so delivery codes and invoice tokens cannot be forged.",
+    );
+  }
   return "homesolar-development-invoice-signing";
 }
 
@@ -260,7 +270,7 @@ async function nextInvoiceNumber(prefix: string): Promise<string> {
       const counter = await InvoiceCounter.findOneAndUpdate(
         { prefix },
         { $inc: { seq: 1 } },
-        { upsert: true, new: true, setDefaultsOnInsert: true },
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
       );
       const seq = Number(counter?.seq ?? 1);
       return `${prefix}-${String(seq).padStart(6, "0")}`;
@@ -441,6 +451,8 @@ export async function issueOrderInvoice(orderId: string): Promise<IssuedInvoice>
           campaignDiscount: Number(order.campaignDiscount ?? 0),
           couponDiscount: Number(order.couponDiscount ?? 0),
           deliveryFee: Number(order.shipping ?? 0),
+          tax: Number(order.tax ?? 0),
+          taxRate: Number(order.taxRate ?? 0),
           total: Number(order.total ?? 0),
           amountDue,
         },

@@ -85,7 +85,7 @@ describe("order stock", () => {
     expect(mocks.productFindOneAndUpdate).toHaveBeenCalledWith(
       { _id: "product-1", stock: { $gte: 2 } },
       { $inc: { stock: -2 } },
-      { new: true, arrayFilters: undefined },
+      { returnDocument: "after", arrayFilters: undefined },
     );
     expect(mocks.movementCreate).toHaveBeenCalledWith(
       expect.objectContaining({ delta: -2, stockAfter: 3, reason: "sale" }),
@@ -155,7 +155,7 @@ describe("order stock", () => {
     expect(mocks.productFindOneAndUpdate).toHaveBeenCalledWith(
       { _id: "product-1" },
       { $inc: { stock: 2 } },
-      { new: true, arrayFilters: undefined },
+      { returnDocument: "after", arrayFilters: undefined },
     );
     expect(mocks.movementCreate).toHaveBeenCalledWith(
       expect.objectContaining({ delta: 2, stockAfter: 7, reason: "order_cancelled" }),

@@ -1,21 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { computeTrendingScores } from "@/lib/trending";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
-
-function authorized(request: Request, secret: string): boolean {
-  if (!secret) return false;
-  const header = request.headers.get("authorization") ?? "";
-  const bearer = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
-  const direct = request.headers.get("x-cron-secret") ?? "";
-  return bearer === secret || direct === secret;
-}
+import { isCronAuthorized } from "@/lib/cron-auth";
 
 export async function GET(request: NextRequest) {
   const config = getWhatsAppConfig();
   if (!config.cronSecret) {
     return NextResponse.json({ ok: false, error: "CRON_SECRET is not configured" }, { status: 503 });
   }
-  if (!authorized(request, config.cronSecret)) {
+  if (!isCronAuthorized(request, config.cronSecret)) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
 

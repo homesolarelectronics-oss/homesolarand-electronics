@@ -6,16 +6,23 @@ import { Product } from "@/models/Product";
 import { createWhatsAppOrder } from "@/lib/orders/create-order";
 import { notifyNewOrder } from "@/lib/orders/notifications";
 import { getSiteUrl } from "@/lib/site";
-import { getLatestInvoiceByOrderId } from "@/lib/invoices";
-import { getOrCreateDeliveryToken } from "@/lib/invoices";
+import { getLatestInvoiceByOrderId, getOrCreateDeliveryToken } from "@/lib/invoices";
+import { safeEqual } from "@/lib/request-security";
 
 export async function GET(request: Request) {
   await connection();
-  if (process.env.TEST_ORDER_ENABLED !== "true") {
+
+  // Never expose order creation in production, even if the flag is left on.
+  if (process.env.NODE_ENV === "production" || process.env.TEST_ORDER_ENABLED !== "true") {
     return NextResponse.json({ error: "Not found." }, { status: 404 });
   }
+
   const secret = process.env.TEST_ORDER_SECRET?.trim();
-  if (secret && request.headers.get("x-test-secret") !== secret) {
+  if (!secret) {
+    return NextResponse.json({ error: "Not found." }, { status: 404 });
+  }
+  const provided = request.headers.get("x-test-secret")?.trim() ?? "";
+  if (!safeEqual(provided, secret)) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
 
@@ -30,7 +37,7 @@ export async function GET(request: Request) {
     // 2. Create a session ID and add item to cart
     const sessionId = "test-session-" + Date.now();
     const variant = product.variants[0] || { sku: "base", price: product.price ?? 0, color: null, size: null };
-    
+
     await Cart.updateOne(
       { sessionId },
       {
@@ -46,7 +53,7 @@ export async function GET(request: Request) {
         },
         $setOnInsert: { createdAt: new Date() },
       },
-      { upsert: true }
+      { upsert: true },
     );
 
     // 3. Place the order
@@ -66,6 +73,7 @@ export async function GET(request: Request) {
       },
       notes: "Test order for invoice verification",
       whatsappOptIn: true,
+      ebm: false,
       honeypot: "",
     };
 
@@ -84,27 +92,29 @@ export async function GET(request: Request) {
         revision: invoice.revision,
         status: invoice.status,
         deliveryToken: delivery?.token,
-        accessToken: `${String(invoice.accessTokenHash ?? "").substring(0, 16)}...`,
       };
     }
 
-    return NextResponse.json({
-      success: true,
-      order: {
-        orderNumber: result.orderNumber,
-        token: result.token,
-        whatsappUrl: result.whatsappUrl,
-        orderId: result.orderId,
+    return NextResponse.json(
+      {
+        success: true,
+        order: {
+          orderNumber: result.orderNumber,
+          token: result.token,
+          whatsappUrl: result.whatsappUrl,
+          orderId: result.orderId,
+        },
+        invoice: invoiceDetails,
+        invoiceUrl: `${getSiteUrl()}/invoice/${result.token}`,
+        pdfUrl: `${getSiteUrl()}/invoice/${result.token}/pdf`,
       },
-      invoice: invoiceDetails,
-      invoiceUrl: `${getSiteUrl()}/invoice/${result.token}`,
-      pdfUrl: `${getSiteUrl()}/invoice/${result.token}/pdf`,
-    });
+      { headers: { "Cache-Control": "no-store" } },
+    );
   } catch (error) {
-    console.error("Test order error:", error);
-    return NextResponse.json({
-      success: false,
-      error: error instanceof Error ? error.message : String(error),
-    }, { status: 500 });
+    console.error("Test order error:", error instanceof Error ? error.name : "unknown");
+    return NextResponse.json(
+      { success: false, error: "Test order failed." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

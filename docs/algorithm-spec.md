@@ -54,8 +54,11 @@ binary floating-point drift. See `src/lib/money.ts`.
 - Subtotal = sum of original line totals.
 - `payableSubtotal` = `subMoney(subMoney(subtotal, campaignDiscount), couponDiscount)`,
   floored at 0.
-- Tax = `percentOfMoney(payableSubtotal, taxRate)`.
-- Total = `addMoney(payableSubtotal, shippingCost, tax)`.
+- EBM (RRA) receipt requested (`ebm`): VAT is added on top of the discounted
+  goods subtotal (never on shipping): `taxRate = resolveVatRate(shipping.taxRate)`
+  (defaults to 18% in Rwanda), `tax = round(payableSubtotal * rate / 100)` and
+  `total = payableSubtotal + tax + shippingCost`.
+- No EBM requested: `taxRate = 0`, `tax = 0` and total is unchanged.
 
 ## 5. Coupon redemption (atomic)
 

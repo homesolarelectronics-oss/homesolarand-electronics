@@ -14,6 +14,8 @@ export const ROBOTS_DISALLOW = [
   "/account",
   "/order/",
   "/search",
+  "/wishlist",
+  "/compare",
   "/invoice",
   "/delivery",
 ] as const;

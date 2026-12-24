@@ -89,11 +89,14 @@ export function AuthShell({
       </div>
 
       {/* Right panel: form only */}
-      <div className="relative flex w-full flex-1 items-center justify-center bg-canvas px-6 py-14 lg:w-1/2 lg:flex-none lg:px-12 lg:py-20">
+      <main
+        id="main-content"
+        className="relative flex w-full flex-1 items-center justify-center bg-canvas px-6 py-14 lg:w-1/2 lg:flex-none lg:px-12 lg:py-20"
+      >
         <div className="w-full max-w-[440px] rounded-[20px] border border-gray-200 bg-white p-8 shadow-2xl lg:p-10">
           {children}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

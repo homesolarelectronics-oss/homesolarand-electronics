@@ -64,7 +64,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
 
   if (general.maintenanceMode) {
     return (
-      <main className="container-page flex min-h-screen items-center justify-center py-20">
+      <main id="main-content" className="container-page flex min-h-screen items-center justify-center py-20">
         <div className="max-w-[520px] text-center">
           <h1 className="text-[30px] font-semibold tracking-[-0.03em] text-navy">{general.storeName}</h1>
           <p className="mt-4 text-[15px] leading-7 text-muted">{general.maintenanceMessage}</p>
@@ -92,7 +92,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
         categories={navCategories}
         promoStrip={promoStrip}
       />
-      <main className="flex-1">{children}</main>
+      <main id="main-content" className="flex-1">{children}</main>
       <ServiceWorkerRegister />
       <WebVitals />
       <MobileSocialRow socials={content.footer?.socials ?? content.hero?.socials ?? []} />

@@ -11,6 +11,8 @@ import { Review } from "@/models/Review";
 import { SiteContent } from "@/models/SiteContent";
 import { Campaign } from "@/models/Campaign";
 import { Page } from "@/models/Page";
+import { BuyingGuide } from "@/models/BuyingGuide";
+import { Setting } from "@/models/Setting";
 import { serializeCategory, serializeProduct, serializeReview } from "@/lib/serialize";
 import { resolveBannerCopy } from "@/lib/banner-copy";
 import { normalizeSiteContent } from "@/lib/site-defaults";
@@ -1351,11 +1353,11 @@ export async function getPublishedPageSlugs(): Promise<string[]> {
 
 export async function getSitemapEntries() {
   cacheLife("minutes");
-  cacheTag("products", "categories", "pages", "campaigns");
+  cacheTag("products", "categories", "pages", "campaigns", "guides");
 
   await connectToDatabase();
   const now = new Date();
-  const [products, categories, pages, campaigns] = await Promise.all([
+  const [products, categories, pages, campaigns, personalizationSetting] = await Promise.all([
     Product.find({ ...PUBLIC_PRODUCT, noindex: { $ne: true } })
       .select("slug updatedAt image gallery images category")
       .lean(),
@@ -1374,7 +1376,18 @@ export async function getSitemapEntries() {
     })
       .select("scope categoryIds productIds excludedProductIds updatedAt")
       .lean(),
+    Setting.findOne({ key: "personalization" }).select("value.guides").lean(),
   ]);
+
+  const guidesValue = (personalizationSetting?.value ?? {}) as {
+    guides?: { enabled?: boolean };
+  };
+  const guidesEnabled = guidesValue.guides?.enabled !== false;
+  const guides = guidesEnabled
+    ? await BuyingGuide.find({ status: "published", noindex: { $ne: true } })
+        .select("slug coverImage updatedAt publishedAt")
+        .lean()
+    : [];
 
   const productEntries = products.map((product) => {
     let lastModified = product.updatedAt ?? null;
@@ -1409,6 +1422,7 @@ export async function getSitemapEntries() {
     { slug: "contact", updatedAt: null as Date | null, images: [] as string[] },
     { slug: "privacy-policy", updatedAt: null as Date | null, images: [] as string[] },
     { slug: "terms-and-conditions", updatedAt: null as Date | null, images: [] as string[] },
+    ...(guidesEnabled ? [{ slug: "guides", updatedAt: null as Date | null, images: [] as string[] }] : []),
   ];
 
   return {
@@ -1426,6 +1440,11 @@ export async function getSitemapEntries() {
       })),
       ...staticPages,
     ],
+    guides: guides.map((guide) => ({
+      slug: guide.slug,
+      updatedAt: guide.updatedAt ?? guide.publishedAt ?? null,
+      images: guide.coverImage ? [guide.coverImage] : [],
+    })),
   };
 }
 

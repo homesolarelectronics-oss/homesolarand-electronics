@@ -1,25 +1,21 @@
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { getInvoiceByDeliveryToken } from "@/lib/invoices";
+import { getInvoiceByDeliveryToken, getInvoiceSettings } from "@/lib/invoices";
 import { confirmDelivery } from "@/lib/delivery";
 import { getClientIp, getUserAgent } from "@/lib/admin/auth";
 import { enqueueDeliveryMessage, processOutbox } from "@/lib/whatsapp/outbox";
 
 const confirmSchema = z.object({
-  pin: z
-    .string()
-    .regex(/^\d{6}$/, "Enter the 6 digit delivery code.")
-    .optional()
-    .default("000000"),
+  pin: z.string().regex(/^\d{6}$/, "Enter the 6 digit delivery code.").optional(),
   confirmedBy: z.string().trim().min(1, "Enter the confirming agent name.").max(120),
-  collectedAmount: z.number().min(0).max(1000000),
+  collectedAmount: z.number().finite().min(0).max(1_000_000_000),
   collectedMethod: z.enum(["cash", "mobile_money"]).default("cash"),
   coordinates: z
     .object({
-      lat: z.number(),
-      lng: z.number(),
-      accuracy: z.number().optional(),
+      lat: z.number().finite().min(-90).max(90),
+      lng: z.number().finite().min(-180).max(180),
+      accuracy: z.number().finite().min(0).max(1_000_000).optional(),
     })
     .nullable()
     .optional(),
@@ -54,10 +50,22 @@ export async function POST(
     );
   }
 
+  const invoiceSettings = await getInvoiceSettings();
+  if (invoiceSettings.confirmationMode !== "scan_only" && !parsed.data.pin) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: "Enter the 6 digit delivery code.",
+        details: [{ path: ["pin"], message: "Enter the 6 digit delivery code." }],
+      },
+      { status: 422 },
+    );
+  }
+
   const result = await confirmDelivery({
     orderId: String(invoice.orderId),
     deliveryToken: token,
-    pin: parsed.data.pin,
+    pin: parsed.data.pin ?? "",
     confirmedBy: parsed.data.confirmedBy,
     collectedAmount: parsed.data.collectedAmount,
     collectedMethod: parsed.data.collectedMethod === "mobile_money" ? "mobile_money" : "cash_on_delivery",

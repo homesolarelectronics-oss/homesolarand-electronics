@@ -3,28 +3,53 @@ import { z } from "zod";
 import { apiError, zodDetails } from "@/lib/api";
 import { ensureSessionId } from "@/lib/session";
 import { CartStockError, addToCart, getCart, removeCartItem, updateCartItem } from "@/lib/store";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/admin/auth";
+import { hasValidOrigin } from "@/lib/request-security";
+
+const productIdSchema = z.string().regex(/^[a-f\d]{24}$/i, "Invalid product id.");
 
 const addSchema = z.object({
-  productId: z.string().min(1),
+  productId: productIdSchema,
   variantSku: z.string().min(1).max(80).optional(),
   quantity: z.coerce.number().int().min(1).max(99).default(1),
 });
 
 const updateSchema = z.object({
-  productId: z.string().min(1),
+  productId: productIdSchema,
   variantSku: z.string().min(1).max(80).optional(),
   quantity: z.coerce.number().int().min(0).max(99),
 });
 
+async function guardMutation(request: Request) {
+  if (!hasValidOrigin(request)) {
+    return apiError("Cross-site request blocked.", 403);
+  }
+  const ip = await getClientIp();
+  if (!(await checkRateLimit(`cart:${ip}`, 120, 60 * 1000))) {
+    return apiError("Too many cart updates. Please try again shortly.", 429);
+  }
+  return null;
+}
+
 export async function GET(request: NextRequest) {
   const sessionId = await ensureSessionId();
-  const district = request.nextUrl.searchParams.get("district")?.trim() || null;
-  const province = request.nextUrl.searchParams.get("province")?.trim() || null;
-  const cart = await getCart(sessionId, district ? { district, province } : {});
+  const rawDistrict = request.nextUrl.searchParams.get("district")?.trim() || null;
+  const rawProvince = request.nextUrl.searchParams.get("province")?.trim() || null;
+  const district = rawDistrict ? rawDistrict.slice(0, 120) : null;
+  const province = rawProvince ? rawProvince.slice(0, 120) : null;
+  const ebm = request.nextUrl.searchParams.get("ebm") === "1";
+  const cart = await getCart(
+    sessionId,
+    district ? { district, province, ebm } : { ebm },
+  );
   return NextResponse.json(cart, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: NextRequest) {
+  const blocked = await guardMutation(request);
+  if (blocked) return blocked;
+
   const body = await request.json().catch(() => null);
   const parsed = addSchema.safeParse(body);
   if (!parsed.success) {
@@ -50,6 +75,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
+  const blocked = await guardMutation(request);
+  if (blocked) return blocked;
+
   const body = await request.json().catch(() => null);
   const parsed = updateSchema.safeParse(body);
   if (!parsed.success) {
@@ -74,9 +102,14 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const productId = request.nextUrl.searchParams.get("productId");
-  if (!productId) return apiError("A productId query parameter is required.", 400);
-  const variantSku = request.nextUrl.searchParams.get("variantSku");
+  const blocked = await guardMutation(request);
+  if (blocked) return blocked;
+
+  const productId = request.nextUrl.searchParams.get("productId") ?? "";
+  if (!productIdSchema.safeParse(productId).success) {
+    return apiError("A valid productId query parameter is required.", 400);
+  }
+  const variantSku = request.nextUrl.searchParams.get("variantSku")?.slice(0, 80) || undefined;
 
   const sessionId = await ensureSessionId();
   const cart = await removeCartItem(sessionId, productId, variantSku);

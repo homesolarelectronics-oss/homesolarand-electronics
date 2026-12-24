@@ -5,6 +5,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { BuyingGuide } from "@/models/BuyingGuide";
 import { GuideDetail } from "@/components/guides/GuideDetail";
 import { getSetting } from "@/lib/admin/settings";
+import { sanitizeRichText } from "@/lib/sanitize";
 
 export const instant = false;
 
@@ -35,7 +36,7 @@ function serializeGuide(doc: { _id: { toString(): string }; title: string; slug:
     slug: doc.slug,
     slugHistory: doc.slugHistory ?? [],
     excerpt: doc.excerpt,
-    content: doc.content,
+    content: sanitizeRichText(doc.content),
     coverImage: doc.coverImage,
     category: doc.category,
     tags: doc.tags ?? [],

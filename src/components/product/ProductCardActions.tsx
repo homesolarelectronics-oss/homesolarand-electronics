@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { Check, Heart, Loader2, ScanSearch, ShoppingBag, ShoppingCartPlus } from "lucide-react";
+import { Check, Heart, Loader2, ScanSearch, ShoppingCartPlus } from "lucide-react";
 import Link from "next/link";
 import { BuyNowDialog } from "@/components/product/BuyNowDialog";
+import { PlaceOrderMark } from "@/components/checkout/PlaceOrderMark";
 import type { Product } from "@/types";
 
 // Hover is gated to fine pointers: iOS/Android leave :hover stuck after a
@@ -77,46 +78,54 @@ export function ProductCardBuyRow({
 
   return (
     <div
-      className={`flex flex-col gap-1.5 sm:flex-row sm:items-center ${
-        compact ? "mt-2 sm:h-8 sm:gap-1" : "mt-3 sm:h-10"
+      className={`flex flex-col gap-1.5 md:flex-row md:items-stretch md:gap-0 md:rounded-full md:border md:border-navy/10 md:bg-white md:shadow-[0_10px_24px_-16px_rgba(11,31,58,0.45)] md:transition-[border-color,box-shadow] md:duration-200 md:group-hover:border-[#D97706]/40 md:group-hover:shadow-[0_14px_28px_-16px_rgba(217,119,6,0.55)] ${
+        compact ? "mt-2 md:mt-2 md:h-9 md:p-0.5" : "mt-3 md:mt-3 md:h-11 md:p-1"
       }`}
     >
-      {/* Mobile stacks the two actions on separate rows; `sm` restores the
-          original side-by-side layout for the desktop grid. */}
-      {/* Mobile starts on the bright amber (the colour the desktop button only
-          reaches on hover) and dims to deep gold while pressed; `lg` restores
-          the original outline button for desktop. */}
+      {/* Phones stack the two actions on separate rows; tablet and desktop
+          merge them into one order capsule so the primary action leads. */}
       <button
         type="button"
         onClick={buyNow}
         disabled={outOfStock || product.price == null}
-        className={`flex w-full items-center justify-center gap-1.5 rounded-[8px] border border-[#F59E0B] bg-[#F59E0B] px-2 text-center font-semibold leading-[1.15] text-[#0B1F3A] opacity-100 transition-colors duration-150 pointer-fine:hover:border-[#D97706] pointer-fine:hover:bg-[#D97706] active:border-[#B45309] active:bg-[#B45309] active:text-[#0B1F3A] disabled:cursor-not-allowed disabled:opacity-50 sm:min-w-0 sm:flex-1 lg:rounded-[3px] lg:border-black lg:bg-transparent lg:text-black lg:opacity-80 lg:pointer-fine:hover:border-[#F59E0B] lg:pointer-fine:hover:bg-[#F59E0B] lg:pointer-fine:hover:text-[#0B1F3A] ${
-          compact ? "h-9 text-[13px] sm:h-8" : "h-11 text-[15px] sm:h-10"
+        className={`relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-[8px] border border-[#F59E0B] bg-[#F59E0B] px-2 text-center font-semibold leading-[1.15] text-[#0B1F3A] opacity-100 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0B1F3A] pointer-fine:hover:border-[#D97706] pointer-fine:hover:bg-[#D97706] active:border-[#B45309] active:bg-[#B45309] active:text-[#0B1F3A] disabled:cursor-not-allowed disabled:opacity-50 md:h-full md:min-w-0 md:flex-1 md:rounded-full md:border-0 md:bg-[linear-gradient(105deg,#F59E0B_0%,#FBBF24_100%)] md:px-4 md:text-[#0B1F3A] md:opacity-100 md:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_10px_-4px_rgba(217,119,6,0.65)] md:transition-[transform,filter,box-shadow] md:duration-200 md:pointer-fine:hover:-translate-y-px md:pointer-fine:hover:border-0 md:pointer-fine:hover:bg-[linear-gradient(105deg,#F59E0B_0%,#FBBF24_100%)] md:pointer-fine:hover:brightness-[1.03] md:pointer-fine:hover:text-[#0B1F3A] md:pointer-fine:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_16px_-6px_rgba(217,119,6,0.8)] md:active:translate-y-0 md:active:border-0 md:active:bg-[linear-gradient(105deg,#D97706_0%,#F59E0B_100%)] md:active:text-[#0B1F3A] md:active:brightness-95 ${
+          compact ? "h-9 text-[13px] md:px-3 md:text-[12px]" : "h-11 text-[15px] md:text-[13px]"
         }`}
       >
-        <i className="fa-graphite fa-thin fa-bag-shopping" aria-hidden="true">
-          <ShoppingBag className="block h-[17px] w-[17px]" strokeWidth={1.2} />
-        </i>
+        {!outOfStock && product.price != null ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 -left-1/2 hidden w-1/3 -skew-x-12 bg-white/25 opacity-0 transition-[left,opacity] duration-700 ease-out pointer-fine:group-hover:left-[120%] pointer-fine:group-hover:opacity-100 motion-reduce:hidden md:block"
+          />
+        ) : null}
+        <PlaceOrderMark
+          className={compact ? "h-[15px] w-[15px]" : "h-[17px] w-[17px] md:h-[15px] md:w-[15px]"}
+        />
         Buy now
       </button>
-      {/* Dark navy on mobile against the amber Buy now, amber again on desktop
-          where the pair sits side by side. */}
       <button
         type="button"
         onClick={addToCart}
         disabled={outOfStock || product.price == null}
-        aria-label="Add to cart"
-        className="flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] border-2 border-[#0B1F3A] bg-[#0B1F3A] px-3 text-[13px] font-semibold text-white transition-colors duration-150 pointer-fine:hover:bg-[#071527] active:bg-[#071527] disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10 sm:shrink-0 sm:px-0 sm:text-[0px] lg:rounded-[10px] lg:border-amber lg:bg-amber lg:pointer-fine:hover:bg-amber-deep lg:active:bg-amber-ink"
+        aria-label={status === "added" ? "Added to cart" : "Add to cart"}
+        title={status === "added" ? "Added to cart" : "Add to cart"}
+        className={`flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] border-2 border-[#0B1F3A] bg-[#0B1F3A] px-3 text-[13px] font-semibold text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0B1F3A] pointer-fine:hover:bg-[#071527] active:bg-[#071527] disabled:cursor-not-allowed disabled:opacity-50 md:ml-0.5 md:h-full md:shrink-0 md:rounded-full md:border-0 md:px-0 md:text-[0px] md:transition-colors md:duration-200 ${
+          compact ? "md:w-8" : "md:w-9"
+        } ${
+          status === "added"
+            ? "md:bg-success md:text-white md:pointer-fine:hover:bg-success md:active:bg-success"
+            : "md:bg-transparent md:text-navy md:pointer-fine:hover:bg-navy md:pointer-fine:hover:text-white md:active:bg-navy-deep md:active:text-white"
+        }`}
       >
         {status === "added" ? (
           <>
             <Check className="h-[18px] w-[18px]" strokeWidth={2} />
-            <span className="sm:hidden">Added</span>
+            <span className="md:hidden">Added</span>
           </>
         ) : (
           <>
             <ShoppingCartPlus className="h-[18px] w-[18px]" strokeWidth={2.5} />
-            <span className="sm:hidden">Add in Cart</span>
+            <span className="md:hidden">Add in Cart</span>
           </>
         )}
       </button>

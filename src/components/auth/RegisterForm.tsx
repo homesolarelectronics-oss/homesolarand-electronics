@@ -20,6 +20,7 @@ export function RegisterForm() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [acceptTerms, setAcceptTerms] = useState(false);
   const [result, setResult] = useState<ActionResult<null> | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -28,7 +29,7 @@ export function RegisterForm() {
     setResult(null);
 
     startTransition(async () => {
-      const response = await registerAction({ name, email, phone, password, confirmPassword });
+      const response = await registerAction({ name, email, phone, password, confirmPassword, acceptTerms });
       setResult(response);
       if (response.ok) {
         router.replace("/account");
@@ -163,11 +164,21 @@ export function RegisterForm() {
       </button>
 
       <div className="flex items-start gap-2">
-        <input type="checkbox" id="terms" required className="mt-1 h-4 w-4 rounded border-gray-300 text-brand focus:ring-brand" />
+        <input
+          type="checkbox"
+          id="terms"
+          required
+          checked={acceptTerms}
+          onChange={(event) => setAcceptTerms(event.target.checked)}
+          className="mt-1 h-4 w-4 rounded border-gray-300 text-brand focus:ring-brand"
+        />
         <label htmlFor="terms" className="text-[12px] text-gray-500">
           I agree to the <Link href="/terms-and-conditions" className="text-brand hover:underline">Terms &amp; Conditions</Link> and <Link href="/privacy-policy" className="text-brand hover:underline">Privacy Policy</Link>
         </label>
       </div>
+      {result && !result.ok && result.fieldErrors?.acceptTerms && (
+        <div className={errorClass}>{result.fieldErrors.acceptTerms}</div>
+      )}
     </form>
   );
 }

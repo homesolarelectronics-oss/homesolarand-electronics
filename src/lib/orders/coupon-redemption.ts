@@ -55,7 +55,7 @@ export async function reserveCouponUsage(
       ],
     },
     { $inc: { usageCount: 1 } },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
 
   if (!coupon) {
@@ -73,7 +73,7 @@ export async function reserveCouponUsage(
           $inc: { count: 1 },
           $setOnInsert: { couponId: coupon._id, identity },
         },
-        { upsert: true, new: true, setDefaultsOnInsert: true },
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true },
       ).lean();
     } catch (error) {
       // Two first-time checkouts can race on the unique (couponId, identity)

@@ -3,10 +3,16 @@ import { apiError, zodDetails } from "@/lib/api";
 import { ensureSessionId } from "@/lib/session";
 import { checkoutSchema } from "@/schemas/checkout";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/admin/auth";
+import { hasValidOrigin } from "@/lib/request-security";
 import { CheckoutError, createWhatsAppOrder } from "@/lib/orders/create-order";
 import { notifyNewOrder } from "@/lib/orders/notifications";
 
 export async function POST(request: Request) {
+  if (!hasValidOrigin(request)) {
+    return apiError("Cross-site request blocked.", 403);
+  }
+
   const body = await request.json().catch(() => null);
   const parsed = checkoutSchema.safeParse(body);
   if (!parsed.success) {
@@ -16,10 +22,7 @@ export async function POST(request: Request) {
     return apiError("The checkout request could not be processed.", 400);
   }
 
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    request.headers.get("x-real-ip") ||
-    "unknown";
+  const ip = await getClientIp();
   const [allowedByIp, allowedByPhone] = await Promise.all([
     checkRateLimit(`checkout:ip:${ip}`, 5, 60 * 60 * 1000),
     checkRateLimit(`checkout:phone:${parsed.data.customer.phone}`, 5, 60 * 60 * 1000),

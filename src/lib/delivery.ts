@@ -200,7 +200,8 @@ export async function confirmDelivery(input: ConfirmDeliveryInput): Promise<Conf
   const version = Number(order.deliveryCodeVersion ?? 0);
   const isValidPin =
     invoiceSettings.confirmationMode === "scan_only" ||
-    verifyDeliveryPin(secret, input.orderId, input.pin, order.deliveryCodeHash, version);
+    (/^\d{6}$/.test(input.pin) &&
+      verifyDeliveryPin(secret, input.orderId, input.pin, order.deliveryCodeHash, version));
 
   if (!isValidPin) {
     // The attempt counter and lock are one atomic update. Two failed PINs that
@@ -234,7 +235,7 @@ export async function confirmDelivery(input: ConfirmDeliveryInput): Promise<Conf
           },
         },
       ],
-      { new: true, updatePipeline: true },
+      { returnDocument: "after", updatePipeline: true },
     ).lean();
 
     if (!attempted) {
@@ -287,7 +288,7 @@ export async function confirmDelivery(input: ConfirmDeliveryInput): Promise<Conf
         },
       },
     },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
 
   if (!delivered) {

@@ -53,6 +53,8 @@ export type InvoiceTotals = {
   campaignDiscount: number;
   couponDiscount: number;
   deliveryFee: number;
+  tax: number;
+  taxRate: number;
   total: number;
   amountDue: number;
 };
@@ -171,6 +173,8 @@ const invoiceSchema = new Schema<InvoiceDocument>(
           campaignDiscount: { type: Number, default: 0, min: 0 },
           couponDiscount: { type: Number, default: 0, min: 0 },
           deliveryFee: { type: Number, default: 0, min: 0 },
+          tax: { type: Number, default: 0, min: 0 },
+          taxRate: { type: Number, default: 0, min: 0, max: 100 },
           total: { type: Number, default: 0, min: 0 },
           amountDue: { type: Number, default: 0, min: 0 },
         },

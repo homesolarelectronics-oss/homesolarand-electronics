@@ -19,7 +19,7 @@ import { suggestCorrections } from "@/lib/search-suggestions";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const query = searchParams.get("q")?.trim() ?? "";
+    const query = (searchParams.get("q") ?? "").trim().slice(0, 120);
 
     await connectToDatabase();
     const [vocabulary, popular, categories] = await Promise.all([

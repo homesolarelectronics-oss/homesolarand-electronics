@@ -3,10 +3,23 @@ import { z } from "zod";
 import { apiError, zodDetails } from "@/lib/api";
 import { ensureSessionId } from "@/lib/session";
 import { addToWishlist, getWishlist, removeFromWishlist } from "@/lib/store";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/admin/auth";
+import { hasValidOrigin } from "@/lib/request-security";
 
-const wishlistSchema = z.object({
-  productId: z.string().min(1),
-});
+const productIdSchema = z.string().regex(/^[a-f\d]{24}$/i, "Invalid product id.");
+const wishlistSchema = z.object({ productId: productIdSchema });
+
+async function guardMutation(request: Request) {
+  if (!hasValidOrigin(request)) {
+    return apiError("Cross-site request blocked.", 403);
+  }
+  const ip = await getClientIp();
+  if (!(await checkRateLimit(`wishlist:${ip}`, 120, 60 * 1000))) {
+    return apiError("Too many wishlist updates. Please try again shortly.", 429);
+  }
+  return null;
+}
 
 export async function GET() {
   const sessionId = await ensureSessionId();
@@ -15,6 +28,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const blocked = await guardMutation(request);
+  if (blocked) return blocked;
+
   const body = await request.json().catch(() => null);
   const parsed = wishlistSchema.safeParse(body);
   if (!parsed.success) {
@@ -29,8 +45,13 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const productId = request.nextUrl.searchParams.get("productId");
-  if (!productId) return apiError("A productId query parameter is required.", 400);
+  const blocked = await guardMutation(request);
+  if (blocked) return blocked;
+
+  const productId = request.nextUrl.searchParams.get("productId") ?? "";
+  if (!productIdSchema.safeParse(productId).success) {
+    return apiError("A valid productId query parameter is required.", 400);
+  }
 
   const sessionId = await ensureSessionId();
   const wishlist = await removeFromWishlist(sessionId, productId);

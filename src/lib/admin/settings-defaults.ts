@@ -315,7 +315,8 @@ export const DEFAULT_SETTINGS: SettingsMap = {
       { district: "Eastern Province", rate: 8000, eta: "2-4 business days" },
       { district: "Western Province", rate: 10000, eta: "3-5 business days" },
     ],
-    taxRate: 0,
+    // Add 18% Rwandan VAT when a customer requests an EBM receipt.
+    taxRate: 18,
     payments: { cashOnDelivery: true, mobileMoney: false, card: false },
     trustBadges: [
       {

@@ -366,7 +366,6 @@ function CompactSearchTrigger({
     <button
       type="button"
       onClick={onClick}
-      aria-label={`${placeholder} — open search`}
       className={`flex h-11 w-full items-center rounded-full bg-[linear-gradient(90deg,#ef4444_0%,#f97316_45%,#f59e0b_100%)] p-[2px] text-left shadow-[0_6px_20px_rgba(217,119,6,0.16)] transition-shadow hover:shadow-[0_10px_26px_rgba(217,119,6,0.26)] lg:h-[50px] ${className ?? ""}`}
     >
       <span className="flex h-full w-full min-w-0 items-center rounded-full bg-white pl-4 pr-[5px] lg:pl-6 lg:pr-[6px]">
@@ -384,6 +383,7 @@ function CompactSearchTrigger({
           <Search className="h-4 w-4 lg:h-[19px] lg:w-[19px]" strokeWidth={2.2} aria-hidden="true" />
           <span className="hidden sm:inline">Search</span>
         </span>
+        <span className="sr-only"> — open search</span>
       </span>
     </button>
   );

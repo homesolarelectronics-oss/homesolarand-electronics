@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/admin/auth";
 import { can } from "@/lib/admin/permissions";
+import { hasValidOrigin } from "@/lib/request-security";
 
 /**
  * Drops the storefront caches after catalogue changes made outside the admin
@@ -20,24 +21,22 @@ const STOREFRONT_TAGS = [
   "navigation",
   "footer",
   "pages",
+  "guides",
   "reviews",
   "media",
 ] as const;
 
 export async function POST(request: Request) {
+  if (!hasValidOrigin(request, { requireOrigin: true })) {
+    return NextResponse.json({ ok: false, error: "Invalid origin." }, { status: 403 });
+  }
+
   const session = await getAdminSession();
   if (!session) {
     return NextResponse.json({ ok: false, error: "Authentication required." }, { status: 401 });
   }
   if (!can(session.role, "products:write")) {
     return NextResponse.json({ ok: false, error: "Permission denied." }, { status: 403 });
-  }
-
-  // Guard against cross-site calls that arrive without a form submission.
-  const origin = request.headers.get("origin");
-  const host = request.headers.get("host");
-  if (origin && host && new URL(origin).host !== host) {
-    return NextResponse.json({ ok: false, error: "Invalid origin." }, { status: 403 });
   }
 
   for (const tag of STOREFRONT_TAGS) {
