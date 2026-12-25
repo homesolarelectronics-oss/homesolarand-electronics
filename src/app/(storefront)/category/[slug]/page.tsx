@@ -23,6 +23,9 @@ import type { Category } from "@/types";
 
 export async function generateStaticParams() {
   const slugs = await getCategorySlugs();
+  // Cache Components requires at least one param for build-time validation.
+  // Keep a placeholder fallback for a brand-new database with no categories.
+  if (slugs.length === 0) return [{ slug: "__no-categories-yet__" }];
   return slugs.map((slug) => ({ slug }));
 }
 

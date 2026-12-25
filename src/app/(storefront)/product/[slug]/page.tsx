@@ -32,6 +32,11 @@ export const instant = false;
 
 export async function generateStaticParams() {
   const slugs = await getProductSlugs();
+  // Cache Components requires at least one param so the route can be
+  // validated at build time. On a fresh store with no products yet, return a
+  // placeholder that resolveProduct() turns into a 404; real slugs are still
+  // prerendered once products exist.
+  if (slugs.length === 0) return [{ slug: "__no-products-yet__" }];
   return slugs.map((slug) => ({ slug }));
 }
 
