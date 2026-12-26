@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, Ruler, ShoppingBag, ShoppingCart, X } from "lucide-react";
+import { Check, MessageCircle, Ruler, ShoppingBag, ShoppingCart, Star, X } from "lucide-react";
 import { Price } from "@/components/currency/Price";
 import { WishlistButton } from "@/components/product/WishlistButton";
 import { BuyNowDialog } from "@/components/product/BuyNowDialog";
@@ -9,7 +9,20 @@ import type { Product, ProductVariant } from "@/types";
 
 type CartState = "idle" | "loading" | "added" | "error";
 
-export function ProductBuyBox({ product }: { product: Product }) {
+type ProductBuyBoxProps = {
+  product: Product;
+  /** WhatsApp quote link (or the contact page) for price-on-request / restock enquiries. */
+  quoteHref: string;
+  contactPhone?: string;
+  contactEmail?: string;
+};
+
+export function ProductBuyBox({
+  product,
+  quoteHref,
+  contactPhone,
+  contactEmail,
+}: ProductBuyBoxProps) {
   const colors = product.options.colors;
   const sizes = product.options.sizes;
   const hasColors = colors.length > 0;
@@ -35,7 +48,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [buyDialogOpen, setBuyDialogOpen] = useState(false);
   // Quantity is chosen inside the Buy Now dialog, which patches the cart line
-// directly, so the page-level action always starts from a single unit.
+  // directly, so the page-level action always starts from a single unit.
   const cartQuantity = 1;
   const cartTimer = useRef<number | null>(null);
 
@@ -61,11 +74,12 @@ export function ProductBuyBox({ product }: { product: Product }) {
   const stock = selectedVariant ? selectedVariant.stock : product.stock;
   const status = stock <= 0 ? "Out of Stock" : stock <= 5 ? "Low Stock" : "In Stock";
   const outOfStock = stock <= 0;
+  const quoteRequired = priceUnavailable || outOfStock;
   const statusTone = outOfStock
-    ? "bg-danger-pale text-danger"
+    ? "border-danger/25 bg-danger-pale text-danger"
     : stock <= 5
-      ? "bg-warning-pale text-warning"
-      : "bg-success-pale text-success";
+      ? "border-warning/25 bg-warning-pale text-warning"
+      : "border-success/25 bg-success-pale text-success";
 
   const selectedColorLabel = colors.find((color) => color.value === selectedColor)?.label ?? "";
   const selectedSizeLabel = sizes.find((size) => size.value === selectedSize)?.label ?? "";
@@ -148,7 +162,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
   };
 
   const buyNow = async () => {
-    if (outOfStock || priceUnavailable || cartState === "loading") return;
+    if (quoteRequired || cartState === "loading") return;
 
     setCartState("loading");
     try {
@@ -176,7 +190,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
   };
 
   const addToCart = async () => {
-    if (outOfStock || priceUnavailable || cartState === "loading") return;
+    if (quoteRequired || cartState === "loading") return;
 
     setCartState("loading");
     try {
@@ -202,226 +216,289 @@ export function ProductBuyBox({ product }: { product: Product }) {
     }
   };
 
-  const detailSpecs = product.specs.filter((spec) => spec.label && spec.value).slice(0, 4);
-  const detailFeatures = product.features.slice(0, 4);
+  const quoteIsExternal = quoteHref.startsWith("http");
+  const phoneHref = contactPhone ? `tel:${contactPhone.replace(/[^\d+]/g, "")}` : null;
 
-return (
-    <div className="pt-5 lg:pt-0">
-      <span
-        className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 text-[11px] font-medium lg:text-[12px] ${statusTone}`}
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
-        {status}
-      </span>
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+        <span
+          className={`inline-flex h-7 items-center gap-1.5 rounded-[3px] border px-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${statusTone}`}
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+          {status}
+        </span>
+        {product.brand ? (
+          <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">
+            {product.brand}
+          </span>
+        ) : null}
+      </div>
 
-      <h1 className="mt-4 text-[28px]! font-semibold! leading-[1.2]! tracking-[-0.01em]! text-navy sm:text-[32px]!">
+      <h1 className="mt-3.5 text-[28px]! font-semibold! leading-[1.14]! tracking-[-0.02em]! text-navy sm:text-[32px]! lg:text-[34px]!">
         {product.name}
       </h1>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] lg:text-[13px]">
-        <span role="img" className="flex items-center gap-[2px] text-amber-deep" aria-label={`Rated ${product.ratingAverage} out of 5`}>
-          {Array.from({ length: 5 }).map((_, index) => (
-            <svg
-              key={index}
-              viewBox="0 0 20 20"
-              className="h-[14px] w-[14px] fill-current lg:h-[14px] lg:w-[14px]"
-              aria-hidden="true"
+      <div className="mt-3 min-h-[22px]">
+        {product.ratingCount > 0 && product.ratingAverage > 0 ? (
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+            <span
+              role="img"
+              className="flex items-center gap-[1px] text-amber-ink"
+              aria-label={`Rated ${product.ratingAverage.toFixed(1)} out of 5`}
             >
-              <path d="M10 1.6l2.47 5.01 5.53.8-4 3.9.94 5.5L10 14.21l-4.94 2.6.94-5.5-4-3.9 5.53-.8L10 1.6z" />
-            </svg>
-          ))}
-        </span>
-        <span className="font-semibold text-ink">{product.ratingAverage.toFixed(1)}</span>
-        <span className="text-muted">({product.ratingCount} reviews)</span>
+              {Array.from({ length: 5 }).map((_, index) => (
+                <Star
+                  key={index}
+                  className="h-[13px] w-[13px]"
+                  fill={index < Math.round(product.ratingAverage) ? "currentColor" : "none"}
+                  strokeWidth={index < Math.round(product.ratingAverage) ? 0 : 1.5}
+                  aria-hidden="true"
+                />
+              ))}
+            </span>
+            <span className="font-semibold text-ink">{product.ratingAverage.toFixed(1)}</span>
+            <a
+              href="#reviews"
+              className="text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+            >
+              ({product.ratingCount} {product.ratingCount === 1 ? "review" : "reviews"})
+            </a>
+          </div>
+        ) : (
+          <a
+            href="#reviews"
+            className="inline-flex items-center gap-1.5 text-[12px] text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+          >
+            <Star className="h-3.5 w-3.5 text-amber-ink" strokeWidth={1.6} aria-hidden="true" />
+            No reviews yet — be the first to review
+          </a>
+        )}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className="text-[26px] font-semibold tracking-[-0.02em] text-ink sm:text-[28px]">
-          <Price value={price} testId="product-price" />
-        </span>
-        {compareAtPrice && discount ? (
-          <>
-            <span className="text-[14px] text-muted line-through">
-              <Price value={compareAtPrice} />
+      <div className="mt-5 border-y border-line py-4">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div className="min-w-0">
+            <p className="text-[10px]! font-semibold uppercase tracking-[0.14em]! text-muted">
+              Price
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span
+                className={`${
+                  priceUnavailable
+                    ? "text-[24px] sm:text-[26px]"
+                    : "text-[30px] sm:text-[32px]"
+                } font-semibold leading-none tracking-[-0.02em] text-navy`}
+              >
+                <Price value={price} testId="product-price" />
+              </span>
+              {compareAtPrice && discount ? (
+                <span className="text-[13px] text-muted line-through">
+                  <Price value={compareAtPrice} />
+                </span>
+              ) : null}
+            </div>
+          </div>
+          {compareAtPrice && discount && !priceUnavailable ? (
+            <span className="inline-flex h-6 shrink-0 items-center rounded-[3px] bg-danger-pale px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-danger">
+              {discount}% off
             </span>
-            <span className="inline-flex h-6 items-center rounded-full bg-danger-pale px-2.5 text-[11px] font-semibold text-danger">
-              {discount}% OFF
-            </span>
-          </>
+          ) : null}
+        </div>
+
+        {priceUnavailable ? (
+          <p className="mt-2.5 text-[12px]! leading-5! text-muted">
+            Priced per order. Send us a message and we&apos;ll confirm the current price, stock and
+            delivery options.
+          </p>
+        ) : outOfStock ? (
+          <p className="mt-2.5 text-[12px]! leading-5! text-muted">
+            Currently out of stock. Message us to confirm the next restock date or ask about a
+            similar alternative.
+          </p>
         ) : null}
       </div>
 
-      {priceUnavailable ? (
-        <p className="mt-2 text-[12px] text-muted">
-          Contact us for the current price — this item is not yet purchasable online.
+      {product.shortDescription ? (
+        <p className="mt-4 max-w-[52ch] text-[13px]! leading-[1.7]! text-muted">
+          {product.shortDescription}
         </p>
       ) : null}
 
-      <p className="mt-4 max-w-[52ch] text-[14px]! leading-[1.65]! text-muted">
-        {product.shortDescription}
-      </p>
-
-      <div className="mt-6 border-t border-line pt-6">
-        {hasColors ? (
-          <div>
-            <div className="flex items-center gap-2 text-[13px]">
-              <span className="text-muted">Color:</span>
-              <span className="font-medium text-ink">{selectedColorLabel}</span>
+      {hasColors || hasSizes ? (
+        <div className="mt-5 space-y-4 border-b border-line pb-5">
+          {hasColors ? (
+            <div>
+              <div className="flex items-center gap-2 text-[12px]">
+                <span className="font-semibold uppercase tracking-[0.1em] text-muted">Colour:</span>
+                <span className="font-medium text-ink">{selectedColorLabel}</span>
+              </div>
+              <div className="mt-2.5 flex items-center gap-2.5">
+                {colors.map((color) => {
+                  const selected = color.value === selectedColor;
+                  const enabled = colorEnabled(color.value);
+                  return (
+                    <button
+                      key={color.value}
+                      type="button"
+                      onClick={() => selectColor(color.value)}
+                      disabled={!enabled}
+                      aria-label={`Color ${color.label}`}
+                      aria-pressed={selected}
+                      className={`flex h-[34px] w-[34px] items-center justify-center rounded-full border transition-opacity duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                        selected ? "border-ink" : "border-transparent"
+                      } ${enabled ? "" : "cursor-not-allowed opacity-30"}`}
+                    >
+                      <span
+                        className="block h-[26px] w-[26px] rounded-full border border-line"
+                        style={{ backgroundColor: color.hex }}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="mt-[10px] flex items-center gap-3 lg:mt-2.5">
-              {colors.map((color) => {
-                const selected = color.value === selectedColor;
-                const enabled = colorEnabled(color.value);
-                return (
+          ) : null}
+
+          {hasSizes ? (
+            <div>
+              <div className="flex items-center justify-between gap-3 text-[12px]">
+                <span className="flex items-center gap-2">
+                  <span className="font-semibold uppercase tracking-[0.1em] text-muted">Size:</span>
+                  <span className="font-medium text-ink">{selectedSizeLabel}</span>
+                </span>
+                {product.sizeGuide ? (
                   <button
-                    key={color.value}
                     type="button"
-                    onClick={() => selectColor(color.value)}
-                    disabled={!enabled}
-                    aria-label={`Color ${color.label}`}
-                    aria-pressed={selected}
-                    className={`flex h-[34px] w-[34px] items-center justify-center rounded-full border transition-opacity duration-150 ${
-                      selected ? "border-brand" : "border-transparent"
-                    } ${enabled ? "" : "cursor-not-allowed opacity-30"}`}
+                    onClick={() => setSizeGuideOpen(true)}
+                    className="flex items-center gap-[6px] text-muted underline underline-offset-4 transition-colors duration-150 hover:text-ink"
                   >
-                    <span
-                      className="block h-[26px] w-[26px] rounded-full"
-                      style={{ backgroundColor: color.hex }}
-                    />
+                    <Ruler className="h-[15px] w-[15px]" strokeWidth={1.7} aria-hidden="true" />
+                    Size Guide
                   </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
+                ) : null}
+              </div>
 
-        {hasSizes ? (
-          <div className={hasColors ? "mt-5" : ""}>
-            <div className="flex items-center justify-between gap-3 text-[13px]">
-              <span className="flex items-center gap-2">
-                <span className="text-muted">Size:</span>
-                <span className="font-medium text-ink">{selectedSizeLabel}</span>
-              </span>
-              {product.sizeGuide ? (
-                <button
-                  type="button"
-                  onClick={() => setSizeGuideOpen(true)}
-                  className="flex items-center gap-[6px] text-muted underline underline-offset-4 transition-colors duration-150 hover:text-ink"
-                >
-                  <Ruler className="h-[15px] w-[15px]" strokeWidth={1.7} />
-                  Size Guide
-                </button>
-              ) : null}
-            </div>
-
-            <div className="mt-[10px] flex flex-wrap gap-2 lg:mt-2.5">
-              {sizes.map((size) => {
-                const selected = size.value === selectedSize;
-                const enabled = sizeEnabled(size.value);
-                return (
-                  <button
-                    key={size.value}
-                    type="button"
-                    onClick={() => selectSize(size.value)}
-                    disabled={!enabled}
-                    aria-pressed={selected}
-                    className={`flex h-10 min-w-[60px] items-center justify-center rounded-lg border px-4 text-[13px] font-medium transition-colors duration-150 ${
-                      selected
-                        ? "border-ink bg-ink text-white"
-                        : enabled
-                          ? "border-line bg-white text-ink hover:border-ink"
-                          : "cursor-not-allowed border-line/60 text-muted/50"
-                    }`}
-                  >
-                    {size.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-
-        <div className="mt-6 flex items-stretch gap-2.5">
-          <button
-            type="button"
-            onClick={() => void addToCart()}
-            disabled={outOfStock || priceUnavailable || cartState === "loading"}
-            className={`flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-brand text-[14px] font-semibold text-white transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
-              outOfStock || priceUnavailable ? "cursor-not-allowed opacity-40" : "hover:bg-brand-deep"
-            }`}
-          >
-            {cartState === "added" ? (
-              <Check className="h-[18px] w-[18px]" strokeWidth={1.8} />
-            ) : (
-              <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.7} />
-            )}
-            {cartState === "added" ? "Added" : cartState === "error" ? "Try Again" : "Add to Cart"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void buyNow()}
-            disabled={outOfStock || priceUnavailable || cartState === "loading"}
-            className={`flex h-12 items-center justify-center gap-2 rounded-xl bg-[#D97706] px-5 text-[14px] font-semibold text-navy transition-colors duration-150 hover:bg-amber-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706] ${
-              outOfStock || priceUnavailable ? "cursor-not-allowed opacity-40" : ""
-            }`}
-          >
-            <ShoppingCart className="h-[18px] w-[18px]" strokeWidth={1.7} />
-            Buy Now
-          </button>
-
-          <WishlistButton
-            productId={product.id}
-            productName={product.name}
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-line bg-white text-ink transition-colors duration-150 hover:border-ink"
-            iconClassName="h-[20px] w-[20px]"
-          />
-        </div>
-
-        <div className="mt-8 grid gap-6 rounded-xl border border-line bg-soft/70 p-5 xl:grid-cols-2">
-          <div className="min-w-0">
-            <h2 className="text-[11px]! font-semibold uppercase tracking-[0.12em]! text-muted">
-              Details
-            </h2>
-            <p className="mt-2 text-[13px]! leading-[1.65]! text-muted">{product.detailsIntro}</p>
-          </div>
-
-          {detailSpecs.length ? (
-            <div className="min-w-0">
-              <h2 className="text-[11px]! font-semibold uppercase tracking-[0.12em]! text-muted">
-                Specifications
-              </h2>
-              <dl className="mt-2 divide-y divide-line">
-                {detailSpecs.map((spec) => (
-                  <div
-                    key={spec.label}
-                    className="flex items-start justify-between gap-4 py-1.5 text-[12px]"
-                  >
-                    <dt className="text-muted">{spec.label}</dt>
-                    <dd className="text-right font-medium text-ink">{spec.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          ) : detailFeatures.length ? (
-            <div className="min-w-0">
-              <h2 className="text-[11px]! font-semibold uppercase tracking-[0.12em]! text-muted">
-                Highlights
-              </h2>
-              <ul className="mt-2 space-y-2">
-                {detailFeatures.map((feature) => (
-                  <li key={feature.label} className="flex items-center gap-2 text-[12px] text-muted">
-                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success-pale text-success">
-                      <Check className="h-2.5 w-2.5" strokeWidth={2.5} />
-                    </span>
-                    {feature.label}
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {sizes.map((size) => {
+                  const selected = size.value === selectedSize;
+                  const enabled = sizeEnabled(size.value);
+                  return (
+                    <button
+                      key={size.value}
+                      type="button"
+                      onClick={() => selectSize(size.value)}
+                      disabled={!enabled}
+                      aria-pressed={selected}
+                      className={`flex h-10 min-w-[60px] items-center justify-center rounded-[4px] border px-4 text-[12px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                        selected
+                          ? "border-ink bg-ink text-white"
+                          : enabled
+                            ? "border-line bg-white text-ink hover:border-ink"
+                            : "cursor-not-allowed border-line/60 text-muted/50"
+                      }`}
+                    >
+                      {size.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ) : null}
         </div>
-      </div>
+      ) : null}
+
+      {quoteRequired ? (
+        <div className="mt-6">
+          <div className="flex items-stretch gap-2.5">
+            <a
+              href={quoteHref}
+              {...(quoteIsExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[6px] border border-[#D97706] bg-[#F59E0B] px-4 text-[13px] font-bold tracking-[0.02em] text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0"
+            >
+              <MessageCircle className="h-[17px] w-[17px] shrink-0" strokeWidth={1.9} aria-hidden="true" />
+              {priceUnavailable ? "Request price & availability" : "Ask about restock"}
+            </a>
+            <WishlistButton
+              productId={product.id}
+              productName={product.name}
+              className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-[6px] border border-line bg-white px-4 text-[12px] font-semibold text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              iconClassName="h-[18px] w-[18px]"
+              labelClassName="hidden sm:inline"
+            />
+          </div>
+
+          {contactPhone || contactEmail ? (
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-muted">
+              {contactPhone && phoneHref ? (
+                <span>
+                  Call{" "}
+                  <a
+                    href={phoneHref}
+                    className="font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:text-brand"
+                  >
+                    {contactPhone}
+                  </a>
+                </span>
+              ) : null}
+              {contactPhone && contactEmail ? (
+                <span className="text-line" aria-hidden="true">
+                  ·
+                </span>
+              ) : null}
+              {contactEmail ? (
+                <span>
+                  Email{" "}
+                  <a
+                    href={`mailto:${contactEmail}`}
+                    className="font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:text-brand"
+                  >
+                    {contactEmail}
+                  </a>
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <div className="mt-6">
+          <div className="grid grid-cols-[minmax(0,1fr)_48px] gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_48px]">
+            <button
+              type="button"
+              onClick={() => void addToCart()}
+              disabled={cartState === "loading"}
+              className="flex h-12 items-center justify-center gap-2 rounded-[6px] bg-navy px-4 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-wait disabled:opacity-70"
+            >
+              {cartState === "added" ? (
+                <Check className="h-[17px] w-[17px]" strokeWidth={2} aria-hidden="true" />
+              ) : (
+                <ShoppingBag className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
+              )}
+              {cartState === "added" ? "Added" : cartState === "error" ? "Try Again" : "Add to Cart"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void buyNow()}
+              disabled={cartState === "loading"}
+              className="col-span-2 row-start-2 flex h-12 items-center justify-center gap-2 rounded-[6px] border border-[#D97706] bg-[#F59E0B] px-4 text-[13px] font-bold tracking-[0.02em] text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0 disabled:cursor-wait disabled:opacity-70 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+            >
+              <ShoppingCart className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
+              Buy Now
+            </button>
+
+            <WishlistButton
+              productId={product.id}
+              productName={product.name}
+              className="col-start-2 row-start-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-[6px] border border-line bg-white text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:col-start-3"
+              iconClassName="h-[19px] w-[19px]"
+            />
+          </div>
+          <p className="mt-3 text-[11px]! leading-5! text-muted">
+            Add to cart to keep shopping, or choose Buy Now to go straight to delivery.
+          </p>
+        </div>
+      )}
 
       {sizeGuideOpen && product.sizeGuide ? (
         <div
@@ -432,7 +509,7 @@ return (
           onClick={() => setSizeGuideOpen(false)}
         >
           <div
-            className="relative w-full max-w-[450px] rounded-2xl border border-line bg-white p-5 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-6"
+            className="relative w-full max-w-[450px] rounded-[6px] border border-line bg-white p-5 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-6"
             onClick={(event) => event.stopPropagation()}
           >
             <button

@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { isValidObjectId } from "mongoose";
+import { ProductAssurances } from "@/components/product/ProductAssurances";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
+import { ProductDetails } from "@/components/product/ProductDetails";
 import { ProductGallery } from "@/components/product/ProductGallery";
-import { ProductTabs } from "@/components/product/ProductTabs";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSetting } from "@/lib/admin/settings";
@@ -22,6 +23,7 @@ import { getStoreIdentity } from "@/lib/jsonld/store";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { priceString, seoTitle } from "@/lib/seo/text";
 import { absoluteUrl, toAbsoluteUrl } from "@/lib/site";
+import { buildWhatsAppLink } from "@/lib/whatsapp";
 import type { Product } from "@/types";
 
 type ProductPageProps = {
@@ -127,53 +129,108 @@ export default async function ProductPage({ params }: ProductPageProps) {
     { name: product.name, url: productUrl },
   ]);
 
+  const quoteMessage = `Hello ${store.name}, I'd like the current price and availability for ${product.name} (${productUrl}).`;
+  const quoteHref =
+    buildWhatsAppLink(store.whatsappNumber ?? store.telephone, quoteMessage) ??
+    `/contact?product=${encodeURIComponent(product.slug)}`;
+  const productReference = (product.mpn || product.id.slice(-8) || product.slug.slice(0, 8))
+    .toUpperCase();
+
   return (
-    <div className="container-page pb-16 pt-5 lg:pb-[96px] lg:pt-[30px]">
-      <div className="mx-auto w-full max-w-[1200px]">
+    <div className="bg-[#eef1f5] pb-16 pt-4 lg:pb-20 lg:pt-6">
+      <div className="mx-auto w-full max-w-[1240px] px-3 sm:px-6 lg:px-8">
         <JsonLd data={productSchema} />
         <JsonLd data={breadcrumb} />
 
-        <nav
-          aria-label="Breadcrumb"
-          className="mb-6 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-muted lg:mb-8 lg:text-[12px]"
-        >
-          <Link href="/" className="transition-colors hover:text-ink">
-            Home
-          </Link>
-          <span className="text-[#C4C7CC]" aria-hidden="true">
-            /
-          </span>
-          <Link
-            href={`/category/${product.category.slug}`}
-            className="transition-colors hover:text-ink"
+        <div className="mb-3 px-1">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted"
           >
-            {product.category.name}
-          </Link>
-          <span className="text-[#C4C7CC]" aria-hidden="true">
-            /
-          </span>
-          <span className="max-w-full truncate font-medium text-ink" aria-current="page">
-            {product.name}
-          </span>
-        </nav>
+            <Link href="/" className="transition-colors hover:text-ink">
+              Home
+            </Link>
+            <span className="text-[#94a3b8]" aria-hidden="true">
+              /
+            </span>
+            <Link
+              href={`/category/${product.category.slug}`}
+              className="transition-colors hover:text-ink"
+            >
+              {product.category.name}
+            </Link>
+            <span className="text-[#94a3b8]" aria-hidden="true">
+              /
+            </span>
+            <span
+              className="max-w-[200px] truncate font-medium text-ink sm:max-w-[380px]"
+              aria-current="page"
+            >
+              {product.name}
+            </span>
+          </nav>
+        </div>
 
-        <div className="product-shell">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-12">
+        <article className="border border-line bg-white p-5 shadow-[0_18px_50px_-32px_rgba(11,31,58,0.35)] sm:p-8 lg:p-10">
+          <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-4">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-ink">
+                Product sheet
+              </span>
+              <span className="h-3 w-px bg-line" aria-hidden="true" />
+              <Link
+                href={`/category/${product.category.slug}`}
+                className="text-[10px] font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:text-brand"
+              >
+                {product.category.name}
+              </Link>
+              {product.brand ? (
+                <>
+                  <span className="h-3 w-px bg-line" aria-hidden="true" />
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+                    {product.brand}
+                  </span>
+                </>
+              ) : null}
+            </div>
+            <p className="font-mono text-[10px]! uppercase tracking-[0.12em]! text-muted">
+              Ref. {productReference}
+            </p>
+          </header>
+
+          <div className="grid gap-8 pt-6 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12 lg:pt-8 xl:gap-14">
             <ProductGallery images={product.images} productName={product.name} />
-            <ProductBuyBox product={product} />
+            <ProductBuyBox
+              product={product}
+              quoteHref={quoteHref}
+              contactPhone={store.telephone || undefined}
+              contactEmail={store.email || undefined}
+            />
           </div>
 
-          <ProductTabs
+          <ProductAssurances
+            badges={shipping.trustBadges}
+            shippingNote={shipping.shippingNote}
+          />
+
+          <ProductDetails
             product={product}
             initialReviews={reviewPage.items}
             initialReviewTotal={reviewPage.total}
             customerId={null}
             customerName={null}
             autoPublish={personalization.questions.autoPublish}
+            shippingNote={shipping.shippingNote}
+            supportPhone={store.telephone || undefined}
+            supportEmail={store.email || undefined}
           />
 
-          <RelatedProducts products={relatedProducts} categorySlug={product.category.slug} />
-        </div>
+          <RelatedProducts
+            products={relatedProducts}
+            categorySlug={product.category.slug}
+            categoryName={product.category.name}
+          />
+        </article>
       </div>
     </div>
   );
