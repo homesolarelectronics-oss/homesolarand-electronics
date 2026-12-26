@@ -4,7 +4,9 @@
  * Goals (from the production speed pass):
  *  - previously visited public pages keep working when the network is slow or
  *    offline (navigations are network-first, with a cached fallback),
- *  - static assets, fonts and Cloudinary images are served from cache first,
+ *  - same-origin static assets, fonts and images are served from cache first;
+ *    cross-origin media (Cloudinary) stays with the browser HTTP cache, since
+ *    the page CSP only permits same-origin connects inside the worker,
  *  - nothing private is ever cached: admin, api mutations, auth, account,
  *    checkout, order, invoice, delivery, wishlist, and any response that
  *    carries cookies/authorization headers are bypassed.
@@ -15,7 +17,7 @@
  * staying parked behind old tabs after a deployment.
  */
 
-const VERSION = "solarhome-v2";
+const VERSION = "solarhome-v3";
 const OFFLINE_URL = "/offline";
 const PRECACHE = `${VERSION}-precache`;
 const CACHE_HTML = `${VERSION}-html`;
@@ -65,7 +67,6 @@ function isExcluded(pathname) {
 function isImage(request, url) {
   return (
     request.destination === "image" ||
-    url.hostname.includes("res.cloudinary.com") ||
     /\.(png|jpe?g|webp|gif|svg|avif|ico)$/i.test(url.pathname)
   );
 }
@@ -112,22 +113,30 @@ async function staleWhileRevalidate(request, cacheName, maxEntries, maxAgeSecond
   const revalidate = async () => {
     try {
       const response = await fetch(request);
-      if (response && response.ok) {
-        const headers = new Headers(response.headers);
-        headers.set("x-sw-cached-at", String(Date.now()));
-        const stamped = new Response(await response.blob(), {
-          status: response.status,
-          statusText: response.statusText,
-          headers,
-        });
-        await cache.put(request, stamped);
+      if (!response || !response.ok) return null;
+      const headers = new Headers(response.headers);
+      // fetch() already decoded the body; keeping these headers on the rebuilt
+      // response makes the browser try to decode it a second time.
+      headers.delete("content-encoding");
+      headers.delete("content-length");
+      headers.delete("transfer-encoding");
+      headers.set("x-sw-cached-at", String(Date.now()));
+      const stamped = new Response(await response.arrayBuffer(), {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+      try {
+        await cache.put(request, stamped.clone());
         await trimCache(cacheName, maxEntries);
-        return stamped;
+      } catch {
+        /* cache quota/opaque error: still serve the fresh response */
       }
+      return stamped;
     } catch {
       /* offline: fall back to the cached copy below */
+      return null;
     }
-    return null;
   };
 
   if (cached && !expired) return cached;
@@ -224,8 +233,11 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  const sameOrigin = url.origin === self.location.origin;
-  if (!sameOrigin && !url.hostname.includes("res.cloudinary.com")) return;
+  // Cross-origin assets (Cloudinary product photos, etc.) are left to the
+  // browser HTTP cache. Fetching them inside the service worker is blocked by
+  // the worker's connect-src CSP and would break every image once the worker
+  // controls the page.
+  if (url.origin !== self.location.origin) return;
   if (isExcluded(url.pathname)) return;
 
   // RSC payload requests stay with the Next.js router cache and the browser.
@@ -236,7 +248,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (sameOrigin && url.pathname.startsWith("/_next/static")) {
+  if (url.pathname.startsWith("/_next/static")) {
     event.respondWith(cacheFirst(request, CACHE_STATIC, 300));
     return;
   }
@@ -246,7 +258,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (sameOrigin && PUBLIC_API_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
+  if (PUBLIC_API_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     event.respondWith(
       staleWhileRevalidate(request, CACHE_API, API_MAX_ENTRIES, API_MAX_AGE_SECONDS),
     );
