@@ -274,7 +274,7 @@ export const DEFAULT_SETTINGS: SettingsMap = {
     storeName: "Solar Home System & Electronic",
     tagline: "Clean Energy. Save More.",
     logo: "/logo/logoo.png",
-    logoLight: "/logo/solarhome-logo-mark.png",
+    logoLight: "/logo/logoo.png",
     favicon: "/favicon.ico",
     currency: "RWF",
     currencySymbol: "FRw",

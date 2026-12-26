@@ -775,13 +775,6 @@ export async function getDynamicHeroProductsByCategory(): Promise<Record<string,
   return grouped;
 }
 
-/**
- * How many small-part products a browse surface (Explore Products shelf, search
- * results) carries at most. These surfaces lead with the main hardware;
- * component parts stay fully browsable in their own category pages.
- */
-const SMALL_PART_RESULT_CAP = 10;
-
 /** One page of the Explore Products feed. */
 export type ExploreFeedPage = {
   products: ProductType[];
@@ -1307,10 +1300,9 @@ export async function searchProducts(
     ? { ...base, ...departmentFilter }
     : base;
 
-  // Search results lead with the main products: small-part categories are
-  // fetched as a separate capped slice, so accessories and other component
-  // parts cannot fill the whole result page. Their own category pages still
-  // list every product.
+  // Search results lead with the main products, then list the small-part
+  // categories after them. Both slices are complete: the search page and the
+  // public products API must expose the full catalogue, not a capped preview.
   const smallParts = await smallPartCategoryIds();
   const restrictSmallParts = (restrict: "exclude" | "only"): QueryFilter<ProductDocument> => {
     if (!smallParts.length) return filter;
@@ -1322,13 +1314,11 @@ export async function searchProducts(
   const [main, small] = await Promise.all([
     Product.find(restrictSmallParts("exclude"))
       .sort({ bestSellerOrder: 1, name: 1 })
-      .limit(48)
       .populate("category")
       .lean(),
     smallParts.length
       ? Product.find(restrictSmallParts("only"))
           .sort({ bestSellerOrder: 1, name: 1 })
-          .limit(SMALL_PART_RESULT_CAP)
           .populate("category")
           .lean()
       : [],
