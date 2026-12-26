@@ -29,6 +29,8 @@ const PASSWORD_ENV: Record<string, string> = {
   photographer: "ADMIN_INVENTORY_PASSWORD",
 };
 
+const MIN_PASSWORD_LENGTH = 8;
+
 /**
  * The account's password always comes from the environment. Passwords are
  * never generated or printed, so they cannot leak into terminal or CI logs.
@@ -36,9 +38,9 @@ const PASSWORD_ENV: Record<string, string> = {
 function passwordFor(role: string): string {
   const envVar = PASSWORD_ENV[role];
   const fromEnv = envVar ? process.env[envVar]?.trim() : undefined;
-  if (!fromEnv || fromEnv.length < 12) {
+  if (!fromEnv || fromEnv.length < MIN_PASSWORD_LENGTH) {
     throw new Error(
-      `${envVar ?? "Password env var"} must be set to a strong password (12+ characters) in .env.local before running this script.`,
+      `${envVar ?? "Password env var"} must be set to a strong password (${MIN_PASSWORD_LENGTH}+ characters) in .env.local before running this script.`,
     );
   }
   return fromEnv;
