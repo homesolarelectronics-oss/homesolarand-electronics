@@ -11,10 +11,10 @@ dotenv.config({ path: ".env.local" });
  * fresh database. No products, orders, customers, settings or other catalogue
  * data are created or modified.
  *
- * The tree matches the 34 categories the storefront used before the database
- * was lost: Electronics and Solar System as the two super categories, with
- * every leaf filed beneath one of them. Safe to re-run: categories are
- * upserted by slug and hand-picked images/banners are preserved.
+ * The tree matches the 35 categories used after adding Power Supplies:
+ * Electronics and Solar System as the two super categories, with every leaf
+ * filed beneath one of them. Safe to re-run: categories are upserted by slug
+ * and hand-picked images/banners are preserved.
  *
  * Run with: npm exec tsx scripts/seed-categories-only.ts [--dry-run]
  */
@@ -321,6 +321,18 @@ const LEAVES: SeedCategory[] = [
     "description": "Toroid, axial and SMD power inductors for filtering, energy storage and power conversion — from 1µH signal chokes to 330µH wound coils.",
     "showOnHome": true,
     "order": 215,
+    "parentSlug": "electronics",
+    "seoTitle": "",
+    "seoDescription": "",
+    "noindex": false,
+    "googleProductCategory": ""
+  },
+  {
+    "name": "Power Supplies",
+    "slug": "power-supplies",
+    "description": "DC-DC converters, power inverters and bench power modules for powering, converting and testing electronics.",
+    "showOnHome": true,
+    "order": 220,
     "parentSlug": "electronics",
     "seoTitle": "",
     "seoDescription": "",

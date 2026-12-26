@@ -33,6 +33,8 @@
     "qa": "npm run typecheck && npm run lint && npm run build && npm run db:drop:test && npm run db:seed:test && npm run test:integrity && npm run seo:check:test && npm run test && npm run test:e2e:test-db && npm run test:a11y:test-db",
     "test:e2e:test-db": "MONGODB_URI_TEST=$(grep MONGODB_URI_TEST .env.test.local | cut -d= -f2-) npm run test:e2e",
     "test:a11y:test-db": "MONGODB_URI_TEST=$(grep MONGODB_URI_TEST .env.test.local | cut -d= -f2-) npm run test:a11y",
+    "db:import:catalogue": "tsx scripts/import-product-catalogue.ts",
+    "db:import:catalogue:apply": "tsx scripts/import-product-catalogue.ts --force",
     "db:seed:categories": "tsx scripts/seed-categories-only.ts"
   },
   "dependencies": {
