@@ -3,18 +3,19 @@
  *
  * Goals (from the production speed pass):
  *  - previously visited public pages keep working when the network is slow or
- *    offline (stale-while-revalidate for navigations),
+ *    offline (navigations are network-first, with a cached fallback),
  *  - static assets, fonts and Cloudinary images are served from cache first,
  *  - nothing private is ever cached: admin, api mutations, auth, account,
  *    checkout, order, invoice, delivery, wishlist, and any response that
  *    carries cookies/authorization headers are bypassed.
  *
- * New versions activate on the next navigation; old caches are cleaned up on
- * activate. A remote kill switch (/api/performance/service-worker) can make the
- * worker unregister itself and clear every cache.
+ * Bump VERSION whenever the cache layout or fetch strategy changes so every
+ * returning browser drops its previous offline cache on activation. New
+ * versions also take over immediately (skipWaiting + clients.claim) instead of
+ * staying parked behind old tabs after a deployment.
  */
 
-const VERSION = "solarhome-v1";
+const VERSION = "solarhome-v2";
 const OFFLINE_URL = "/offline";
 const PRECACHE = `${VERSION}-precache`;
 const CACHE_HTML = `${VERSION}-html`;
@@ -53,7 +54,6 @@ const PUBLIC_API_PREFIXES = [
 ];
 
 const HTML_MAX_ENTRIES = 50;
-const HTML_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 const IMAGE_MAX_ENTRIES = 200;
 const API_MAX_ENTRIES = 50;
 const API_MAX_AGE_SECONDS = 60;
@@ -94,7 +94,7 @@ async function cacheFirst(request, cacheName, maxEntries) {
       await trimCache(cacheName, maxEntries);
     }
     return response;
-  } catch {
+  } catch (error) {
     if (request.mode === "navigate") {
       const offline = await caches.match(OFFLINE_URL);
       if (offline) return offline;
@@ -141,79 +141,34 @@ async function staleWhileRevalidate(request, cacheName, maxEntries, maxAgeSecond
 }
 
 /**
- * Navigations: serve the cached page instantly when it exists and refresh it in
- * the background (navigation preload keeps the refresh fast). Fall back to the
- * offline page when nothing is cached and the network fails.
+ * Navigations: always prefer a fresh network response so a new deployment is
+ * visible on the first load. Successful pages replace the cached copy; the
+ * cache is only used as an offline fallback. Navigation preload keeps the
+ * network read fast.
  */
 async function handleNavigation(event) {
   const request = event.request;
-  const cache = await caches.open(CACHE_HTML);
-  const cached = await cache.match(request);
-  const cachedAt = cached ? Number(cached.headers.get("x-sw-cached-at") ?? 0) : 0;
-  const expired = !cachedAt || Date.now() - cachedAt > HTML_MAX_AGE_SECONDS * 1000;
-
-  const revalidate = async () => {
-    try {
-      const response =
-        (event.preloadResponse && (await event.preloadResponse)) || (await fetch(request));
-      if (response && response.ok) {
-        const headers = new Headers(response.headers);
-        headers.set("x-sw-cached-at", String(Date.now()));
-        const stamped = new Response(await response.blob(), {
-          status: response.status,
-          statusText: response.statusText,
-          headers,
-        });
-        await cache.put(request, stamped);
-        await trimCache(CACHE_HTML, HTML_MAX_ENTRIES);
-      }
-    } catch {
-      /* offline: the cached copy or offline page below stays in charge */
-    }
-  };
-
-  if (cached && !expired) {
-    event.waitUntil(revalidate());
-    return cached;
-  }
-  if (cached && expired) {
-    // Too old to trust: serve it only if the refresh fails.
-    try {
-      const response = await fetch(request);
-      if (response && response.ok) {
-        const headers = new Headers(response.headers);
-        headers.set("x-sw-cached-at", String(Date.now()));
-        const stamped = new Response(await response.blob(), {
-          status: response.status,
-          statusText: response.statusText,
-          headers,
-        });
-        await cache.put(request, stamped);
-        await trimCache(CACHE_HTML, HTML_MAX_ENTRIES);
-        return stamped;
-      }
-    } catch {
-      /* fall through to the stale copy below */
-    }
-    event.waitUntil(revalidate());
-    return cached;
-  }
   try {
     const response =
       (event.preloadResponse && (await event.preloadResponse)) || (await fetch(request));
     if (response && response.ok) {
+      const cache = await caches.open(CACHE_HTML);
       await cache.put(request, response.clone());
       await trimCache(CACHE_HTML, HTML_MAX_ENTRIES);
+      return response;
     }
-    return response;
+    if (response) return response;
   } catch {
-    const offline = await caches.match(OFFLINE_URL);
-    if (offline) return offline;
-    return new Response("You appear to be offline. Please reconnect to continue.", {
-      status: 503,
-      headers: { "content-type": "text/plain" },
-    });
+    /* offline: serve the cached copy or offline page below */
   }
+  const cached = await caches.match(request);
+  if (cached) return cached;
+  const offline = await caches.match(OFFLINE_URL);
+  if (offline) return offline;
+  return new Response("You appear to be offline. Please reconnect to continue.", {
+    status: 503,
+    headers: { "content-type": "text/plain" },
+  });
 }
 
 async function checkKillSwitch() {
@@ -237,6 +192,7 @@ self.addEventListener("install", (event) => {
     (async () => {
       const cache = await caches.open(PRECACHE);
       await cache.addAll([OFFLINE_URL]);
+      await self.skipWaiting();
     })(),
   );
 });
@@ -251,6 +207,7 @@ self.addEventListener("activate", (event) => {
       await Promise.all(
         keys.map((key) => (ALL_CACHES.includes(key) ? undefined : caches.delete(key))),
       );
+      await self.clients.claim();
       await checkKillSwitch();
       // Re-check the kill switch periodically without interrupting browsing.
       self.setInterval(checkKillSwitch, 15 * 60 * 1000);
