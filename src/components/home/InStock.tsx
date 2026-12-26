@@ -247,7 +247,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
       <section id="in-stock" className="scroll-mt-28 pt-10 lg:scroll-mt-36 lg:pt-14">
         <SectionTitleBand>{title}</SectionTitleBand>
         <div className="container-page">
-          <p className="mt-6 text-center text-[13px] text-muted">No in-stock products right now.</p>
+          <p className="mt-6 text-center text-[13px] text-muted">No products available right now.</p>
         </div>
       </section>
     );

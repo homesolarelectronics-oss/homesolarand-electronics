@@ -295,6 +295,11 @@ export async function getCategoryTree(): Promise<CategoryType[]> {
     });
 }
 
+/**
+ * Categories that currently have at least one public product. Out-of-stock
+ * catalogue items still count so Explore Products can filter the full
+ * catalogue before the shopkeeper enters stock.
+ */
 export async function getInStockCategories(): Promise<CategoryType[]> {
   cacheLife("minutes");
   cacheTag("categories");
@@ -302,7 +307,7 @@ export async function getInStockCategories(): Promise<CategoryType[]> {
   await connectToDatabase();
   const [categories, counts] = await Promise.all([
     Category.find(PUBLIC_CATEGORY).sort({ order: 1 }).populate("parent", "slug").lean(),
-    publicInStockProductCounts(),
+    publicProductCounts(),
   ]);
 
   const countByCategory = new Map(counts.map((row) => [String(row._id), row.count]));
@@ -418,6 +423,10 @@ export async function getFeaturedProducts(productIds: string[] = []): Promise<Pr
     .map((product) => withPricing(serializeProduct(product as never), context));
 }
 
+/**
+ * Public products, in-stock rows first. Kept for callers that need the
+ * original "in stock" shelf, but out-of-stock catalogue items are not hidden.
+ */
 export async function getInStockProducts(
   limit = HOME_PRODUCT_LIMIT,
   page = 1,
@@ -427,8 +436,8 @@ export async function getInStockProducts(
 
   await connectToDatabase();
   const context = await storefrontPricingContext();
-  const products = await Product.find({ ...PUBLIC_PRODUCT, stock: { $gt: 0 } })
-    .sort({ stock: -1, bestSellerOrder: 1 })
+  const products = await Product.find(PUBLIC_PRODUCT)
+    .sort({ stock: -1, bestSellerOrder: 1, createdAt: 1 })
     .skip((page - 1) * limit)
     .limit(limit)
     .populate("category")
@@ -483,21 +492,24 @@ export async function getDynamicFeaturedProducts(
   if (!pool.length) return [];
 
   // Candidate pool, ranked by: real image > featuredOrder (set by the seed
-  // script) > price > stock. `category` is $lookup'd to a full document.
+  // script) > available stock > price > stock depth. Out-of-stock or unpriced
+  // catalogue items remain eligible so the shelf is full before commerce data
+  // is entered. `category` is $lookup'd to a full document.
   type FeaturedRow = Omit<ProductDocument, "category"> & {
     _id: Types.ObjectId;
     category: CategoryDocument & { _id: Types.ObjectId };
   };
   const ranked = await Product.aggregate<FeaturedRow>([
-    { $match: { ...PUBLIC_PRODUCT, category: { $in: pool }, stock: { $gt: 0 } } },
+    { $match: { ...PUBLIC_PRODUCT, category: { $in: pool } } },
     {
       $addFields: {
         priority: {
           $add: [
             { $cond: [{ $in: ["$images.0.src", PRODUCT_PLACEHOLDER_PATHS] }, 0, 100] },
             { $cond: [{ $ne: ["$featuredOrder", null] }, 50, 0] },
-            { $cond: [{ $gt: ["$price", tiers.mid] }, 30, 0] },
-            { $cond: [{ $gt: ["$price", tiers.budget] }, 20, 0] },
+            { $cond: [{ $gt: ["$stock", 0] }, 40, 0] },
+            { $cond: [{ $gt: [{ $ifNull: ["$price", -1] }, tiers.mid] }, 30, 0] },
+            { $cond: [{ $gt: [{ $ifNull: ["$price", -1] }, tiers.budget] }, 20, 0] },
             { $cond: [{ $gt: ["$stock", 100] }, 10, 0] },
           ],
         },
@@ -619,6 +631,29 @@ export async function getDynamicBestSellingProducts(
 
   // Combine and shuffle
   const combined = [...budget, ...midRange, ...premium];
+
+  // While products are still awaiting prices/stock (or when the tiered query is
+  // thin), fill the remaining slots from the active catalogue so the section is
+  // never empty.
+  if (combined.length < limit) {
+    const existingIds = combined
+      .map((product) => (product as ProductDocument & { _id?: Types.ObjectId })._id)
+      .filter((id): id is Types.ObjectId => Boolean(id));
+    const fallback = await Product.aggregate<ProductDocument>([
+      {
+        $match: {
+          ...PUBLIC_PRODUCT,
+          category: { $nin: smallParts },
+          ...(existingIds.length ? { _id: { $nin: existingIds } } : {}),
+        },
+      },
+      { $sample: { size: limit - combined.length } },
+      { $lookup: { from: "categories", localField: "category", foreignField: "_id", as: "category" } },
+      { $unwind: "$category" },
+    ]).exec();
+    combined.push(...fallback);
+  }
+
   // Fisher-Yates shuffle for true randomization
   for (let i = combined.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -649,15 +684,36 @@ export async function getDynamicSolarSystemBestSellers(
   // product, so they stay out of the rotating Best Selling pool.
   const solarPool = solarCategoryIds.filter((id) => !smallParts.some((small) => small.equals(id)));
 
-  // Solar hardware is expensive and stock-seeded at 50, so the catalogue-wide
-  // price tiers would only return a couple of picks. Draw straight from the
-  // Solar System tree instead so the six-card pool is always full.
-  const products = await Product.aggregate<ProductDocument>([
-    { $match: { ...PUBLIC_PRODUCT, category: { $in: solarPool }, stock: { $gt: 0 } } },
-    { $sample: { size: limit } },
+  // Draw straight from the Solar System tree instead of price tiers: solar
+  // hardware is expensive and the catalogue may still be unpriced, so tier
+  // matching would leave the six-card pool empty. Prefer currently in-stock
+  // items, then fill any remaining slots from the active Solar System pool.
+  type SolarRow = ProductDocument & { _id: Types.ObjectId };
+  const [facets] = await Product.aggregate<{
+    inStock: SolarRow[];
+    fallback: SolarRow[];
+  }>([
+    { $match: { ...PUBLIC_PRODUCT, category: { $in: solarPool } } },
     { $lookup: { from: "categories", localField: "category", foreignField: "_id", as: "category" } },
     { $unwind: "$category" },
+    {
+      $facet: {
+        inStock: [{ $match: { stock: { $gt: 0 } } }, { $sample: { size: limit } }],
+        // Extra candidates cover duplicates with the in-stock picks above.
+        fallback: [{ $sample: { size: limit * 2 } }],
+      },
+    },
   ]).exec();
+
+  const seen = new Set<string>();
+  const products: SolarRow[] = [];
+  for (const product of [...(facets?.inStock ?? []), ...(facets?.fallback ?? [])]) {
+    const id = String(product._id);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    products.push(product);
+    if (products.length >= limit) break;
+  }
 
   return products.map((product) => withPricing(serializeProduct(product as never), context));
 }
@@ -785,8 +841,10 @@ async function storefrontDepartmentFilter(
 }
 
 /**
- * One page of in-stock products for a storefront department ("solar" or
- * "electronics"). Used when a hero department tab narrows Explore Products.
+ * One page of public catalogue products for a storefront department ("solar"
+ * or "electronics"). Used when a hero department tab narrows Explore Products.
+ * Out-of-stock/pending-price products are included so the catalogue remains
+ * browsable before the shopkeeper enters commerce data.
  */
 export async function getStorefrontDepartmentPage(
   department: "solar" | "electronics",
@@ -801,7 +859,6 @@ export async function getStorefrontDepartmentPage(
   const safePage = Math.max(1, Math.floor(options.page ?? 1));
   const filter: QueryFilter<ProductDocument> = {
     ...PUBLIC_PRODUCT,
-    stock: { $gt: 0 },
     ...(await storefrontDepartmentFilter(department)),
   };
 
@@ -887,7 +944,7 @@ export async function getExploreFeedPage(options: {
     const sample = async (ids: Types.ObjectId[], size: number) =>
       size > 0 && ids.length > 0
         ? Product.aggregate<ProductDocument>([
-            { $match: { ...PUBLIC_PRODUCT, ...seenFilter, stock: { $gt: 0 }, category: { $in: ids } } },
+            { $match: { ...PUBLIC_PRODUCT, ...seenFilter, category: { $in: ids } } },
             { $sample: { size } },
             lookup,
             { $unwind: "$category" },
@@ -924,7 +981,6 @@ export async function getExploreFeedPage(options: {
 
   const remaining = await Product.countDocuments({
     ...PUBLIC_PRODUCT,
-    stock: { $gt: 0 },
     category: { $nin: hiddenBrowse },
     _id: { $nin: [...new Set([...exclude.map(String), ...shownIds])] },
   });
@@ -1480,13 +1536,6 @@ export async function getBestSellerRanking(limit = 10): Promise<ProductType[]> {
 async function publicProductCounts() {
   return Product.aggregate<{ _id: unknown; count: number }>([
     { $match: PUBLIC_PRODUCT },
-    { $group: { _id: "$category", count: { $sum: 1 } } },
-  ]);
-}
-
-async function publicInStockProductCounts() {
-  return Product.aggregate<{ _id: unknown; count: number }>([
-    { $match: { ...PUBLIC_PRODUCT, stock: { $gt: 0 } } },
     { $group: { _id: "$category", count: { $sum: 1 } } },
   ]);
 }
