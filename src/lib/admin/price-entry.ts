@@ -4,9 +4,51 @@ export type PriceEntryProduct = {
   image: string;
   fullImage: string;
   category: string;
+  categoryId: string;
+  superCategoryId: string;
   price: number | null;
   stock: number;
 };
+
+export type PriceEntrySuperCategoryOption = {
+  id: string;
+  name: string;
+};
+
+export type PriceEntryCategoryOption = {
+  id: string;
+  name: string;
+  superCategoryId: string;
+};
+
+export type PriceEntryFilters = {
+  query: string;
+  superCategoryId: string;
+  categoryId: string;
+  missingPrice: boolean;
+  missingQuantity: boolean;
+};
+
+export function filterPriceEntryProducts(
+  products: PriceEntryProduct[],
+  filters: PriceEntryFilters,
+): PriceEntryProduct[] {
+  const needle = filters.query.trim().toLowerCase();
+  return products.filter((product) => {
+    if (filters.superCategoryId && product.superCategoryId !== filters.superCategoryId) return false;
+    if (filters.categoryId && product.categoryId !== filters.categoryId) return false;
+    if (filters.missingPrice && product.price !== null) return false;
+    if (filters.missingQuantity && product.stock > 0) return false;
+    if (
+      needle &&
+      !product.name.toLowerCase().includes(needle) &&
+      !product.category.toLowerCase().includes(needle)
+    ) {
+      return false;
+    }
+    return true;
+  });
+}
 
 export type PriceEntryField = "price" | "quantity";
 

@@ -14,12 +14,15 @@ import {
   updatePriceEntryAction,
 } from "@/app/(admin)/admin/(dashboard)/price-entry/actions";
 import {
+  filterPriceEntryProducts,
   formatPriceInput,
   formatQuantityInput,
   parsePriceInput,
   parseQuantityInput,
+  type PriceEntryCategoryOption,
   type PriceEntryField,
   type PriceEntryProduct,
+  type PriceEntrySuperCategoryOption,
 } from "@/lib/admin/price-entry";
 
 type SaveStatus =
@@ -396,25 +399,67 @@ function PriceEntryRow({
 
 export function PriceEntryGrid({
   products,
+  superCategories,
+  categories,
   currencySymbol,
 }: {
   products: PriceEntryProduct[];
+  superCategories: PriceEntrySuperCategoryOption[];
+  categories: PriceEntryCategoryOption[];
   currencySymbol: string;
 }) {
   const { toast } = useToast();
   const [rows, setRows] = useState(products);
   const [query, setQuery] = useState("");
+  const [superCategoryId, setSuperCategoryId] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [missingPrice, setMissingPrice] = useState(false);
+  const [missingQuantity, setMissingQuantity] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<PriceEntryProduct | null>(null);
   const [previewProduct, setPreviewProduct] = useState<PriceEntryProduct | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return rows;
-    return rows.filter(
-      (row) => row.name.toLowerCase().includes(needle) || row.category.toLowerCase().includes(needle),
-    );
-  }, [query, rows]);
+  const availableCategories = useMemo(
+    () =>
+      superCategoryId
+        ? categories.filter((category) => category.superCategoryId === superCategoryId)
+        : categories,
+    [categories, superCategoryId],
+  );
+
+  const hasActiveFilters =
+    query.trim() !== "" ||
+    Boolean(superCategoryId) ||
+    Boolean(categoryId) ||
+    missingPrice ||
+    missingQuantity;
+
+  const filtered = useMemo(
+    () =>
+      filterPriceEntryProducts(rows, {
+        query,
+        superCategoryId,
+        categoryId,
+        missingPrice,
+        missingQuantity,
+      }),
+    [rows, query, superCategoryId, categoryId, missingPrice, missingQuantity],
+  );
+
+  const handleSuperCategoryChange = (value: string) => {
+    setSuperCategoryId(value);
+    if (!categoryId) return;
+    const selected = categories.find((category) => category.id === categoryId);
+    if (!selected || (value && selected.superCategoryId !== value)) setCategoryId("");
+  };
+
+  const clearFilters = () => {
+    setQuery("");
+    setSuperCategoryId("");
+    setCategoryId("");
+    setMissingPrice(false);
+    setMissingQuantity(false);
+  };
 
   const handleSaved = (
     productId: string,
@@ -447,31 +492,109 @@ export function PriceEntryGrid({
   return (
     <div className="space-y-4">
       <div className="overflow-hidden rounded-[8px] border border-admin-line bg-white">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-admin-line px-4 py-3">
-          <div className="relative w-full max-w-[340px]">
-            <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-admin-muted"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="Search products by name or category"
-              placeholder="Search product or category"
-              className="admin-field"
-              style={{ paddingLeft: "2.125rem" }}
-            />
+        <div className="flex flex-wrap items-end gap-2.5 border-b border-admin-line px-4 py-3">
+          <div className="w-[220px] max-w-full">
+            <label className="admin-label" htmlFor="price-entry-search">
+              Search
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-admin-muted"
+                aria-hidden="true"
+              />
+              <input
+                id="price-entry-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Product or category"
+                className="admin-field"
+                style={{ paddingLeft: "2.125rem" }}
+              />
+            </div>
           </div>
-          <p className="text-[12px] text-admin-muted" aria-live="polite">
-            {filtered.length === rows.length
-              ? `${rows.length} ${rows.length === 1 ? "product" : "products"}`
-              : `${filtered.length} of ${rows.length} products`}
+          <div>
+            <label className="admin-label" htmlFor="price-entry-super-category">
+              Super category
+            </label>
+            <select
+              id="price-entry-super-category"
+              value={superCategoryId}
+              onChange={(event) => handleSuperCategoryChange(event.target.value)}
+              className="admin-field w-[180px]"
+            >
+              <option value="">All super categories</option>
+              {superCategories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="price-entry-category">
+              Category
+            </label>
+            <select
+              id="price-entry-category"
+              value={categoryId}
+              onChange={(event) => setCategoryId(event.target.value)}
+              className="admin-field w-[220px]"
+            >
+              <option value="">All categories</option>
+              {availableCategories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="price-entry-price">
+              Price
+            </label>
+            <select
+              id="price-entry-price"
+              value={missingPrice ? "missing" : ""}
+              onChange={(event) => setMissingPrice(event.target.value === "missing")}
+              className="admin-field w-[145px]"
+            >
+              <option value="">All prices</option>
+              <option value="missing">No price</option>
+            </select>
+          </div>
+          <div>
+            <label className="admin-label" htmlFor="price-entry-quantity">
+              Quantity
+            </label>
+            <select
+              id="price-entry-quantity"
+              value={missingQuantity ? "missing" : ""}
+              onChange={(event) => setMissingQuantity(event.target.value === "missing")}
+              className="admin-field w-[155px]"
+            >
+              <option value="">All quantities</option>
+              <option value="missing">No quantity</option>
+            </select>
+          </div>
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+            >
+              Clear filters
+            </button>
+          ) : null}
+          <p className="ml-auto self-end pb-2 text-[12px] text-admin-muted" aria-live="polite">
+            {hasActiveFilters
+              ? `${filtered.length} of ${rows.length} products`
+              : `${rows.length} ${rows.length === 1 ? "product" : "products"}`}
           </p>
         </div>
 
         {filtered.length ? (
-          <div className="max-h-[calc(100vh-260px)] overflow-auto">
+          <div className="max-h-[calc(100vh-300px)] overflow-auto">
             <table data-price-entry-grid className="w-full min-w-[860px] border-collapse text-left">
               <thead className="sticky top-0 z-10 bg-tile">
                 <tr>
@@ -510,11 +633,11 @@ export function PriceEntryGrid({
         ) : (
           <div className="px-6 py-12 text-center">
             <h2 className="text-[14px] font-semibold text-ink">
-              {rows.length ? "No products match your search" : "No products yet"}
+              {rows.length ? "No products match these filters" : "No products yet"}
             </h2>
             <p className="mt-1 text-[12px] text-admin-muted">
               {rows.length
-                ? "Try a different product or category name."
+                ? "Try changing or clearing the filters."
                 : "Products will appear here once they are added to the catalogue."}
             </p>
           </div>
