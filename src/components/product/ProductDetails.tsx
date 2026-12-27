@@ -2,9 +2,14 @@
 
 import Image from "next/image";
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Check, Star } from "lucide-react";
 import { ProductIcon } from "@/components/product/ProductIcon";
 import { ProductQA } from "@/components/product/ProductQA";
+import {
+  ArrowTailGlyph,
+  FacetMarkGlyph,
+  OrbitSpinnerGlyph,
+  RadianceGlyph,
+} from "@/components/product/ProductGlyphs";
 import type { Product, Review } from "@/types";
 
 const REVIEWS_PER_PAGE = 6;
@@ -123,33 +128,36 @@ export function ProductDetails({
   };
 
   return (
-    <div className="mt-10 space-y-12 lg:mt-12 lg:space-y-14">
+    <div className="mt-12 space-y-14 lg:mt-14 lg:space-y-16">
       {hasOverview ? (
         <section id="overview" className="scroll-mt-[170px] lg:scroll-mt-[130px]">
           <SectionHeader index="01" title="Overview & specifications" meta={product.category.name} />
 
-          <div className="mt-5 grid gap-7 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
+          <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
             {overviewText || features.length ? (
               <div>
                 {overviewText ? (
-                  <p className="max-w-[62ch] text-[13px]! leading-[1.75]! text-muted">
+                  <p className="max-w-[62ch] text-[15px]! leading-[1.8]! text-muted">
                     {overviewText}
                   </p>
                 ) : null}
 
                 {features.length ? (
-                  <div className={overviewText ? "mt-5" : ""}>
-                    <h3 className="text-[10px]! font-semibold! uppercase tracking-[0.14em]! text-muted">
+                  <div className={overviewText ? "mt-6" : ""}>
+                    <h3 className="text-[12px]! font-semibold! uppercase tracking-[0.12em]! text-muted">
                       Highlights
                     </h3>
-                    <ul className="mt-3 space-y-2.5">
+                    <ul className="mt-4 space-y-3">
                       {features.map((feature) => (
                         <li
                           key={feature.label}
-                          className="flex items-start gap-2.5 text-[13px] leading-6 text-ink"
+                          className="flex items-start gap-3 text-[15px] leading-7 text-ink"
                         >
-                          <span className="mt-[3px] flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success-pale text-success">
-                            <Check className="h-2.5 w-2.5" strokeWidth={2.5} aria-hidden="true" />
+                          <span className="mt-[3px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success-pale text-success">
+                            <FacetMarkGlyph
+                              className="h-3 w-3"
+                              strokeWidth={2.2}
+                            />
                           </span>
                           {feature.label}
                         </li>
@@ -162,12 +170,12 @@ export function ProductDetails({
 
             {specs.length ? (
               <div className={overviewText || features.length ? "" : "lg:col-span-2"}>
-                <h3 className="text-[10px]! font-semibold! uppercase tracking-[0.14em]! text-muted">
+                <h3 className="text-[12px]! font-semibold! uppercase tracking-[0.12em]! text-muted">
                   {overviewText || features.length ? "Specifications" : "Technical specifications"}
                 </h3>
                 <dl
                   className={`${
-                    overviewText || features.length ? "mt-3" : "mt-4"
+                    overviewText || features.length ? "mt-4" : "mt-5"
                   } grid gap-x-10 ${
                     overviewText || features.length ? "" : "sm:grid-cols-2"
                   }`}
@@ -175,7 +183,7 @@ export function ProductDetails({
                   {specs.map((spec) => (
                     <div
                       key={`${spec.label}-${spec.value}`}
-                      className="flex items-start justify-between gap-5 border-b border-line py-2.5 text-[12px]"
+                      className="flex items-start justify-between gap-5 border-b border-line py-3.5 text-[14px] leading-6"
                     >
                       <dt className="text-muted">{spec.label}</dt>
                       <dd className="text-right font-medium text-ink">{spec.value}</dd>
@@ -187,12 +195,12 @@ export function ProductDetails({
           </div>
 
           {product.detailBanner ? (
-            <div className="relative mt-7 aspect-[481/313] w-full max-w-[520px] overflow-hidden rounded-[5px] border border-line bg-tile sm:ml-auto">
+            <div className="relative mt-8 aspect-[481/313] w-full max-w-[540px] overflow-hidden rounded-[5px] border border-line bg-tile sm:ml-auto">
               <Image
                 src={product.detailBanner.image}
                 alt={`${product.category.name} solar detail`}
                 fill
-                sizes="(min-width: 640px) 520px, 100vw"
+                sizes="(min-width: 640px) 540px, 100vw"
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(0,0,0,0.02)_0%,rgba(0,0,0,0.08)_38%,rgba(0,0,0,0.4)_100%)]" />
@@ -202,7 +210,7 @@ export function ProductDetails({
                   className="absolute left-[63.1%] top-[44.7%] h-[34px] w-[34px] -translate-x-1/2 -translate-y-1/2 text-white"
                   strokeWidth={1.35}
                 />
-                <div className="absolute left-[65.8%] top-[50.8%] w-[30%] -translate-x-1/2 text-center text-[10px] font-semibold leading-[1.3] tracking-[0.01em] text-white sm:w-[34%] sm:text-[12px] lg:w-auto lg:text-[20px] lg:font-bold lg:leading-[1.5]">
+                <div className="absolute left-[65.8%] top-[50.8%] w-[30%] -translate-x-1/2 text-center text-[11px] font-semibold leading-[1.3] tracking-[0.01em] text-white sm:w-[34%] sm:text-[13px] lg:w-auto lg:text-[20px] lg:font-bold lg:leading-[1.5]">
                   {product.detailBanner.lines.map((line) => (
                     <span key={line} className="block break-words lg:whitespace-nowrap">
                       {line}
@@ -222,30 +230,29 @@ export function ProductDetails({
           meta={`${reviewCount} ${reviewCount === 1 ? "review" : "reviews"}`}
         />
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
           <div className="min-w-0">
             {reviewCount > 0 ? (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line pb-5">
-                <span className="text-[30px] font-semibold leading-none tracking-[-0.02em] text-navy">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border-b border-line pb-6">
+                <span className="text-[36px] font-semibold leading-none tracking-[-0.02em] text-navy">
                   {average.toFixed(1)}
                 </span>
                 <div>
                   <span
                     role="img"
-                    className="flex items-center gap-[2px] text-amber-ink"
+                    className="flex items-center gap-[3px] text-amber-ink"
                     aria-label={`Average rating ${average.toFixed(1)} out of 5`}
                   >
                     {Array.from({ length: 5 }).map((_, index) => (
-                      <Star
+                      <RadianceGlyph
                         key={index}
-                        className="h-[14px] w-[14px]"
-                        fill={index < Math.round(average) ? "currentColor" : "none"}
-                        strokeWidth={index < Math.round(average) ? 0 : 1.5}
-                        aria-hidden="true"
+                        className="h-[19px] w-[19px]"
+                        filled={index < Math.round(average)}
+                        strokeWidth={1.5}
                       />
                     ))}
                   </span>
-                  <p className="mt-1 text-[11px]! leading-4! text-muted">
+                  <p className="mt-1.5 text-[13px]! leading-5! text-muted">
                     Based on {reviewCount} {reviewCount === 1 ? "review" : "reviews"}
                   </p>
                 </div>
@@ -255,27 +262,26 @@ export function ProductDetails({
             {reviews.length ? (
               <ul className="divide-y divide-line">
                 {reviews.map((review) => (
-                  <li key={review.id} className="py-5">
+                  <li key={review.id} className="py-6">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <span className="text-[12px] font-semibold text-ink">{review.author}</span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[15px] font-semibold text-ink">{review.author}</span>
                         <span
                           role="img"
-                          className="flex items-center gap-[1px] text-amber-ink"
+                          className="flex items-center gap-[2px] text-amber-ink"
                           aria-label={`${review.rating} out of 5 stars`}
                         >
                           {Array.from({ length: 5 }).map((_, index) => (
-                            <Star
+                            <RadianceGlyph
                               key={index}
-                              className="h-[11px] w-[11px]"
-                              fill={index < review.rating ? "currentColor" : "none"}
-                              strokeWidth={index < review.rating ? 0 : 1.4}
-                              aria-hidden="true"
+                              className="h-[14px] w-[14px]"
+                              filled={index < review.rating}
+                              strokeWidth={1.4}
                             />
                           ))}
                         </span>
                       </div>
-                      <time className="text-[11px] text-muted" dateTime={review.createdAt}>
+                      <time className="text-[13px] text-muted" dateTime={review.createdAt}>
                         {new Date(review.createdAt).toLocaleDateString("en-GB", {
                           day: "numeric",
                           month: "short",
@@ -283,27 +289,27 @@ export function ProductDetails({
                         })}
                       </time>
                     </div>
-                    <h3 className="mt-2 text-[14px]! font-semibold! leading-snug! text-navy">
+                    <h3 className="mt-2.5 text-[16px]! font-semibold! leading-snug! text-navy">
                       {review.title}
                     </h3>
-                    <p className="mt-1.5 text-[12px]! leading-6! text-muted">{review.body}</p>
+                    <p className="mt-2 text-[15px]! leading-7! text-muted">{review.body}</p>
                     {review.reply ? (
-                      <div className="mt-3 border-l-2 border-line pl-3">
-                        <p className="text-[10px]! font-semibold! uppercase tracking-[0.12em]! text-muted">
+                      <div className="mt-4 border-l-2 border-line pl-4">
+                        <p className="text-[12px]! font-semibold! uppercase tracking-[0.1em]! text-muted">
                           Store reply
                         </p>
-                        <p className="mt-1 text-[12px]! leading-6! text-muted">{review.reply}</p>
+                        <p className="mt-1.5 text-[14px]! leading-6! text-muted">{review.reply}</p>
                       </div>
                     ) : null}
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="border-b border-line py-8">
-                <p className="text-[13px]! font-semibold! text-ink">
+              <div className="border-b border-line py-10">
+                <p className="text-[16px]! font-semibold! text-ink">
                   {reviewCount > 0 ? "No written reviews yet" : "No reviews yet"}
                 </p>
-                <p className="mt-1 max-w-[46ch] text-[12px]! leading-6! text-muted">
+                <p className="mt-2 max-w-[52ch] text-[15px]! leading-7! text-muted">
                   Be the first to share your experience. Your review helps the next buyer choose
                   with confidence.
                 </p>
@@ -311,12 +317,12 @@ export function ProductDetails({
             )}
 
             {reviewTotal > REVIEWS_PER_PAGE ? (
-              <div className="mt-5 flex items-center gap-3 text-[11px]">
+              <div className="mt-6 flex items-center gap-3 text-[13px]">
                 <button
                   type="button"
                   onClick={() => void loadReviews(page - 1)}
                   disabled={page <= 1 || loadingPage}
-                  className="h-9 rounded-[4px] border border-line px-4 text-[11px] font-semibold text-navy transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-11 rounded-[5px] border border-line px-5 text-[14px] font-semibold text-navy transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -327,7 +333,7 @@ export function ProductDetails({
                   type="button"
                   onClick={() => void loadReviews(page + 1)}
                   disabled={page >= Math.ceil(reviewTotal / REVIEWS_PER_PAGE) || loadingPage}
-                  className="h-9 rounded-[4px] border border-line px-4 text-[11px] font-semibold text-navy transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-11 rounded-[5px] border border-line px-5 text-[14px] font-semibold text-navy transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -335,16 +341,16 @@ export function ProductDetails({
             ) : null}
           </div>
 
-          <div className="border border-line bg-[#f8fafc] p-5">
-            <h3 className="text-[14px]! font-semibold! leading-snug! text-navy">Write a review</h3>
-            <p className="mt-1 text-[11px]! leading-5! text-muted">
+          <div className="border border-line bg-[#f8fafc] p-6">
+            <h3 className="text-[18px]! font-semibold! leading-snug! text-navy">Write a review</h3>
+            <p className="mt-2 text-[14px]! leading-6! text-muted">
               Share what worked for you. Your review helps other shoppers decide.
             </p>
 
-            <form onSubmit={submitReview} className="mt-4">
-              <div className="grid gap-3.5">
-                <div className="grid gap-3.5 sm:grid-cols-2">
-                  <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+            <form onSubmit={submitReview} className="mt-5">
+              <div className="grid gap-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted">
                     Name
                     <input
                       value={author}
@@ -352,15 +358,15 @@ export function ProductDetails({
                       required
                       minLength={2}
                       maxLength={80}
-                      className="mt-1.5 h-10 w-full rounded-[4px] border border-line bg-white px-3 text-[12px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
+                      className="mt-2 h-12 w-full rounded-[5px] border border-line bg-white px-3.5 text-[15px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
                     />
                   </label>
-                  <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+                  <label className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted">
                     Rating
                     <select
                       value={rating}
                       onChange={(event) => setRating(Number(event.target.value))}
-                      className="mt-1.5 h-10 w-full rounded-[4px] border border-line bg-white px-3 text-[12px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
+                      className="mt-2 h-12 w-full rounded-[5px] border border-line bg-white px-3.5 text-[15px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
                     >
                       {[5, 4, 3, 2, 1].map((value) => (
                         <option key={value} value={value}>
@@ -370,7 +376,7 @@ export function ProductDetails({
                     </select>
                   </label>
                 </div>
-                <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+                <label className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted">
                   Title
                   <input
                     value={title}
@@ -378,10 +384,10 @@ export function ProductDetails({
                     required
                     minLength={3}
                     maxLength={120}
-                    className="mt-1.5 h-10 w-full rounded-[4px] border border-line bg-white px-3 text-[12px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
+                    className="mt-2 h-12 w-full rounded-[5px] border border-line bg-white px-3.5 text-[15px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
                   />
                 </label>
-                <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+                <label className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted">
                   Review
                   <textarea
                     value={body}
@@ -390,7 +396,7 @@ export function ProductDetails({
                     minLength={10}
                     maxLength={2000}
                     rows={4}
-                    className="mt-1.5 w-full rounded-[4px] border border-line bg-white px-3 py-2 text-[12px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
+                    className="mt-2 w-full rounded-[5px] border border-line bg-white px-3.5 py-3 text-[15px] font-normal normal-case tracking-normal leading-6 text-ink outline-none transition-colors duration-150 focus:border-navy"
                   />
                 </label>
               </div>
@@ -398,15 +404,24 @@ export function ProductDetails({
               <button
                 type="submit"
                 disabled={formState === "sending"}
-                className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-[4px] bg-navy px-5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white transition-colors duration-150 hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-5 flex h-12 w-full items-center justify-center gap-2.5 rounded-[5px] bg-navy px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {formState === "sending" ? "Submitting" : "Submit Review"}
-                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+                {formState === "sending" ? (
+                  <>
+                    <OrbitSpinnerGlyph className="h-[18px] w-[18px] animate-spin" />
+                    Submitting
+                  </>
+                ) : (
+                  <>
+                    Submit Review
+                    <ArrowTailGlyph className="h-[18px] w-[18px]" strokeWidth={1.9} />
+                  </>
+                )}
               </button>
               {formMessage ? (
                 <p
                   aria-live="polite"
-                  className={`mt-2.5 text-[11px]! leading-5! ${
+                  className={`mt-3 text-[13px]! leading-5! ${
                     formState === "sent" ? "text-success" : "text-danger"
                   }`}
                 >
@@ -420,7 +435,7 @@ export function ProductDetails({
 
       <section id="qa" className="scroll-mt-[170px] lg:scroll-mt-[130px]">
         <SectionHeader index={qaIndex} title="Questions & answers" meta="Product Q&A" />
-        <div className="mt-6">
+        <div className="mt-7">
           <ProductQA
             productId={product.id}
             customerId={customerId ?? null}
@@ -433,10 +448,10 @@ export function ProductDetails({
       <section id="shipping" className="scroll-mt-[170px] lg:scroll-mt-[130px]">
         <SectionHeader index={shippingIndex} title="Shipping & returns" meta="Delivery & support" />
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-          <div className="space-y-4">
+        <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
+          <div className="space-y-5">
             {shippingNote ? (
-              <p className="max-w-[72ch] border-l-2 border-[#D97706] bg-warning-pale/60 px-4 py-3 text-[12px]! leading-6! text-ink">
+              <p className="max-w-[72ch] border-l-2 border-[#D97706] bg-warning-pale/60 px-4 py-3.5 text-[14px]! leading-7! text-ink">
                 {shippingNote}
               </p>
             ) : null}
@@ -444,33 +459,33 @@ export function ProductDetails({
               shippingParagraphs.map((paragraph) => (
                 <p
                   key={paragraph.slice(0, 42)}
-                  className="max-w-[72ch] text-[13px]! leading-[1.75]! text-muted"
+                  className="max-w-[72ch] text-[15px]! leading-[1.8]! text-muted"
                 >
                   {paragraph}
                 </p>
               ))
             ) : (
-              <p className="max-w-[72ch] text-[13px]! leading-[1.75]! text-muted">
+              <p className="max-w-[72ch] text-[15px]! leading-[1.8]! text-muted">
                 Contact our team for delivery and returns information for this item.
               </p>
             )}
           </div>
 
-          <div className="border border-line bg-[#f8fafc] p-5">
-            <h3 className="text-[11px]! font-semibold! uppercase tracking-[0.1em]! text-navy">
+          <div className="border border-line bg-[#f8fafc] p-6">
+            <h3 className="text-[16px]! font-semibold! leading-snug! text-navy">
               Need help before you order?
             </h3>
-            <p className="mt-2 text-[11px]! leading-5! text-muted">
+            <p className="mt-2 text-[14px]! leading-6! text-muted">
               Our team can confirm delivery timelines, returns and bulk pricing for this item.
             </p>
             {supportPhone || supportEmail ? (
-              <dl className="mt-4 space-y-3 border-t border-line pt-4">
+              <dl className="mt-5 space-y-4 border-t border-line pt-5">
                 {supportPhone && phoneHref ? (
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+                    <dt className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted">
                       Phone
                     </dt>
-                    <dd className="mt-0.5 text-[12px] font-medium text-ink">
+                    <dd className="mt-1 text-[14px] font-medium text-ink">
                       <a
                         href={phoneHref}
                         className="underline decoration-line underline-offset-4 transition-colors hover:text-brand"
@@ -482,10 +497,10 @@ export function ProductDetails({
                 ) : null}
                 {supportEmail ? (
                   <div>
-                    <dt className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">
+                    <dt className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted">
                       Email
                     </dt>
-                    <dd className="mt-0.5 break-all text-[12px] font-medium text-ink">
+                    <dd className="mt-1 break-all text-[14px] font-medium text-ink">
                       <a
                         href={`mailto:${supportEmail}`}
                         className="underline decoration-line underline-offset-4 transition-colors hover:text-brand"
@@ -514,17 +529,17 @@ function SectionHeader({
   meta?: string;
 }) {
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-b border-line pb-3">
-      <div className="flex items-baseline gap-2.5">
-        <span className="font-mono text-[10px] font-semibold tracking-[0.12em] text-amber-ink">
+    <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5 border-b border-line pb-4">
+      <div className="flex items-baseline gap-3">
+        <span className="font-mono text-[12px] font-semibold tracking-[0.12em] text-amber-ink">
           {index}
         </span>
-        <h2 className="text-[19px]! font-semibold! leading-tight! tracking-[-0.01em]! text-navy sm:text-[21px]!">
+        <h2 className="text-[22px]! font-semibold! leading-tight! tracking-[-0.01em]! text-navy sm:text-[25px]!">
           {title}
         </h2>
       </div>
       {meta ? (
-        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+        <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted">
           {meta}
         </span>
       ) : null}

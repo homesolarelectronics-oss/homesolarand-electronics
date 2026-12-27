@@ -24,7 +24,14 @@ export function Header({ promoStrip, ...props }: HeaderProps) {
 
   // The About page uses a standalone breadcrumb bar instead of the storefront
   // navbar, so the page can present its own full-width layout from the top.
-  if (pathname === "/about-us" || pathname === "/about") return null;
+  // Product pages are also chrome-free: they carry their own glass back button.
+  if (
+    pathname === "/about-us" ||
+    pathname === "/about" ||
+    pathname?.startsWith("/product/")
+  ) {
+    return null;
+  }
 
   const isHome = pathname === "/";
   const fallbackPromo: PromoStripData = {

@@ -35,6 +35,8 @@
     "test:a11y:test-db": "MONGODB_URI_TEST=$(grep MONGODB_URI_TEST .env.test.local | cut -d= -f2-) npm run test:a11y",
     "db:import:catalogue": "tsx scripts/import-product-catalogue.ts",
     "db:import:catalogue:apply": "tsx scripts/import-product-catalogue.ts --force",
+    "db:import:catalogue-2": "tsx scripts/import-series-2-catalogue.ts",
+    "db:import:catalogue-2:apply": "tsx scripts/import-series-2-catalogue.ts --force",
     "db:seed:categories": "tsx scripts/seed-categories-only.ts"
   },
   "dependencies": {

@@ -2,7 +2,11 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X, ZoomIn } from "lucide-react";
+import {
+  ChevronGlyph,
+  CrossGlyph,
+  OpticalGlyph,
+} from "@/components/product/ProductGlyphs";
 import type { ProductImage } from "@/types";
 
 export function ProductGallery({
@@ -61,12 +65,12 @@ export function ProductGallery({
       <div
         className={
           multiple
-            ? "grid gap-3 sm:grid-cols-[66px_minmax(0,1fr)] sm:gap-3.5 lg:grid-cols-[72px_minmax(0,1fr)]"
+            ? "grid gap-4 sm:grid-cols-[74px_minmax(0,1fr)] sm:gap-4 lg:grid-cols-[80px_minmax(0,1fr)]"
             : ""
         }
       >
         {multiple ? (
-          <div className="order-2 flex gap-2 overflow-x-auto pb-1 sm:order-1 sm:flex-col sm:gap-2.5 sm:overflow-visible sm:pb-0">
+          <div className="order-2 flex gap-2.5 overflow-x-auto pb-1 sm:order-1 sm:flex-col sm:gap-3 sm:overflow-visible sm:pb-0">
             {images.map((image, index) => {
               const selected = index === activeIndex;
               return (
@@ -79,9 +83,9 @@ export function ProductGallery({
                   onClick={() => selectImage(index)}
                   aria-label={`Show image ${index + 1} of ${images.length}`}
                   aria-current={selected}
-                  className={`relative aspect-square w-[58px] shrink-0 overflow-hidden rounded-[4px] border p-[3px] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-full ${
+                  className={`relative aspect-square w-[64px] shrink-0 overflow-hidden rounded-[5px] border p-[4px] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-full ${
                     selected
-                      ? "border-ink bg-white ring-1 ring-ink"
+                      ? "border-navy bg-white ring-1 ring-navy"
                       : "border-line bg-white hover:border-ink/35"
                   }`}
                 >
@@ -90,7 +94,7 @@ export function ProductGallery({
                       src={image.thumbSrc ?? image.src}
                       alt={image.alt}
                       fill
-                      sizes="72px"
+                      sizes="80px"
                       className="object-contain p-0.5"
                     />
                   </span>
@@ -101,7 +105,7 @@ export function ProductGallery({
         ) : null}
 
         <div
-          className={`relative aspect-[4/3] overflow-hidden rounded-[5px] border border-line bg-white ${
+          className={`relative aspect-[4/3] overflow-hidden rounded-[6px] border border-line bg-white ${
             multiple ? "order-1 sm:order-2" : ""
           }`}
         >
@@ -112,14 +116,14 @@ export function ProductGallery({
             priority
             sizes={
               multiple
-                ? "(min-width: 1440px) 500px, (min-width: 1024px) 46vw, 100vw"
-                : "(min-width: 1440px) 600px, (min-width: 1024px) 52vw, 100vw"
+                ? "(min-width: 1440px) 520px, (min-width: 1024px) 48vw, 100vw"
+                : "(min-width: 1440px) 620px, (min-width: 1024px) 54vw, 100vw"
             }
-            className={multiple ? "object-contain p-2 sm:p-3" : "object-contain p-2 sm:p-4"}
+            className={multiple ? "object-contain p-3 sm:p-4" : "object-contain p-3 sm:p-5"}
           />
 
           {multiple ? (
-            <span className="pointer-events-none absolute left-3 top-3 rounded-[3px] border border-line bg-white/95 px-2 py-1 font-mono text-[9px] font-medium tracking-[0.1em] text-muted">
+            <span className="pointer-events-none absolute left-4 top-4 rounded-[4px] border border-line bg-white/95 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.1em] text-muted">
               {String(activeIndex + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
             </span>
           ) : null}
@@ -128,9 +132,9 @@ export function ProductGallery({
             type="button"
             onClick={() => setLightboxOpen(true)}
             aria-label={`Zoom ${productName} image`}
-            className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-[4px] border border-line bg-white/95 text-ink shadow-[0_2px_8px_rgba(11,31,58,0.08)] transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-[6px] border border-line bg-white/95 text-ink shadow-[0_4px_14px_rgba(11,31,58,0.1)] transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
-            <ZoomIn className="h-4 w-4" strokeWidth={1.8} />
+            <OpticalGlyph className="h-5 w-5" strokeWidth={1.7} />
           </button>
         </div>
       </div>
@@ -147,9 +151,9 @@ export function ProductGallery({
             type="button"
             onClick={() => setLightboxOpen(false)}
             aria-label="Close image viewer"
-            className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors duration-150 hover:border-ink sm:right-7 sm:top-7"
+            className="absolute right-5 top-5 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-white text-ink shadow-[0_8px_24px_rgba(11,31,58,0.12)] transition-colors duration-150 hover:border-ink sm:right-8 sm:top-8"
           >
-            <X className="h-4.5 w-4.5" strokeWidth={1.7} />
+            <CrossGlyph className="h-5 w-5" strokeWidth={1.9} />
           </button>
 
           {multiple ? (
@@ -160,9 +164,9 @@ export function ProductGallery({
                 selectImage(activeIndex - 1);
               }}
               aria-label="Previous image"
-              className="absolute left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors duration-150 hover:border-ink sm:left-7"
+              className="absolute left-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-white text-ink shadow-[0_8px_24px_rgba(11,31,58,0.12)] transition-colors duration-150 hover:border-ink sm:left-8"
             >
-              <ChevronLeft className="h-4.5 w-4.5" strokeWidth={1.7} />
+              <ChevronGlyph direction="left" className="h-5 w-5" strokeWidth={2} />
             </button>
           ) : null}
 
@@ -187,14 +191,14 @@ export function ProductGallery({
                 selectImage(activeIndex + 1);
               }}
               aria-label="Next image"
-              className="absolute right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors duration-150 hover:border-ink sm:right-7"
+              className="absolute right-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-line bg-white text-ink shadow-[0_8px_24px_rgba(11,31,58,0.12)] transition-colors duration-150 hover:border-ink sm:right-8"
             >
-              <ChevronRight className="h-4.5 w-4.5" strokeWidth={1.7} />
+              <ChevronGlyph direction="right" className="h-5 w-5" strokeWidth={2} />
             </button>
           ) : null}
 
           {multiple ? (
-            <p className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[11px]! leading-4! text-muted">
+            <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[13px]! leading-5! font-medium text-ink">
               {activeIndex + 1} / {images.length}
             </p>
           ) : null}

@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Heart, Loader2 } from "lucide-react";
+import {
+  KeepsakeGlyph,
+  OrbitSaveGlyph,
+  OrbitSpinnerGlyph,
+} from "@/components/product/ProductGlyphs";
 
 type WishlistPayload = {
   items?: Array<{ id: string }>;
@@ -32,12 +36,15 @@ export function WishlistButton({
   className,
   iconClassName = "h-5 w-5",
   labelClassName,
+  glyph = "heart",
 }: {
   productId: string;
   productName: string;
   className?: string;
   iconClassName?: string;
   labelClassName?: string;
+  /** "orbit" swaps the compact ribbon for the product sheet's bespoke glyph. */
+  glyph?: "heart" | "orbit";
 }) {
   const [active, setActive] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -92,9 +99,11 @@ export function WishlistButton({
       className={className}
     >
       {busy ? (
-        <Loader2 className={`${iconClassName} animate-spin`} />
+        <OrbitSpinnerGlyph className={`${iconClassName} animate-spin`} />
+      ) : glyph === "orbit" ? (
+        <OrbitSaveGlyph className={iconClassName} active={active} />
       ) : (
-        <Heart className={`${iconClassName} ${active ? "fill-current" : ""}`} strokeWidth={1.7} />
+        <KeepsakeGlyph className={iconClassName} active={active} />
       )}
       {labelClassName ? <span className={labelClassName}>Wishlist</span> : null}
     </button>

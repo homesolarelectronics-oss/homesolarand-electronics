@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { isValidObjectId } from "mongoose";
 import { ProductAssurances } from "@/components/product/ProductAssurances";
+import { ProductBackButton } from "@/components/product/ProductBackButton";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
 import { ProductDetails } from "@/components/product/ProductDetails";
 import { ProductGallery } from "@/components/product/ProductGallery";
+import { CurrencySelector } from "@/components/currency/CurrencySelector";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSetting } from "@/lib/admin/settings";
@@ -16,6 +18,7 @@ import {
   getProductReviews,
   getProductSlugs,
   getRelatedProducts,
+  getSiteContent,
 } from "@/lib/data";
 import { buildBreadcrumbList } from "@/lib/jsonld/breadcrumb";
 import { buildProductJsonLd } from "@/lib/jsonld/product";
@@ -107,13 +110,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   if (!product) notFound();
 
-  const [reviewPage, relatedProducts, store, shipping, personalization] = await Promise.all([
-    getProductReviews(product.id, 1, 6),
-    getRelatedProducts(product.id, product.category.slug, product.relatedProductIds),
-    getStoreIdentity(),
-    getSetting("shipping"),
-    getSetting("personalization"),
-  ]);
+  const [reviewPage, relatedProducts, store, shipping, personalization, siteContent] =
+    await Promise.all([
+      getProductReviews(product.id, 1, 6),
+      getRelatedProducts(product.id, product.category.slug, product.relatedProductIds),
+      getStoreIdentity(),
+      getSetting("shipping"),
+      getSetting("personalization"),
+      getSiteContent(),
+    ]);
 
   const productUrl = toAbsoluteUrl(`/product/${product.slug}`);
   const productSchema = buildProductJsonLd({
@@ -137,15 +142,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
     .toUpperCase();
 
   return (
-    <div className="bg-[#eef1f5] pb-16 pt-4 lg:pb-20 lg:pt-6">
-      <div className="mx-auto w-full max-w-[1240px] px-3 sm:px-6 lg:px-8">
+    <div className="bg-[#eef1f5] pb-16 pt-5 lg:pb-20 lg:pt-8">
+      <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <JsonLd data={productSchema} />
         <JsonLd data={breadcrumb} />
 
-        <div className="mb-3 px-1">
+        <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mb-6 sm:gap-x-6">
+          <ProductBackButton fallbackHref={`/category/${product.category.slug}`} />
           <nav
             aria-label="Breadcrumb"
-            className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted"
+            className="flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] leading-6 text-muted sm:text-[14px]"
           >
             <Link href="/" className="transition-colors hover:text-ink">
               Home
@@ -163,37 +169,40 @@ export default async function ProductPage({ params }: ProductPageProps) {
               /
             </span>
             <span
-              className="max-w-[200px] truncate font-medium text-ink sm:max-w-[380px]"
+              className="max-w-[220px] truncate font-medium text-ink sm:max-w-[440px]"
               aria-current="page"
             >
               {product.name}
             </span>
           </nav>
+          <div className="ml-auto flex h-11 shrink-0 items-center rounded-[8px] border border-white/80 bg-white/55 px-4 shadow-[0_10px_28px_-18px_rgba(11,31,58,0.45),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl [&_ul]:left-auto [&_ul]:right-0">
+            <CurrencySelector codes={siteContent.header.currencies} />
+          </div>
         </div>
 
         <article className="border border-line bg-white p-5 shadow-[0_18px_50px_-32px_rgba(11,31,58,0.35)] sm:p-8 lg:p-10">
-          <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-4">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-ink">
+          <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-amber-ink">
                 Product sheet
               </span>
-              <span className="h-3 w-px bg-line" aria-hidden="true" />
+              <span className="h-4 w-px bg-line" aria-hidden="true" />
               <Link
                 href={`/category/${product.category.slug}`}
-                className="text-[10px] font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:text-brand"
+                className="text-[12px] font-semibold uppercase tracking-[0.1em] text-navy transition-colors hover:text-brand"
               >
                 {product.category.name}
               </Link>
               {product.brand ? (
                 <>
-                  <span className="h-3 w-px bg-line" aria-hidden="true" />
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+                  <span className="h-4 w-px bg-line" aria-hidden="true" />
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.1em] text-muted">
                     {product.brand}
                   </span>
                 </>
               ) : null}
             </div>
-            <p className="font-mono text-[10px]! uppercase tracking-[0.12em]! text-muted">
+            <p className="font-mono text-[12px]! uppercase tracking-[0.1em]! text-muted">
               Ref. {productReference}
             </p>
           </header>

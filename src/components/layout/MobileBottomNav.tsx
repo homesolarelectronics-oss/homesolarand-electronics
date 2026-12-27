@@ -43,6 +43,9 @@ export function MobileBottomNav() {
     };
   }, []);
 
+  const isProductPage = pathname?.startsWith("/product/") ?? false;
+  if (isProductPage) return null;
+
   const isActive = (href: string, exact = false) =>
     exact ? pathname === href : Boolean(pathname?.startsWith(href));
 
@@ -56,10 +59,11 @@ export function MobileBottomNav() {
   const labelClass = "text-[10px] font-bold uppercase tracking-[0.06em]";
 
   return (
-    <nav
-      aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-50 lg:hidden"
-    >
+    <>
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-50 lg:hidden"
+      >
       <div className="relative border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_rgba(11,31,58,0.08)]">
         <div className="flex items-stretch">
           <Link
@@ -123,6 +127,8 @@ export function MobileBottomNav() {
           </Link>
         </div>
       </div>
-    </nav>
+      </nav>
+      <div className="h-[calc(76px+env(safe-area-inset-bottom))] lg:hidden" aria-hidden="true" />
+    </>
   );
 }

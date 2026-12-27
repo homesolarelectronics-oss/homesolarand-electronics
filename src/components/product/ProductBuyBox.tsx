@@ -1,10 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, MessageCircle, Ruler, ShoppingBag, ShoppingCart, Star, X } from "lucide-react";
 import { Price } from "@/components/currency/Price";
-import { WishlistButton } from "@/components/product/WishlistButton";
 import { BuyNowDialog } from "@/components/product/BuyNowDialog";
+import {
+  CrossGlyph,
+  FacetMarkGlyph,
+  ImpulseGlyph,
+  ManifestGlyph,
+  RadianceGlyph,
+  SignalGlyph,
+  SpanGlyph,
+} from "@/components/product/ProductGlyphs";
+import { WishlistButton } from "@/components/product/WishlistButton";
 import type { Product, ProductVariant } from "@/types";
 
 type CartState = "idle" | "loading" | "added" | "error";
@@ -221,39 +229,38 @@ export function ProductBuyBox({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span
-          className={`inline-flex h-7 items-center gap-1.5 rounded-[3px] border px-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] ${statusTone}`}
+          className={`inline-flex h-8 items-center gap-2 rounded-[4px] border px-3 text-[12px]! font-semibold! uppercase tracking-[0.1em]! ${statusTone}`}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
           {status}
         </span>
         {product.brand ? (
-          <span className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">
+          <span className="text-[13px]! font-medium! uppercase tracking-[0.08em]! text-muted">
             {product.brand}
           </span>
         ) : null}
       </div>
 
-      <h1 className="mt-3.5 text-[28px]! font-semibold! leading-[1.14]! tracking-[-0.02em]! text-navy sm:text-[32px]! lg:text-[34px]!">
+      <h1 className="mt-4 text-[30px]! font-semibold! leading-[1.15]! tracking-[-0.02em]! text-navy sm:text-[35px]! lg:text-[38px]!">
         {product.name}
       </h1>
 
-      <div className="mt-3 min-h-[22px]">
+      <div className="mt-4 min-h-[24px]">
         {product.ratingCount > 0 && product.ratingAverage > 0 ? (
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[14px]">
             <span
               role="img"
-              className="flex items-center gap-[1px] text-amber-ink"
+              className="flex items-center gap-[2px] text-amber-ink"
               aria-label={`Rated ${product.ratingAverage.toFixed(1)} out of 5`}
             >
               {Array.from({ length: 5 }).map((_, index) => (
-                <Star
+                <RadianceGlyph
                   key={index}
-                  className="h-[13px] w-[13px]"
-                  fill={index < Math.round(product.ratingAverage) ? "currentColor" : "none"}
-                  strokeWidth={index < Math.round(product.ratingAverage) ? 0 : 1.5}
-                  aria-hidden="true"
+                  className="h-[17px] w-[17px]"
+                  filled={index < Math.round(product.ratingAverage)}
+                  strokeWidth={1.5}
                 />
               ))}
             </span>
@@ -268,51 +275,51 @@ export function ProductBuyBox({
         ) : (
           <a
             href="#reviews"
-            className="inline-flex items-center gap-1.5 text-[12px] text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+            className="inline-flex items-center gap-2 text-[14px] text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink"
           >
-            <Star className="h-3.5 w-3.5 text-amber-ink" strokeWidth={1.6} aria-hidden="true" />
+            <RadianceGlyph className="h-[17px] w-[17px] text-amber-ink" strokeWidth={1.6} />
             No reviews yet — be the first to review
           </a>
         )}
       </div>
 
-      <div className="mt-5 border-y border-line py-4">
+      <div className="mt-6 border-y border-line py-5">
         <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
           <div className="min-w-0">
-            <p className="text-[10px]! font-semibold uppercase tracking-[0.14em]! text-muted">
+            <p className="text-[12px]! font-semibold! uppercase tracking-[0.12em]! text-muted">
               Price
             </p>
-            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span
                 className={`${
                   priceUnavailable
-                    ? "text-[24px] sm:text-[26px]"
-                    : "text-[30px] sm:text-[32px]"
-                } font-semibold leading-none tracking-[-0.02em] text-navy`}
+                    ? "text-[28px]! sm:text-[32px]!"
+                    : "text-[34px]! sm:text-[38px]!"
+                } font-semibold! leading-none! tracking-[-0.02em]! text-navy`}
               >
                 <Price value={price} testId="product-price" />
               </span>
               {compareAtPrice && discount ? (
-                <span className="text-[13px] text-muted line-through">
+                <span className="text-[15px]! text-muted line-through">
                   <Price value={compareAtPrice} />
                 </span>
               ) : null}
             </div>
           </div>
           {compareAtPrice && discount && !priceUnavailable ? (
-            <span className="inline-flex h-6 shrink-0 items-center rounded-[3px] bg-danger-pale px-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-danger">
+            <span className="inline-flex h-7 shrink-0 items-center rounded-[4px] bg-danger-pale px-2.5 text-[12px]! font-semibold! uppercase tracking-[0.08em]! text-danger">
               {discount}% off
             </span>
           ) : null}
         </div>
 
         {priceUnavailable ? (
-          <p className="mt-2.5 text-[12px]! leading-5! text-muted">
+          <p className="mt-3 text-[15px]! leading-7! text-muted">
             Priced per order. Send us a message and we&apos;ll confirm the current price, stock and
             delivery options.
           </p>
         ) : outOfStock ? (
-          <p className="mt-2.5 text-[12px]! leading-5! text-muted">
+          <p className="mt-3 text-[15px]! leading-7! text-muted">
             Currently out of stock. Message us to confirm the next restock date or ask about a
             similar alternative.
           </p>
@@ -320,20 +327,20 @@ export function ProductBuyBox({
       </div>
 
       {product.shortDescription ? (
-        <p className="mt-4 max-w-[52ch] text-[13px]! leading-[1.7]! text-muted">
+        <p className="mt-5 max-w-[56ch] text-[15px]! leading-[1.75]! text-muted">
           {product.shortDescription}
         </p>
       ) : null}
 
       {hasColors || hasSizes ? (
-        <div className="mt-5 space-y-4 border-b border-line pb-5">
+        <div className="mt-6 space-y-5 border-b border-line pb-6">
           {hasColors ? (
             <div>
-              <div className="flex items-center gap-2 text-[12px]">
-                <span className="font-semibold uppercase tracking-[0.1em] text-muted">Colour:</span>
+              <div className="flex items-center gap-2 text-[14px]">
+                <span className="font-semibold uppercase tracking-[0.08em] text-muted">Colour:</span>
                 <span className="font-medium text-ink">{selectedColorLabel}</span>
               </div>
-              <div className="mt-2.5 flex items-center gap-2.5">
+              <div className="mt-3 flex items-center gap-3">
                 {colors.map((color) => {
                   const selected = color.value === selectedColor;
                   const enabled = colorEnabled(color.value);
@@ -345,12 +352,12 @@ export function ProductBuyBox({
                       disabled={!enabled}
                       aria-label={`Color ${color.label}`}
                       aria-pressed={selected}
-                      className={`flex h-[34px] w-[34px] items-center justify-center rounded-full border transition-opacity duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                      className={`flex h-[38px] w-[38px] items-center justify-center rounded-full border transition-opacity duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                         selected ? "border-ink" : "border-transparent"
                       } ${enabled ? "" : "cursor-not-allowed opacity-30"}`}
                     >
                       <span
-                        className="block h-[26px] w-[26px] rounded-full border border-line"
+                        className="block h-[29px] w-[29px] rounded-full border border-line"
                         style={{ backgroundColor: color.hex }}
                       />
                     </button>
@@ -362,24 +369,24 @@ export function ProductBuyBox({
 
           {hasSizes ? (
             <div>
-              <div className="flex items-center justify-between gap-3 text-[12px]">
+              <div className="flex items-center justify-between gap-3 text-[14px]">
                 <span className="flex items-center gap-2">
-                  <span className="font-semibold uppercase tracking-[0.1em] text-muted">Size:</span>
+                  <span className="font-semibold uppercase tracking-[0.08em] text-muted">Size:</span>
                   <span className="font-medium text-ink">{selectedSizeLabel}</span>
                 </span>
                 {product.sizeGuide ? (
                   <button
                     type="button"
                     onClick={() => setSizeGuideOpen(true)}
-                    className="flex items-center gap-[6px] text-muted underline underline-offset-4 transition-colors duration-150 hover:text-ink"
+                    className="flex items-center gap-2 text-muted underline underline-offset-4 transition-colors duration-150 hover:text-ink"
                   >
-                    <Ruler className="h-[15px] w-[15px]" strokeWidth={1.7} aria-hidden="true" />
+                    <SpanGlyph className="h-[18px] w-[18px]" strokeWidth={1.7} />
                     Size Guide
                   </button>
                 ) : null}
               </div>
 
-              <div className="mt-2.5 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2.5">
                 {sizes.map((size) => {
                   const selected = size.value === selectedSize;
                   const enabled = sizeEnabled(size.value);
@@ -390,7 +397,7 @@ export function ProductBuyBox({
                       onClick={() => selectSize(size.value)}
                       disabled={!enabled}
                       aria-pressed={selected}
-                      className={`flex h-10 min-w-[60px] items-center justify-center rounded-[4px] border px-4 text-[12px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                      className={`flex h-11 min-w-[64px] items-center justify-center rounded-[5px] border px-4 text-[14px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                         selected
                           ? "border-ink bg-ink text-white"
                           : enabled
@@ -409,27 +416,28 @@ export function ProductBuyBox({
       ) : null}
 
       {quoteRequired ? (
-        <div className="mt-6">
-          <div className="flex items-stretch gap-2.5">
+        <div className="mt-7">
+          <div className="flex items-stretch gap-3">
             <a
               href={quoteHref}
               {...(quoteIsExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[6px] border border-[#D97706] bg-[#F59E0B] px-4 text-[13px] font-bold tracking-[0.02em] text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0"
+              className="flex h-14 flex-1 items-center justify-center gap-2.5 rounded-[8px] border border-[#D97706] bg-[#F59E0B] px-4 text-[15px]! font-bold! tracking-[0.01em]! text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0"
             >
-              <MessageCircle className="h-[17px] w-[17px] shrink-0" strokeWidth={1.9} aria-hidden="true" />
+              <SignalGlyph className="h-[20px] w-[20px] shrink-0" strokeWidth={1.8} />
               {priceUnavailable ? "Request price & availability" : "Ask about restock"}
             </a>
             <WishlistButton
               productId={product.id}
               productName={product.name}
-              className="flex h-12 shrink-0 items-center justify-center gap-2 rounded-[6px] border border-line bg-white px-4 text-[12px] font-semibold text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-              iconClassName="h-[18px] w-[18px]"
+              glyph="orbit"
+              className="flex h-14 shrink-0 items-center justify-center gap-2 rounded-[8px] border border-line bg-white px-4 text-[14px]! font-semibold! text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              iconClassName="h-[21px] w-[21px]"
               labelClassName="hidden sm:inline"
             />
           </div>
 
           {contactPhone || contactEmail ? (
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] text-muted">
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[14px] text-muted">
               {contactPhone && phoneHref ? (
                 <span>
                   Call{" "}
@@ -461,18 +469,18 @@ export function ProductBuyBox({
           ) : null}
         </div>
       ) : (
-        <div className="mt-6">
-          <div className="grid grid-cols-[minmax(0,1fr)_48px] gap-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_48px]">
+        <div className="mt-7">
+          <div className="grid grid-cols-[minmax(0,1fr)_56px] gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_56px]">
             <button
               type="button"
               onClick={() => void addToCart()}
               disabled={cartState === "loading"}
-              className="flex h-12 items-center justify-center gap-2 rounded-[6px] bg-navy px-4 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-wait disabled:opacity-70"
+              className="flex h-14 items-center justify-center gap-2.5 rounded-[8px] bg-navy px-4 text-[15px]! font-semibold! text-white transition-colors duration-150 hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-wait disabled:opacity-70"
             >
               {cartState === "added" ? (
-                <Check className="h-[17px] w-[17px]" strokeWidth={2} aria-hidden="true" />
+                <FacetMarkGlyph className="h-[20px] w-[20px]" strokeWidth={1.9} />
               ) : (
-                <ShoppingBag className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
+                <ManifestGlyph className="h-[20px] w-[20px]" strokeWidth={1.8} />
               )}
               {cartState === "added" ? "Added" : cartState === "error" ? "Try Again" : "Add to Cart"}
             </button>
@@ -481,20 +489,21 @@ export function ProductBuyBox({
               type="button"
               onClick={() => void buyNow()}
               disabled={cartState === "loading"}
-              className="col-span-2 row-start-2 flex h-12 items-center justify-center gap-2 rounded-[6px] border border-[#D97706] bg-[#F59E0B] px-4 text-[13px] font-bold tracking-[0.02em] text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0 disabled:cursor-wait disabled:opacity-70 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+              className="col-span-2 row-start-2 flex h-14 items-center justify-center gap-2.5 rounded-[8px] border border-[#D97706] bg-[#F59E0B] px-4 text-[15px]! font-bold! tracking-[0.01em]! text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0 disabled:cursor-wait disabled:opacity-70 sm:col-span-1 sm:col-start-2 sm:row-start-1"
             >
-              <ShoppingCart className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden="true" />
+              <ImpulseGlyph className="h-[20px] w-[20px]" strokeWidth={1.8} />
               Buy Now
             </button>
 
             <WishlistButton
               productId={product.id}
               productName={product.name}
-              className="col-start-2 row-start-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-[6px] border border-line bg-white text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:col-start-3"
-              iconClassName="h-[19px] w-[19px]"
+              glyph="orbit"
+              className="col-start-2 row-start-1 flex h-14 w-14 shrink-0 items-center justify-center rounded-[8px] border border-line bg-white text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:col-start-3"
+              iconClassName="h-[22px] w-[22px]"
             />
           </div>
-          <p className="mt-3 text-[11px]! leading-5! text-muted">
+          <p className="mt-3.5 text-[14px]! leading-6! text-muted">
             Add to cart to keep shopping, or choose Buy Now to go straight to delivery.
           </p>
         </div>
@@ -509,22 +518,22 @@ export function ProductBuyBox({
           onClick={() => setSizeGuideOpen(false)}
         >
           <div
-            className="relative w-full max-w-[450px] rounded-[6px] border border-line bg-white p-5 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-6"
+            className="relative w-full max-w-[500px] rounded-[8px] border border-line bg-white p-6 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-7"
             onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setSizeGuideOpen(false)}
               aria-label="Close size guide"
-              className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-full text-ink transition-colors duration-150 hover:text-brand"
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-ink transition-colors duration-150 hover:text-brand"
             >
-              <X className="h-3.5 w-3.5" strokeWidth={1.8} />
+              <CrossGlyph className="h-[18px] w-[18px]" strokeWidth={1.8} />
             </button>
-            <h2 className="pr-6 text-[18px]! font-semibold! text-ink">{product.sizeGuide.title}</h2>
-            <p className="mt-2 text-[11px]! leading-5! text-muted">{product.sizeGuide.intro}</p>
-            <dl className="mt-4 divide-y divide-line border-y border-line">
+            <h2 className="pr-10 text-[22px]! font-semibold! text-ink">{product.sizeGuide.title}</h2>
+            <p className="mt-3 text-[14px]! leading-6! text-muted">{product.sizeGuide.intro}</p>
+            <dl className="mt-5 divide-y divide-line border-y border-line">
               {product.sizeGuide.rows.map((row) => (
-                <div key={row.label} className="flex items-center justify-between gap-3 py-2.5 text-[11px]">
+                <div key={row.label} className="flex items-center justify-between gap-4 py-3 text-[14px]">
                   <dt className="font-semibold text-ink">{row.label}</dt>
                   <dd className="text-right text-muted">{row.value}</dd>
                 </div>

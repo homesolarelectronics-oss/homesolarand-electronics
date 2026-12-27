@@ -20,7 +20,8 @@ export function FloatingSocialIcons({ socials }: FloatingSocialIconsProps) {
   if (!socials?.length) return null;
 
   const isAdmin = pathname?.startsWith("/admin") ?? false;
-  if (isAdmin) return null;
+  const isProductPage = pathname?.startsWith("/product/") ?? false;
+  if (isAdmin || isProductPage) return null;
 
   return (
     <div
@@ -51,7 +52,8 @@ export function FloatingSocialIcons({ socials }: FloatingSocialIconsProps) {
  * of floating over the page like the desktop stack does.
  */
 export function MobileSocialRow({ socials }: FloatingSocialIconsProps) {
-  if (!socials?.length) return null;
+  const pathname = usePathname();
+  if (!socials?.length || pathname?.startsWith("/product/")) return null;
 
   return (
     <div

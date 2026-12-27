@@ -1,32 +1,31 @@
 import {
-  Activity,
-  BadgeCheck,
-  BatteryCharging,
-  CloudSun,
-  Factory,
-  Headset,
-  Leaf,
-  Shield,
-  ShieldCheck,
-  Sun,
-  Truck,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
+  CellEmblemGlyph,
+  GantryEmblemGlyph,
+  LeafEmblemGlyph,
+  PulseEmblemGlyph,
+  RouteEmblemGlyph,
+  SealEmblemGlyph,
+  SignalGlyph,
+  SolarEmblemGlyph,
+  SpanGlyph,
+  VaultEmblemGlyph,
+} from "@/components/product/ProductGlyphs";
 
-const productIcons: Record<string, LucideIcon> = {
-  activity: Activity,
-  "badge-check": BadgeCheck,
-  battery: BatteryCharging,
-  "cloud-sun": CloudSun,
-  factory: Factory,
-  headset: Headset,
-  leaf: Leaf,
-  shield: ShieldCheck,
-  "shield-outline": Shield,
-  sun: Sun,
-  truck: Truck,
-  wrench: Wrench,
+type EmblemComponent = (props: { className?: string; strokeWidth?: number }) => React.ReactNode;
+
+const productEmblems: Record<string, EmblemComponent> = {
+  activity: PulseEmblemGlyph,
+  "badge-check": SealEmblemGlyph,
+  battery: CellEmblemGlyph,
+  "cloud-sun": SolarEmblemGlyph,
+  factory: GantryEmblemGlyph,
+  headset: SignalGlyph,
+  leaf: LeafEmblemGlyph,
+  shield: VaultEmblemGlyph,
+  "shield-outline": VaultEmblemGlyph,
+  sun: SolarEmblemGlyph,
+  truck: RouteEmblemGlyph,
+  wrench: SpanGlyph,
 };
 
 export function ProductIcon({
@@ -38,6 +37,6 @@ export function ProductIcon({
   className?: string;
   strokeWidth?: number;
 }) {
-  const Icon = productIcons[name] ?? Sun;
-  return <Icon className={className} strokeWidth={strokeWidth} aria-hidden="true" />;
+  const Emblem = productEmblems[name] ?? SolarEmblemGlyph;
+  return <Emblem className={className} strokeWidth={strokeWidth} />;
 }

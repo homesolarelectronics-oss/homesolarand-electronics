@@ -103,9 +103,6 @@ export default async function StorefrontLayout({ children }: { children: React.R
       />
       <FloatingSocialIcons socials={content.footer?.socials ?? content.hero?.socials ?? []} />
 
-      {/* Fixed mobile bottom bar, plus a spacer so the bar never covers the
-          footer's last row when the page is scrolled all the way down. */}
-      <div className="h-[calc(76px+env(safe-area-inset-bottom))] lg:hidden" aria-hidden="true" />
       <MobileBottomNav />
     </CurrencyProvider>
   );

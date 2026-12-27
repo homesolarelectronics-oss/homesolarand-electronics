@@ -157,7 +157,7 @@ function commonProductFields(product: Product, store: StoreIdentity, url: string
     name: product.name,
     description,
     image: images,
-    sku: product.variants[0]?.sku || product.id,
+    sku: product.variants[0]?.sku || product.mpn || product.id,
     ...(product.gtin ? { gtin: product.gtin } : {}),
     ...(product.mpn ? { mpn: product.mpn } : {}),
     brand,

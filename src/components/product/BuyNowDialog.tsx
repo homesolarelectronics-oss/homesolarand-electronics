@@ -3,8 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Minus, Plus, X } from "lucide-react";
 import { Price } from "@/components/currency/Price";
+import {
+  AddGlyph,
+  CrossGlyph,
+  FacetMarkGlyph,
+  SubtractGlyph,
+} from "@/components/product/ProductGlyphs";
 import type { Product } from "@/types";
 
 type BuyNowDialogProps = {
@@ -112,78 +117,78 @@ export function BuyNowDialog({
       role="dialog"
       aria-modal="true"
       aria-label={`Thanks for buying ${product.name}`}
-      className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-6 backdrop-blur-sm sm:pt-10"
+      className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-6 backdrop-blur-sm sm:pt-12"
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[480px] rounded-[5px] border border-line bg-white p-6 shadow-[0_24px_60px_rgba(16,24,40,0.18)]"
+        className="relative w-full max-w-[540px] rounded-[8px] border border-line bg-white p-6 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-8"
         onClick={(event) => event.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-ink transition-colors duration-150 hover:bg-canvas hover:text-brand"
+          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors duration-150 hover:bg-canvas hover:text-brand"
         >
-          <X className="h-4 w-4" strokeWidth={1.8} />
+          <CrossGlyph className="h-[18px] w-[18px]" strokeWidth={1.8} />
         </button>
 
-        <div className="pr-8">
-          <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-success-pale px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-success">
-            <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+        <div className="pr-11">
+          <span className="inline-flex h-8 items-center gap-2 rounded-full bg-success-pale px-3.5 text-[12px]! font-semibold! uppercase tracking-[0.1em]! text-success">
+            <FacetMarkGlyph className="h-[15px] w-[15px]" strokeWidth={2} />
             Order started
           </span>
-          <h2 className="mt-3 text-[20px]! font-semibold! leading-tight! text-navy sm:text-[22px]!">
+          <h2 className="mt-4 text-[24px]! font-semibold! leading-[1.2]! text-navy sm:text-[27px]!">
             Thanks for buying{" "}
             <span className="text-brand">{product.name}</span>
           </h2>
-          <p className="mt-2 text-[13px]! leading-6! text-muted">
+          <p className="mt-3 text-[15px]! leading-7! text-muted">
             Pick how many you need, then continue to add your delivery address.
           </p>
         </div>
 
-        <div className="mt-5 flex items-center gap-4 rounded-[5px] bg-tile p-4">
-          <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-[5px] bg-white">
+        <div className="mt-6 flex items-center gap-4 rounded-[6px] border border-line bg-tile p-4">
+          <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[5px] border border-line bg-white">
             <Image
               src={image}
               alt={product.name}
               fill
-              className="object-contain"
-              sizes="80px"
+              className="object-contain p-1"
+              sizes="96px"
             />
           </div>
           <div className="min-w-0 flex-1 text-left">
             <Link
               href={`/product/${product.slug}`}
-              className="block truncate text-[14px]! font-semibold text-navy hover:text-brand"
+              className="block truncate text-[15px]! font-semibold! text-navy hover:text-brand"
             >
               {product.name}
             </Link>
-            {colorLabel ? <p className="mt-1 text-[12px]! text-muted">Colour: {colorLabel}</p> : null}
-            {sizeLabel ? <p className="mt-1 text-[12px]! text-muted">Size: {sizeLabel}</p> : null}
-            <p className="mt-1 text-[12px]! text-muted">
-              {product.category?.name ? `${product.category.name} · ` : ""}RWF{" "}
-              {unitPrice.toLocaleString("en-US")} each
+            {colorLabel ? <p className="mt-1.5 text-[14px]! text-muted">Colour: {colorLabel}</p> : null}
+            {sizeLabel ? <p className="mt-1.5 text-[14px]! text-muted">Size: {sizeLabel}</p> : null}
+            <p className="mt-1.5 text-[14px]! text-muted">
+              {product.category?.name ? `${product.category.name} · ` : ""}
+              <Price value={unitPrice} /> each
             </p>
           </div>
         </div>
 
-        <div className="mt-5">
+        <div className="mt-6">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[13px] font-medium text-ink">Quantity</span>
-            <div className="flex items-center overflow-hidden rounded-[5px] border border-line">
+            <span className="text-[15px]! font-medium! text-ink">Quantity</span>
+            <div className="flex items-center overflow-hidden rounded-[6px] border border-line">
               <button
                 type="button"
                 onClick={() => void applyQuantity(quantity - 1)}
                 disabled={minReached || syncing}
                 aria-label="Decrease quantity"
-                className="flex h-10 w-10 items-center justify-center text-ink transition-colors duration-150 hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-30"
+                className="flex h-11 w-11 items-center justify-center text-ink transition-colors duration-150 hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-30"
               >
-                <Minus className="h-4 w-4" strokeWidth={2} />
+                <SubtractGlyph className="h-[19px] w-[19px]" strokeWidth={1.9} />
               </button>
               <span
                 aria-live="polite"
-                className="w-12 text-center text-[15px] font-semibold text-ink"
+                className="w-12 text-center text-[17px]! font-semibold! text-ink"
               >
                 {quantity}
               </span>
@@ -192,38 +197,38 @@ export function BuyNowDialog({
                 onClick={() => void applyQuantity(quantity + 1)}
                 disabled={maxReached || syncing}
                 aria-label="Increase quantity"
-                className="flex h-10 w-10 items-center justify-center text-ink transition-colors duration-150 hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-30"
+                className="flex h-11 w-11 items-center justify-center text-ink transition-colors duration-150 hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-30"
               >
-                <Plus className="h-4 w-4" strokeWidth={2} />
+                <AddGlyph className="h-[19px] w-[19px]" strokeWidth={1.9} />
               </button>
             </div>
           </div>
           {maxReached ? (
-            <p className="mt-1.5 text-right text-[11px] text-muted">
+            <p className="mt-2 text-right text-[13px]! text-muted">
               Only {stock} left in stock.
             </p>
           ) : null}
 
-          <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
-            <span className="text-[13px] font-medium text-ink">Total</span>
-            <span className="text-[20px] font-semibold text-ink">
+          <div className="mt-5 flex items-center justify-between border-t border-line pt-5">
+            <span className="text-[15px]! font-medium! text-ink">Total</span>
+            <span className="text-[24px]! font-semibold! text-navy">
               <Price value={unitPrice * quantity} />
             </span>
           </div>
-          {notice ? <p className="mt-2 text-[11px] text-danger">{notice}</p> : null}
+          {notice ? <p className="mt-2 text-[13px]! text-danger">{notice}</p> : null}
         </div>
 
-        <div className="mt-6 flex gap-3">
+        <div className="mt-7 flex gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[5px] border border-line bg-white text-[13px] font-semibold text-ink transition-colors duration-150 hover:border-ink hover:text-brand"
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[6px] border border-line bg-white text-[15px]! font-semibold! text-ink transition-colors duration-150 hover:border-ink hover:text-brand"
           >
             Keep shopping
           </button>
           <Link
             href={checkoutHref}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-[5px] bg-[#D97706] text-[13px] font-semibold text-navy transition-colors duration-150 hover:bg-amber-deep"
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[6px] bg-[#D97706] px-3 text-[15px]! font-semibold! text-navy transition-colors duration-150 hover:bg-amber-deep"
           >
             Continue to address
           </Link>
