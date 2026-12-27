@@ -10,11 +10,13 @@ describe("permission matrix", () => {
     }
   });
 
-  it("admin has every permission except users and smtp", () => {
+  it("admin has every permission except users, smtp and the restricted price entry panel", () => {
     expect(can("admin", "users:read")).toBe(false);
     expect(can("admin", "users:write")).toBe(false);
     expect(can("admin", "smtp:read")).toBe(false);
     expect(can("admin", "smtp:write")).toBe(false);
+    expect(can("admin", "price_entry:read")).toBe(false);
+    expect(can("admin", "price_entry:write")).toBe(false);
     expect(can("admin", "products:write")).toBe(true);
     expect(can("admin", "orders:write")).toBe(true);
   });

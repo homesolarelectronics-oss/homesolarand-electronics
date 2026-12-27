@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ASSIGNABLE_ADMIN_ROLES, ROLE_LABELS, can, isAdminRole } from "@/lib/admin/permissions";
-import { ADMIN_NAV, canSeeSide } from "@/lib/admin/nav";
+import { ADMIN_NAV, PRICE_ENTRY_NAV, canSeeSide } from "@/lib/admin/nav";
+import { adminLandingPath } from "@/lib/admin/redirect";
 
 describe("split admin roles", () => {
   it("keeps legacy roles readable for sign-in", () => {
@@ -10,6 +11,51 @@ describe("split admin roles", () => {
     expect(isAdminRole("developer")).toBe(true);
     expect(isAdminRole("shop_admin")).toBe(true);
     expect(isAdminRole("photographer")).toBe(true);
+    expect(isAdminRole("price_entry")).toBe(true);
+  });
+
+  it("the price entry account only reaches the price and quantity grid", () => {
+    expect(can("price_entry", "price_entry:read")).toBe(true);
+    expect(can("price_entry", "price_entry:write")).toBe(true);
+    expect(adminLandingPath("price_entry")).toBe("/admin/price-entry");
+
+    const denied = [
+      "dashboard:read",
+      "products:read",
+      "products:write",
+      "categories:read",
+      "inventory:read",
+      "inventory:write",
+      "orders:read",
+      "customers:read",
+      "reviews:read",
+      "campaigns:read",
+      "coupons:read",
+      "media:read",
+      "reports:read",
+      "settings:read",
+      "settings:write",
+      "users:read",
+      "users:write",
+      "audit:read",
+      "smtp:read",
+    ];
+    for (const permission of denied) {
+      expect(can("price_entry", permission as never)).toBe(false);
+    }
+
+    const entryItems = PRICE_ENTRY_NAV.flatMap((group) => group.items);
+    expect(entryItems.map((item) => item.href)).toEqual(["/admin/price-entry"]);
+    expect(canSeeSide("price_entry", "shop")).toBe(true);
+    expect(canSeeSide("price_entry", "developer")).toBe(false);
+
+    // The panel is only granted to its own role plus the two full-access roles.
+    for (const role of ["shop_admin", "admin", "editor", "support", "photographer"] as const) {
+      expect(can(role, "price_entry:read")).toBe(false);
+      expect(can(role, "price_entry:write")).toBe(false);
+    }
+    expect(can("owner", "price_entry:write")).toBe(true);
+    expect(can("developer", "price_entry:write")).toBe(true);
   });
 
   it("the photographer account only reaches the inventory portal", () => {
@@ -44,10 +90,12 @@ describe("split admin roles", () => {
     }
   });
 
-  it("offers exactly the three assignable roles with labels", () => {
-    expect(ASSIGNABLE_ADMIN_ROLES).toEqual(["owner", "developer", "shop_admin"]);
+  it("offers the assignable roles with labels", () => {
+    expect(ASSIGNABLE_ADMIN_ROLES).toEqual(["owner", "developer", "shop_admin", "price_entry"]);
     expect(ROLE_LABELS.developer).toBe("Developer");
     expect(ROLE_LABELS.shop_admin).toBe("Shop Admin");
+    expect(ROLE_LABELS.price_entry).toBe("Price & Quantity Entry");
+    expect(adminLandingPath("shop_admin")).toBe("/admin");
   });
 
   it("developer owns layout, SEO, performance, email, users and audit", () => {

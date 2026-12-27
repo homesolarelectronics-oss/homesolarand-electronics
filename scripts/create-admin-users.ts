@@ -1,14 +1,14 @@
 /**
- * Creates the three staff logins: the developer account (structural/technical
- * work), the shopkeeper account (products, stock, orders, customers) and the
- * inventory account (product photo portal only — inventory read/write).
+ * Creates the staff logins: the developer account (structural/technical work),
+ * the shopkeeper account (products, stock, orders, customers), the inventory
+ * account (product photo portal only — inventory read/write) and the price
+ * entry account (price and quantity grid only).
  * Safe to run again — it only creates accounts that do not exist yet and
  * resets the password of an existing account only when --reset is passed.
  *
  * Staff passwords are read from the environment (.env.local is git-ignored, so
  * no password is baked into the repository). When a variable is missing the
- * script generates a strong one-off password and prints it — change it after
- * the first sign-in.
+ * script refuses to run rather than generating or printing credentials.
  *
  * Usage:
  *   npx tsx scripts/create-admin-users.ts            # create missing accounts
@@ -27,6 +27,7 @@ const PASSWORD_ENV: Record<string, string> = {
   developer: "ADMIN_DEVELOPER_PASSWORD",
   shop_admin: "ADMIN_SHOP_PASSWORD",
   photographer: "ADMIN_INVENTORY_PASSWORD",
+  price_entry: "ADMIN_PRICE_ENTRY_PASSWORD",
 };
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -50,6 +51,12 @@ const ACCOUNTS: Array<{ name: string; email: string; role: AdminRole; envVar: st
   { name: "Developer", email: "developer@solarhome.com", role: "developer", envVar: "ADMIN_DEVELOPER_PASSWORD" },
   { name: "Shop Admin", email: "shop@solarhome.com", role: "shop_admin", envVar: "ADMIN_SHOP_PASSWORD" },
   { name: "Inventory", email: "inventory@solarhome.com", role: "photographer", envVar: "ADMIN_INVENTORY_PASSWORD" },
+  {
+    name: "Price & Quantity Entry",
+    email: "price@solarhome.com",
+    role: "price_entry",
+    envVar: "ADMIN_PRICE_ENTRY_PASSWORD",
+  },
 ];
 
 const reset = process.argv.includes("--reset");

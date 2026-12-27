@@ -10,15 +10,26 @@
  *   developer's half and stay out of the shopkeeper's sidebar.
  * - photographer: the inventory portal only — browsing inventory and capturing
  *   product photos. Nothing else in the admin panel is reachable.
+ * - price_entry: the price and quantity grid only — inline price/quantity entry
+ *   and product removal without opening product editors or any other admin page.
  *
  * The legacy roles (admin, editor, support) stay readable so accounts created
  * before the split keep signing in with the permissions they had.
  */
-export const ADMIN_ROLES = ["owner", "developer", "shop_admin", "admin", "editor", "support", "photographer"] as const;
+export const ADMIN_ROLES = [
+  "owner",
+  "developer",
+  "shop_admin",
+  "admin",
+  "editor",
+  "support",
+  "photographer",
+  "price_entry",
+] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 
 /** Roles that can be assigned when inviting or editing an account. */
-export const ASSIGNABLE_ADMIN_ROLES = ["owner", "developer", "shop_admin"] as const;
+export const ASSIGNABLE_ADMIN_ROLES = ["owner", "developer", "shop_admin", "price_entry"] as const;
 export type AssignableAdminRole = (typeof ASSIGNABLE_ADMIN_ROLES)[number];
 
 export const ROLE_LABELS: Record<AdminRole, string> = {
@@ -26,6 +37,7 @@ export const ROLE_LABELS: Record<AdminRole, string> = {
   developer: "Developer",
   shop_admin: "Shop Admin",
   photographer: "Inventory Photographer",
+  price_entry: "Price & Quantity Entry",
   admin: "Administrator",
   editor: "Editor",
   support: "Support",
@@ -35,6 +47,7 @@ export const ROLE_DESCRIPTIONS: Record<AssignableAdminRole, string> = {
   owner: "Full access, including user accounts and roles.",
   developer: "Super admin — full access to the shop and developer halves of the sidebar.",
   shop_admin: "Products, inventory, orders, customers, discounts, reviews and reports.",
+  price_entry: "Price and quantity entry grid only — inline editing and product removal, no other admin pages.",
 };
 
 export const PERMISSIONS = [
@@ -45,6 +58,8 @@ export const PERMISSIONS = [
   "customers:write",
   "products:read",
   "products:write",
+  "price_entry:read",
+  "price_entry:write",
   "categories:read",
   "categories:write",
   "inventory:read",
@@ -139,11 +154,24 @@ const PHOTOGRAPHER_ALLOWED: Permission[] = [
   "inventory:write",
 ];
 
+/**
+ * The price-entry account only ever touches the price and quantity grid. It
+ * has no dashboard, product editor, inventory portal or settings access.
+ */
+const PRICE_ENTRY_ALLOWED: Permission[] = [
+  "price_entry:read",
+  "price_entry:write",
+];
+
 const ADMIN_DENIED: Permission[] = [
   "users:read",
   "users:write",
   "smtp:read",
   "smtp:write",
+  // The price & quantity grid is a dedicated restricted portal, not part of
+  // the legacy administrator role.
+  "price_entry:read",
+  "price_entry:write",
 ];
 
 const EDITOR_ALLOWED: Permission[] = [
@@ -218,6 +246,7 @@ const MATRIX: Record<AdminRole, Permission[]> = {
   editor: EDITOR_ALLOWED,
   support: SUPPORT_ALLOWED,
   photographer: PHOTOGRAPHER_ALLOWED,
+  price_entry: PRICE_ENTRY_ALLOWED,
 };
 
 export function permissionsFor(role: AdminRole): Permission[] {

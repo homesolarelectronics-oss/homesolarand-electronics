@@ -29,6 +29,7 @@ const SIDE_ACCESS: Record<AdminRole, Array<AdminSide | "both">> = {
   developer: ["both"],
   shop_admin: ["shop"],
   photographer: ["shop"],
+  price_entry: ["shop"],
   // Legacy accounts keep seeing both halves, filtered further by permission.
   admin: ["both"],
   editor: ["both"],
@@ -40,6 +41,25 @@ export function canSeeSide(role: AdminRole, side: AdminSide): boolean {
   const access = SIDE_ACCESS[role];
   return access.includes("both") || access.includes(side);
 }
+
+/**
+ * The price-entry account sees exactly one link: its standalone grid. It is
+ * kept out of ADMIN_NAV so the shopkeeper's ten-link sidebar stays unchanged.
+ */
+export const PRICE_ENTRY_NAV: AdminNavGroup[] = [
+  {
+    side: "shop",
+    label: "Catalog",
+    items: [
+      {
+        label: "Price & quantity",
+        href: "/admin/price-entry",
+        icon: "tag",
+        permission: "price_entry:read",
+      },
+    ],
+  },
+];
 
 /**
  * The shop half is deliberately short: the ten links a shopkeeper touches every

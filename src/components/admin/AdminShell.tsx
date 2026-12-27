@@ -40,7 +40,7 @@ import {
   Activity,
 } from "lucide-react";
 import { logoutAction } from "@/app/(admin)/admin/auth-actions";
-import { ROLE_LABELS, type AdminRole } from "@/lib/admin/permissions";
+import { ROLE_LABELS, can, type AdminRole } from "@/lib/admin/permissions";
 import { SIDE_LABELS, type AdminNavGroup } from "@/lib/admin/nav";
 
 const icons: Record<string, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
@@ -105,6 +105,7 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const restricted = !can(session.role, "dashboard:read");
   const [collapsed, setCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -117,14 +118,14 @@ export function AdminShell({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (!restricted && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setPaletteOpen(true);
       }
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [restricted]);
 
   useEffect(() => {
     if (!paletteOpen) return;
@@ -138,7 +139,7 @@ export function AdminShell({
   }, [pathname]);
 
   useEffect(() => {
-    if (!query.trim()) return;
+    if (restricted || !query.trim()) return;
     let active = true;
     const timer = window.setTimeout(async () => {
       if (active) setSearching(true);
@@ -154,13 +155,14 @@ export function AdminShell({
       active = false;
       window.clearTimeout(timer);
     };
-  }, [query]);
+  }, [query, restricted]);
 
   const refreshNotifications = useCallback(async () => {
+    if (restricted) return;
     const response = await fetch("/api/admin/notifications");
     const payload = (await response.json()) as { ok: boolean; data?: NotificationsPayload };
     if (payload.ok && payload.data) setNotifications(payload.data);
-  }, []);
+  }, [restricted]);
 
   const loadNotifications = useCallback(async () => {
     setNotificationOpen(true);
@@ -168,9 +170,10 @@ export function AdminShell({
   }, [refreshNotifications]);
 
   useEffect(() => {
+    if (restricted) return;
     const timer = window.setTimeout(() => void refreshNotifications(), 0);
     return () => window.clearTimeout(timer);
-  }, [pathname, refreshNotifications]);
+  }, [pathname, restricted, refreshNotifications]);
 
   const notificationCount = notifications
     ? notifications.orders + notifications.lowStock + notifications.messages + notifications.reviews
@@ -296,75 +299,81 @@ export function AdminShell({
           >
             <Menu className="h-5 w-5" />
           </button>
-          <button
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            className="flex h-9 min-w-0 flex-1 max-w-[420px] items-center gap-2 rounded-[6px] border border-admin-line bg-tile px-3 text-left text-[12px] text-admin-muted hover:border-brand/40"
-          >
-            <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="truncate">Search orders, products, customers</span>
-            <span className="ml-auto hidden shrink-0 rounded border border-admin-line bg-white px-1.5 py-0.5 text-[10px] text-admin-muted sm:inline">
-              Ctrl K
-            </span>
-          </button>
-          <div className="ml-auto flex items-center gap-1.5">
-            <Link
-              href="/"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden h-9 items-center gap-1.5 rounded-[6px] border border-admin-line px-3 text-[12px] font-medium text-ink hover:bg-tile sm:inline-flex"
+          {!restricted ? (
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="flex h-9 min-w-0 flex-1 max-w-[420px] items-center gap-2 rounded-[6px] border border-admin-line bg-tile px-3 text-left text-[12px] text-admin-muted hover:border-brand/40"
             >
-              <Store className="h-3.5 w-3.5" />
-              View site
-            </Link>
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => (notificationOpen ? setNotificationOpen(false) : loadNotifications())}
-                className="relative flex h-9 w-9 items-center justify-center rounded-[6px] text-ink hover:bg-tile"
-                aria-label="Notifications"
-                aria-expanded={notificationOpen}
+              <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Search orders, products, customers</span>
+              <span className="ml-auto hidden shrink-0 rounded border border-admin-line bg-white px-1.5 py-0.5 text-[10px] text-admin-muted sm:inline">
+                Ctrl K
+              </span>
+            </button>
+          ) : null}
+          <div className="ml-auto flex items-center gap-1.5">
+            {!restricted ? (
+              <Link
+                href="/"
+                target="_blank"
+                rel="noreferrer"
+                className="hidden h-9 items-center gap-1.5 rounded-[6px] border border-admin-line px-3 text-[12px] font-medium text-ink hover:bg-tile sm:inline-flex"
               >
-                <Bell className="h-4 w-4" />
-                {notificationCount ? (
-                  <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9px] font-semibold text-white">
-                    {notificationCount > 9 ? "9+" : notificationCount}
-                  </span>
+                <Store className="h-3.5 w-3.5" />
+                View site
+              </Link>
+            ) : null}
+            {!restricted ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => (notificationOpen ? setNotificationOpen(false) : loadNotifications())}
+                  className="relative flex h-9 w-9 items-center justify-center rounded-[6px] text-ink hover:bg-tile"
+                  aria-label="Notifications"
+                  aria-expanded={notificationOpen}
+                >
+                  <Bell className="h-4 w-4" />
+                  {notificationCount ? (
+                    <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9px] font-semibold text-white">
+                      {notificationCount > 9 ? "9+" : notificationCount}
+                    </span>
+                  ) : null}
+                </button>
+                {notificationOpen ? (
+                  <div className="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-32px))] rounded-[8px] border border-admin-line bg-white shadow-[0_16px_40px_rgba(16,24,40,0.14)]">
+                    <div className="flex items-center justify-between border-b border-admin-line px-3 py-2.5">
+                      <span className="text-[13px] font-semibold text-ink">Notifications</span>
+                      <button
+                        type="button"
+                        onClick={() => setNotificationOpen(false)}
+                        className="p-1 text-admin-muted hover:text-ink"
+                        aria-label="Close notifications"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <div className="max-h-[360px] overflow-y-auto">
+                      {notifications?.items.length ? (
+                        notifications.items.map((item) => (
+                          <Link
+                            key={item.id}
+                            href={item.href}
+                            onClick={() => setNotificationOpen(false)}
+                            className="block border-b border-admin-line px-3 py-2.5 last:border-b-0 hover:bg-tile"
+                          >
+                            <p className="text-[12px] font-medium text-ink">{item.label}</p>
+                            <p className="text-[11px] text-admin-muted">{item.sub}</p>
+                          </Link>
+                        ))
+                      ) : (
+                        <p className="px-3 py-6 text-center text-[12px] text-admin-muted">No new notifications.</p>
+                      )}
+                    </div>
+                  </div>
                 ) : null}
-              </button>
-              {notificationOpen ? (
-                <div className="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-32px))] rounded-[8px] border border-admin-line bg-white shadow-[0_16px_40px_rgba(16,24,40,0.14)]">
-                  <div className="flex items-center justify-between border-b border-admin-line px-3 py-2.5">
-                    <span className="text-[13px] font-semibold text-ink">Notifications</span>
-                    <button
-                      type="button"
-                      onClick={() => setNotificationOpen(false)}
-                      className="p-1 text-admin-muted hover:text-ink"
-                      aria-label="Close notifications"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <div className="max-h-[360px] overflow-y-auto">
-                    {notifications?.items.length ? (
-                      notifications.items.map((item) => (
-                        <Link
-                          key={item.id}
-                          href={item.href}
-                          onClick={() => setNotificationOpen(false)}
-                          className="block border-b border-admin-line px-3 py-2.5 last:border-b-0 hover:bg-tile"
-                        >
-                          <p className="text-[12px] font-medium text-ink">{item.label}</p>
-                          <p className="text-[11px] text-admin-muted">{item.sub}</p>
-                        </Link>
-                      ))
-                    ) : (
-                      <p className="px-3 py-6 text-center text-[12px] text-admin-muted">No new notifications.</p>
-                    )}
-                  </div>
-                </div>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
             <DropdownMenu.Root>
               <DropdownMenu.Trigger asChild>
                 <button
@@ -392,11 +401,13 @@ export function AdminShell({
                     <p className="text-[11px] text-admin-muted">{ROLE_LABELS[session.role]}</p>
                   </div>
                   <DropdownMenu.Separator className="my-1 h-px bg-admin-line" />
-                  <DropdownMenu.Item asChild>
-                    <Link href="/admin/profile" className="block rounded-[4px] px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile">
-                      Profile
-                    </Link>
-                  </DropdownMenu.Item>
+                  {!restricted ? (
+                    <DropdownMenu.Item asChild>
+                      <Link href="/admin/profile" className="block rounded-[4px] px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile">
+                        Profile
+                      </Link>
+                    </DropdownMenu.Item>
+                  ) : null}
                   <DropdownMenu.Item asChild>
                     <Link href="/admin/change-password" className="block rounded-[4px] px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile">
                       Security
@@ -424,62 +435,64 @@ export function AdminShell({
         <main id="main-content" className="min-w-0 flex-1">{children}</main>
       </div>
 
-      <Dialog.Root open={paletteOpen} onOpenChange={setPaletteOpen}>
-        <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/45" />
-          <Dialog.Content className="fixed left-1/2 top-[12vh] z-[101] w-[min(620px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-[8px] border border-admin-line bg-white shadow-[0_24px_60px_rgba(16,24,40,0.2)]">
-            <Dialog.Title className="sr-only">Global search</Dialog.Title>
-            <div className="flex items-center gap-2 border-b border-admin-line px-4">
-              <Search className="h-4 w-4 text-admin-muted" aria-hidden="true" />
-              <input
-                ref={inputRef}
-                value={query}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  setQuery(next);
-                  if (!next.trim()) {
-                    setResults([]);
-                    setSearching(false);
-                  }
-                }}
-                placeholder="Search orders, products and customers"
-                className="h-12 flex-1 border-0 bg-transparent text-[14px] text-ink outline-none placeholder:text-admin-muted"
-                aria-label="Search orders, products and customers"
-              />
-              {searching ? <span className="text-[11px] text-admin-muted">Searching...</span> : null}
-            </div>
-            <div className="max-h-[420px] overflow-y-auto p-2">
-              {results.length ? (
-                results.map((group) => (
-                  <div key={group.group} className="mb-2">
-                    <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">
-                      {group.group}
-                    </p>
-                    {group.items.map((item) => (
-                      <Link
-                        key={item.id}
-                        href={item.href}
-                        onClick={() => setPaletteOpen(false)}
-                        className="block rounded-[5px] px-2 py-2 hover:bg-tile"
-                      >
-                        <span className="block text-[13px] font-medium text-ink">{item.label}</span>
-                        <span className="block text-[11px] text-admin-muted">{item.sub}</span>
-                      </Link>
-                    ))}
-                  </div>
-                ))
-              ) : (
-                <p className="px-3 py-8 text-center text-[12px] text-admin-muted">
-                  {query ? "No matches found." : "Type to search across the dashboard."}
-                </p>
-              )}
-            </div>
-            <div className="border-t border-admin-line px-4 py-2 text-[10px] text-admin-muted">
-              Press Esc to close
-            </div>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+      {!restricted ? (
+        <Dialog.Root open={paletteOpen} onOpenChange={setPaletteOpen}>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/45" />
+            <Dialog.Content className="fixed left-1/2 top-[12vh] z-[101] w-[min(620px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-[8px] border border-admin-line bg-white shadow-[0_24px_60px_rgba(16,24,40,0.2)]">
+              <Dialog.Title className="sr-only">Global search</Dialog.Title>
+              <div className="flex items-center gap-2 border-b border-admin-line px-4">
+                <Search className="h-4 w-4 text-admin-muted" aria-hidden="true" />
+                <input
+                  ref={inputRef}
+                  value={query}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    setQuery(next);
+                    if (!next.trim()) {
+                      setResults([]);
+                      setSearching(false);
+                    }
+                  }}
+                  placeholder="Search orders, products and customers"
+                  className="h-12 flex-1 border-0 bg-transparent text-[14px] text-ink outline-none placeholder:text-admin-muted"
+                  aria-label="Search orders, products and customers"
+                />
+                {searching ? <span className="text-[11px] text-admin-muted">Searching...</span> : null}
+              </div>
+              <div className="max-h-[420px] overflow-y-auto p-2">
+                {results.length ? (
+                  results.map((group) => (
+                    <div key={group.group} className="mb-2">
+                      <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">
+                        {group.group}
+                      </p>
+                      {group.items.map((item) => (
+                        <Link
+                          key={item.id}
+                          href={item.href}
+                          onClick={() => setPaletteOpen(false)}
+                          className="block rounded-[5px] px-2 py-2 hover:bg-tile"
+                        >
+                          <span className="block text-[13px] font-medium text-ink">{item.label}</span>
+                          <span className="block text-[11px] text-admin-muted">{item.sub}</span>
+                        </Link>
+                      ))}
+                    </div>
+                  ))
+                ) : (
+                  <p className="px-3 py-8 text-center text-[12px] text-admin-muted">
+                    {query ? "No matches found." : "Type to search across the dashboard."}
+                  </p>
+                )}
+              </div>
+              <div className="border-t border-admin-line px-4 py-2 text-[10px] text-admin-muted">
+                Press Esc to close
+              </div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      ) : null}
     </div>
   );
 }
