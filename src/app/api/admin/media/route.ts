@@ -7,7 +7,7 @@ import { Media } from "@/models/Media";
 export async function GET(request: Request) {
   const session = await getAdminSession();
   if (!session) return NextResponse.json({ ok: false, error: "Authentication required." }, { status: 401 });
-  if (!can(session.role, "media:read")) {
+  if (!can(session.role, "media:read") && !can(session.role, "products:edit")) {
     return NextResponse.json({ ok: false, error: "Your role does not allow this action." }, { status: 403 });
   }
 

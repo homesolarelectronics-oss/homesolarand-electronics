@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import * as Dialog from "@radix-ui/react-dialog";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { AlertCircle, Check, Loader2, MoreHorizontal, Pencil, Search, Trash2 } from "lucide-react";
+import { AlertCircle, Check, Loader2, MoreHorizontal, Pencil, Search, Trash2, X, ZoomIn } from "lucide-react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { useToast } from "@/components/admin/ToastProvider";
 import { ProductThumb } from "@/components/product/ProductThumb";
@@ -124,12 +127,14 @@ function PriceEntryRow({
   striped,
   onDelete,
   onSaved,
+  onPreviewImage,
 }: {
   product: PriceEntryProduct;
   currencySymbol: string;
   striped: boolean;
   onDelete: (product: PriceEntryProduct) => void;
   onSaved: (productId: string, saved: { price?: number | null; stock?: number }) => void;
+  onPreviewImage: (product: PriceEntryProduct) => void;
 }) {
   const [priceText, setPriceText] = useState(() => formatPriceInput(product.price));
   const [quantityText, setQuantityText] = useState(() => formatQuantityInput(product.stock));
@@ -285,12 +290,24 @@ function PriceEntryRow({
     <tr className={`border-t border-admin-line align-middle hover:bg-tile/50 ${striped ? "bg-tile/25" : "bg-white"}`}>
       <td className="px-4 py-2">
         <div className="flex items-center gap-3">
-          <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[5px] border border-admin-line bg-white">
+          <button
+            type="button"
+            onClick={() => onPreviewImage(product)}
+            aria-label={`View image for ${product.name}`}
+            className="group relative flex h-10 w-10 shrink-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-[5px] border border-admin-line bg-white transition-colors hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
             <ProductThumb src={product.image} alt={product.name} sizes="40px" />
-          </span>
-          <span className="block min-w-0 max-w-[420px] truncate text-[13px] font-medium text-ink" title={product.name}>
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-navy-deep/30 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+              <ZoomIn className="h-4 w-4 text-white" aria-hidden="true" />
+            </span>
+          </button>
+          <Link
+            href={`/admin/products/${product.id}`}
+            title={`Edit ${product.name}`}
+            className="block min-w-0 max-w-[420px] truncate rounded-[3px] text-[13px] font-medium text-ink transition-colors hover:text-brand-deep hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          >
             {product.name}
-          </span>
+          </Link>
         </div>
       </td>
       <td className="px-4 py-2">
@@ -388,6 +405,7 @@ export function PriceEntryGrid({
   const [rows, setRows] = useState(products);
   const [query, setQuery] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<PriceEntryProduct | null>(null);
+  const [previewProduct, setPreviewProduct] = useState<PriceEntryProduct | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const filtered = useMemo(() => {
@@ -483,6 +501,7 @@ export function PriceEntryGrid({
                     striped={index % 2 === 1}
                     onDelete={setDeleteTarget}
                     onSaved={handleSaved}
+                    onPreviewImage={setPreviewProduct}
                   />
                 ))}
               </tbody>
@@ -513,6 +532,49 @@ export function PriceEntryGrid({
         pending={deleting}
         onConfirm={() => void confirmDelete()}
       />
+
+      <Dialog.Root
+        open={Boolean(previewProduct)}
+        onOpenChange={(open) => {
+          if (!open) setPreviewProduct(null);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[110] bg-navy-deep/70" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[111] flex h-[min(78vh,820px)] max-h-[calc(100vh-32px)] w-[min(1080px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[10px] border border-admin-line bg-white shadow-[0_24px_60px_rgba(16,24,40,0.3)] focus:outline-none">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-admin-line px-5 py-3.5">
+              <div className="min-w-0">
+                <Dialog.Title className="truncate text-[14px] font-semibold text-ink">
+                  {previewProduct?.name ?? "Product image"}
+                </Dialog.Title>
+                <Dialog.Description className="mt-0.5 text-[11px] text-admin-muted">
+                  {previewProduct?.category ?? "Product image"}
+                </Dialog.Description>
+              </div>
+              <Dialog.Close asChild>
+                <button
+                  type="button"
+                  aria-label="Close image view"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-admin-muted transition-colors hover:bg-tile hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </Dialog.Close>
+            </div>
+            <div className="relative min-h-0 w-full flex-1 bg-tile">
+              {previewProduct ? (
+                <Image
+                  src={previewProduct.fullImage}
+                  alt={previewProduct.name}
+                  fill
+                  sizes="(min-width: 1100px) 1040px, 95vw"
+                  className="object-contain p-3"
+                />
+              ) : null}
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

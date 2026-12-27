@@ -60,7 +60,12 @@ export default async function PriceEntryPage() {
   const rows: PriceEntryProduct[] = sorted.map(({ product, categoryName }) => ({
     id: String(product._id),
     name: product.name,
-    image: resolveProductImage(product.images?.[0]?.thumbSrc || product.image || product.images?.[0]?.src || ""),
+    image: resolveProductImage(
+      product.images?.[0]?.thumbSrc || product.image || product.images?.[0]?.src || "",
+    ),
+    fullImage: resolveProductImage(
+      product.images?.[0]?.src || product.image || product.images?.[0]?.thumbSrc || "",
+    ),
     category: categoryName,
     price: product.price ?? null,
     stock: product.stock ?? 0,

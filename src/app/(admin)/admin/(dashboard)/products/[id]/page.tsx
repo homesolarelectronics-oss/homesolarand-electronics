@@ -7,7 +7,8 @@ import {
   type ProductFormValues,
 } from "@/components/admin/catalog/ProductEditor";
 import type { ProductOption } from "@/components/admin/content/ProductPicker";
-import { guardPage } from "@/lib/admin/page-guard";
+import { can } from "@/lib/admin/permissions";
+import { guardAnyPage } from "@/lib/admin/page-guard";
 import { getSetting } from "@/lib/admin/settings";
 import { resolveStoreCurrency } from "@/lib/calculator";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -19,7 +20,8 @@ export const metadata = { title: "Edit product" };
 const MIN_IMAGE_SLOTS = 4;
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
-  await guardPage("products:write");
+  const session = await guardAnyPage(["products:write", "products:edit"]);
+  const canBrowseProducts = can(session.role, "products:read");
   const { id } = await params;
   if (!isValidObjectId(id)) notFound();
 
@@ -129,7 +131,9 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
         description={`Editing /product/${product.slug}. Published changes appear on the storefront immediately.`}
         breadcrumbs={[
           { label: "Catalog" },
-          { label: "Products", href: "/admin/products" },
+          canBrowseProducts
+            ? { label: "Products", href: "/admin/products" }
+            : { label: "Price & quantity", href: "/admin/price-entry" },
           { label: product.name },
         ]}
       />
@@ -139,6 +143,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           categories={categoryOptions}
           relatedOptions={relatedOptions}
           storeCurrency={resolveStoreCurrency(general.currency)}
+          backHref={canBrowseProducts ? "/admin/products" : "/admin/price-entry"}
+          backLabel={canBrowseProducts ? "Back to products" : "Back to price & quantity"}
         />
       </PageBody>
     </>

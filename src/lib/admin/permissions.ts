@@ -10,8 +10,10 @@
  *   developer's half and stay out of the shopkeeper's sidebar.
  * - photographer: the inventory portal only — browsing inventory and capturing
  *   product photos. Nothing else in the admin panel is reachable.
- * - price_entry: the price and quantity grid only — inline price/quantity entry
- *   and product removal without opening product editors or any other admin page.
+ * - price_entry: the price and quantity grid, plus editing an existing product
+ *   opened from that grid. Inline price/quantity entry and product removal live
+ *   on the grid; the edit page is only reachable through a product name. No
+ *   dashboard, product list, new-product form or any other admin page.
  *
  * The legacy roles (admin, editor, support) stay readable so accounts created
  * before the split keep signing in with the permissions they had.
@@ -47,7 +49,7 @@ export const ROLE_DESCRIPTIONS: Record<AssignableAdminRole, string> = {
   owner: "Full access, including user accounts and roles.",
   developer: "Super admin — full access to the shop and developer halves of the sidebar.",
   shop_admin: "Products, inventory, orders, customers, discounts, reviews and reports.",
-  price_entry: "Price and quantity entry grid only — inline editing and product removal, no other admin pages.",
+  price_entry: "Price and quantity grid plus editing an existing product opened from the grid — no dashboard, product list or other admin sections.",
 };
 
 export const PERMISSIONS = [
@@ -58,6 +60,7 @@ export const PERMISSIONS = [
   "customers:write",
   "products:read",
   "products:write",
+  "products:edit",
   "price_entry:read",
   "price_entry:write",
   "categories:read",
@@ -155,12 +158,15 @@ const PHOTOGRAPHER_ALLOWED: Permission[] = [
 ];
 
 /**
- * The price-entry account only ever touches the price and quantity grid. It
- * has no dashboard, product editor, inventory portal or settings access.
+ * The price-entry account works from the price and quantity grid. It can edit
+ * an existing product opened from a product name on that grid (including the
+ * product editor's image and related-product pickers), but has no dashboard,
+ * product list, new-product form, inventory portal or settings access.
  */
 const PRICE_ENTRY_ALLOWED: Permission[] = [
   "price_entry:read",
   "price_entry:write",
+  "products:edit",
 ];
 
 const ADMIN_DENIED: Permission[] = [

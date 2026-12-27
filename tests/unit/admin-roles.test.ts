@@ -14,9 +14,10 @@ describe("split admin roles", () => {
     expect(isAdminRole("price_entry")).toBe(true);
   });
 
-  it("the price entry account only reaches the price and quantity grid", () => {
+  it("the price entry account reaches the grid and edit pages linked from it", () => {
     expect(can("price_entry", "price_entry:read")).toBe(true);
     expect(can("price_entry", "price_entry:write")).toBe(true);
+    expect(can("price_entry", "products:edit")).toBe(true);
     expect(adminLandingPath("price_entry")).toBe("/admin/price-entry");
 
     const denied = [
@@ -32,6 +33,7 @@ describe("split admin roles", () => {
       "campaigns:read",
       "coupons:read",
       "media:read",
+      "media:write",
       "reports:read",
       "settings:read",
       "settings:write",

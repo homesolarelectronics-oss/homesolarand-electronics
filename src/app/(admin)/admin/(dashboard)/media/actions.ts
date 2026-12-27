@@ -5,7 +5,7 @@ import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Media } from "@/models/Media";
-import { assertSameOrigin, requirePermission } from "@/lib/admin/auth";
+import { assertSameOrigin, requireAnyPermission, requirePermission } from "@/lib/admin/auth";
 import { recordAudit } from "@/lib/admin/audit";
 import { actionError, actionOk, fieldErrorsFromZod, runAdminAction, type ActionResult } from "@/lib/admin/action-result";
 import { detectImageMime, storeImage } from "@/lib/admin/storage";
@@ -28,7 +28,7 @@ export async function uploadMediaAction(
 ): Promise<ActionResult<{ uploaded: number; errors: string[]; items: Array<{ url: string; thumbUrl: string | null; alt: string }> }>> {
   return runAdminAction(async () => {
     await assertSameOrigin();
-    const session = await requirePermission("media:write");
+    const session = await requireAnyPermission(["media:write", "products:edit"]);
     const files = formData.getAll("files").filter((entry): entry is File => entry instanceof File);
     if (!files.length) return actionError("Choose at least one image to upload.");
     if (files.length > MAX_FILES) return actionError(`Upload at most ${MAX_FILES} images at a time.`);

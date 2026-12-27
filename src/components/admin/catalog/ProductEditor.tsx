@@ -103,11 +103,15 @@ export function ProductEditor({
   categories,
   relatedOptions,
   storeCurrency,
+  backHref = "/admin/products",
+  backLabel = "Back to products",
 }: {
   initial: ProductFormValues;
   categories: CategoryOption[];
   relatedOptions: ProductOption[];
   storeCurrency: CurrencyCode;
+  backHref?: string;
+  backLabel?: string;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("basics");
@@ -1469,10 +1473,10 @@ export function ProductEditor({
           ) : null}
         </div>
         <Link
-          href="/admin/products"
+          href={backHref}
           className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
         >
-          Back to products
+          {backLabel}
         </Link>
       </aside>
     </div>

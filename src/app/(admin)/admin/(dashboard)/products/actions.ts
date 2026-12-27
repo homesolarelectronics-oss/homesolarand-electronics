@@ -5,7 +5,8 @@ import { z } from "zod";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
 import { Category } from "@/models/Category";
-import { assertSameOrigin, requirePermission } from "@/lib/admin/auth";
+import { assertSameOrigin, requireAnyPermission, requirePermission } from "@/lib/admin/auth";
+import { can } from "@/lib/admin/permissions";
 import { recordAudit } from "@/lib/admin/audit";
 import { appendSlugHistory } from "@/lib/seo/slug";
 import { actionError, actionOk, fieldErrorsFromZod, runAdminAction, type ActionResult } from "@/lib/admin/action-result";
@@ -37,9 +38,12 @@ function imageFields(data: ProductInput) {
 export async function saveProductAction(input: unknown): Promise<ActionResult<{ id: string }>> {
   return runAdminAction(async () => {
     await assertSameOrigin();
-    const session = await requirePermission("products:write");
+    const session = await requireAnyPermission(["products:write", "products:edit"]);
     const parsed = productInputSchema.safeParse(input);
     if (!parsed.success) return actionError("Check the product fields.", fieldErrorsFromZod(parsed.error));
+    if (!parsed.data.id && !can(session.role, "products:write")) {
+      return actionError("Your role does not allow creating products.");
+    }
 
     await connectToDatabase();
     const data = parsed.data;

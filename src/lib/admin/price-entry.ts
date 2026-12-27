@@ -2,6 +2,7 @@ export type PriceEntryProduct = {
   id: string;
   name: string;
   image: string;
+  fullImage: string;
   category: string;
   price: number | null;
   stock: number;

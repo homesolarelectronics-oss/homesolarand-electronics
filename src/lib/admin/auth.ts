@@ -139,6 +139,15 @@ export async function requirePermission(permission: Permission): Promise<AdminSe
   return session;
 }
 
+export async function requireAnyPermission(permissions: Permission[]): Promise<AdminSession> {
+  const session = await getAdminSession();
+  if (!session) throw new AdminAuthError("Sign in to continue.", 401);
+  if (!permissions.some((permission) => can(session.role, permission))) {
+    throw new AdminAuthError("Your role does not allow this action.", 403);
+  }
+  return session;
+}
+
 export async function getClientIp() {
   const store = await headers();
   return (
