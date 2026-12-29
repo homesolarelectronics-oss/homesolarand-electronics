@@ -16,6 +16,7 @@ import type {
   PromoStripData,
   SiteContentData,
 } from "@/types";
+import { Agent } from "@/components/agent/Agent";
 
 /**
  * Landing promo-strip copy: active campaign banner when enabled, otherwise
@@ -102,6 +103,17 @@ export default async function StorefrontLayout({ children }: { children: React.R
         brand={{ name: general.storeName, logo: general.logoLight || general.logo }}
       />
       <FloatingSocialIcons socials={content.footer?.socials ?? content.hero?.socials ?? []} />
+
+      <Agent
+        initialMessages={[
+          {
+            id: "1",
+            text: "Hello! I'm the Solar Assistant. I know everything about our solar panels, electronics, and this store. Ask me anything! 👇",
+            sender: "agent",
+            timestamp: Date.now(),
+          },
+        ]}
+      />
 
       <MobileBottomNav />
     </CurrencyProvider>
