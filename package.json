@@ -37,6 +37,8 @@
     "db:import:catalogue:apply": "tsx scripts/import-product-catalogue.ts --force",
     "db:import:catalogue-2": "tsx scripts/import-series-2-catalogue.ts",
     "db:import:catalogue-2:apply": "tsx scripts/import-series-2-catalogue.ts --force",
+    "db:import:catalogue-4": "tsx scripts/import-series-4-catalogue.ts",
+    "db:import:catalogue-4:apply": "tsx scripts/import-series-4-catalogue.ts --force",
     "db:seed:categories": "tsx scripts/seed-categories-only.ts"
   },
   "dependencies": {
