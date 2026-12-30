@@ -1,34 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { Heart, RefreshCcw } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Heart, ShoppingCart } from "lucide-react";
 
-type WishlistState = { count: number };
-
-const COMPARE_KEY = "compare:ids";
-
-function readCompareCount() {
-  if (typeof window === "undefined") return 0;
-  try {
-    const raw = window.localStorage.getItem(COMPARE_KEY);
-    if (!raw) return 0;
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === "string" && id).length : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function subscribeCompare(onStoreChange: () => void) {
-  const handler = () => onStoreChange();
-  window.addEventListener("compare:changed", handler);
-  window.addEventListener("storage", handler);
-  return () => {
-    window.removeEventListener("compare:changed", handler);
-    window.removeEventListener("storage", handler);
-  };
-}
+type CountState = { count: number };
 
 function SignInIcon({ className }: { className?: string }) {
   return (
@@ -52,41 +28,62 @@ function SignInIcon({ className }: { className?: string }) {
 export function HeaderCounts({
   labels,
   showWishlist = true,
-  showCompare = true,
+  showCart = true,
   showAccount = true,
 }: {
   labels?: { wishlist?: string; cart?: string };
-  /** Kept for compatibility; wishlist icon is shown by default. */
   showWishlist?: boolean;
-  showCompare?: boolean;
+  showCart?: boolean;
   showAccount?: boolean;
 }) {
-  const [wishlist, setWishlist] = useState<WishlistState>({ count: 0 });
-  const compareCount = useSyncExternalStore(subscribeCompare, readCompareCount, () => 0);
+  const [wishlist, setWishlist] = useState<CountState>({ count: 0 });
+  const [cart, setCart] = useState<CountState>({ count: 0 });
 
   useEffect(() => {
-    if (!showWishlist) return;
     let active = true;
 
     const load = async () => {
       try {
-        const response = await fetch("/api/wishlist", { cache: "no-store" });
-        if (!active || !response.ok) return;
-        const data = (await response.json()) as WishlistState;
-        setWishlist({ count: data.count ?? 0 });
+        const requests: Promise<Response>[] = [];
+        if (showCart) requests.push(fetch("/api/cart", { cache: "no-store" }));
+        if (showWishlist) requests.push(fetch("/api/wishlist", { cache: "no-store" }));
+
+        const responses = await Promise.all(requests);
+        if (!active) return;
+
+        let i = 0;
+        if (showCart) {
+          const res = responses[i++];
+          if (res?.ok) {
+            const data = (await res.json()) as CountState;
+            setCart({ count: data.count ?? 0 });
+          }
+        }
+        if (showWishlist) {
+          const res = responses[i++];
+          if (res?.ok) {
+            const data = (await res.json()) as CountState;
+            setWishlist({ count: data.count ?? 0 });
+          }
+        }
       } catch {
         // Non-critical header counter.
       }
     };
 
+    const onCartChanged = () => void load();
     const onWishlistChanged = () => void load();
+
     void load();
+    window.addEventListener("cart:changed", onCartChanged);
     window.addEventListener("wishlist:changed", onWishlistChanged);
+
     return () => {
       active = false;
+      window.removeEventListener("cart:changed", onCartChanged);
       window.removeEventListener("wishlist:changed", onWishlistChanged);
     };
-  }, [showWishlist]);
+  }, [showCart, showWishlist]);
 
   const badgeClass =
     "absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#16a34a] px-1 text-[10px] font-bold leading-none text-white ring-2 ring-[#faf7f2]";
@@ -96,11 +93,11 @@ export function HeaderCounts({
 
   return (
     <div className="flex shrink-0 items-center gap-4 sm:gap-5">
-      {showCompare ? (
-        <Link href="/compare" aria-label="Compare products" className={iconClass}>
+      {showCart ? (
+        <Link href="/cart" aria-label={labels?.cart ?? "Cart"} className={iconClass}>
           <span className="relative">
-            <RefreshCcw className="h-[24px] w-[24px]" strokeWidth={1.8} aria-hidden="true" />
-            <span className={badgeClass}>{compareCount}</span>
+            <ShoppingCart className="h-[24px] w-[24px]" strokeWidth={1.8} aria-hidden="true" />
+            <span className={badgeClass}>{cart.count}</span>
           </span>
         </Link>
       ) : null}
