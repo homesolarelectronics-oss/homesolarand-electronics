@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Camera, ImageIcon, Loader2, Search, Upload, X } from "lucide-react";
@@ -156,11 +156,15 @@ export function ImagePicker({
         messages.push(...response.data.errors);
         const urls = response.data.items.map((item) => item.url);
         if (urls.length) {
-          if (onUploaded) onUploaded(urls);
-          else onChange(urls[0]);
+          startTransition(() => {
+            if (onUploaded) onUploaded(urls);
+            else onChange(urls[0]);
+          });
         }
       }
-      setUploadError(messages.length ? messages.join(" ") : null);
+      startTransition(() => {
+        setUploadError(messages.length ? messages.join(" ") : null);
+      });
     } catch (error) {
       setUploadError(error instanceof Error ? error.message : "Upload failed. Please try again.");
     } finally {

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Heart, ShoppingCart } from "lucide-react";
+import { useCurrency } from "@/components/currency/CurrencyProvider";
 
-type CountState = { count: number };
+type CartState = { count: number; subtotal: number };
+type WishlistState = { count: number };
 
 function SignInIcon({ className }: { className?: string }) {
   return (
@@ -36,8 +38,9 @@ export function HeaderCounts({
   showCart?: boolean;
   showAccount?: boolean;
 }) {
-  const [wishlist, setWishlist] = useState<CountState>({ count: 0 });
-  const [cart, setCart] = useState<CountState>({ count: 0 });
+  const { format } = useCurrency();
+  const [wishlist, setWishlist] = useState<WishlistState>({ count: 0 });
+  const [cart, setCart] = useState<CartState>({ count: 0, subtotal: 0 });
 
   useEffect(() => {
     let active = true;
@@ -55,14 +58,14 @@ export function HeaderCounts({
         if (showCart) {
           const res = responses[i++];
           if (res?.ok) {
-            const data = (await res.json()) as CountState;
-            setCart({ count: data.count ?? 0 });
+            const data = (await res.json()) as CartState;
+            setCart({ count: data.count ?? 0, subtotal: data.subtotal ?? 0 });
           }
         }
         if (showWishlist) {
           const res = responses[i++];
           if (res?.ok) {
-            const data = (await res.json()) as CountState;
+            const data = (await res.json()) as WishlistState;
             setWishlist({ count: data.count ?? 0 });
           }
         }
@@ -94,11 +97,18 @@ export function HeaderCounts({
   return (
     <div className="flex shrink-0 items-center gap-4 sm:gap-5">
       {showCart ? (
-        <Link href="/cart" aria-label={labels?.cart ?? "Cart"} className={iconClass}>
-          <span className="relative">
-            <ShoppingCart className="h-[24px] w-[24px]" strokeWidth={1.8} aria-hidden="true" />
-            <span className={badgeClass}>{cart.count}</span>
+        <Link href="/cart" aria-label={labels?.cart ?? "Cart"} className="group flex items-center gap-2 text-navy transition-colors hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+          <span className={iconClass}>
+            <span className="relative">
+              <ShoppingCart className="h-[24px] w-[24px]" strokeWidth={1.8} aria-hidden="true" />
+              <span className={badgeClass}>{cart.count}</span>
+            </span>
           </span>
+          {cart.count > 0 ? (
+            <span className="hidden text-[13px] font-semibold tracking-[0.01em] text-navy group-hover:text-brand sm:inline">
+              {format(cart.subtotal)}
+            </span>
+          ) : null}
         </Link>
       ) : null}
 
