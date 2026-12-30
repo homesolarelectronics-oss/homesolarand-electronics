@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Mail, MapPin, Phone, MailCheck, Shield, Factory } from "lucide-react";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import type { ContactSettings } from "@/lib/admin/settings-defaults";
-import { buildWhatsAppLink, normalizePhone } from "@/lib/whatsapp";
+import { buildWhatsAppLink, normalizePhone } from "@/lib/whatsapp-core";
 import type { SiteContentData } from "@/types";
 
 const KNOWN_LINK_HREFS: Record<string, string> = {

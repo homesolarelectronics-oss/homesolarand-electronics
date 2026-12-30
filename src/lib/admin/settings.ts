@@ -1,3 +1,6 @@
+import "server-only";
+
+import { cacheLife, cacheTag } from "next/cache";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Setting } from "@/models/Setting";
 import {
@@ -38,6 +41,10 @@ function mergeSection(key: SettingKey, stored: unknown): unknown {
 }
 
 export async function getSettings(): Promise<SettingsMap> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("settings");
+
   await connectToDatabase();
   const documents = await Setting.find({
     key: { $in: Object.keys(DEFAULT_SETTINGS) },
