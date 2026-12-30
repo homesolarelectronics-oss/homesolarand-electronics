@@ -103,7 +103,7 @@ export function ProductCardBuyRow({
         <PlaceOrderMark
           className={compact ? "h-[15px] w-[15px]" : "h-[17px] w-[17px] md:h-[15px] md:w-[15px]"}
         />
-        Place Order
+        Buy now
       </button>
       <button
         type="button"

@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
 import Image from "next/image";
 import Link from "next/link";
-import { Mail, MapPin, Phone, MailCheck, Shield, Factory } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import type { ContactSettings } from "@/lib/admin/settings-defaults";
 import { buildWhatsAppLink, normalizePhone } from "@/lib/whatsapp-core";
@@ -25,10 +25,7 @@ const KNOWN_LINK_HREFS: Record<string, string> = {
 function footerHref(link: { label: string; href: string }) {
   const canonical = KNOWN_LINK_HREFS[link.label.trim().toLowerCase()];
   const legacyHref =
-    !link.href ||
-    link.href === "#" ||
-    link.href === "/terms" ||
-    link.href === "/privacy";
+    !link.href || link.href === "#" || link.href === "/terms" || link.href === "/privacy";
   if (canonical && legacyHref) return canonical;
   return link.href || "#";
 }
@@ -43,159 +40,83 @@ export function Footer({
   brand: { name: string; logo: string };
 }) {
   const { footer } = content;
-  const socials = contact.socials;
+  const socials = contact.socials.filter((social) => social.href?.trim());
   const whatsappNumber = normalizePhone(contact.whatsappNumber);
   const whatsappLink = whatsappNumber
-    ? buildWhatsAppLink(whatsappNumber, `Hello ${brand.name}, I have a question.`)
+    ? buildWhatsAppLink(whatsappNumber, `Hello ${brand.name}, I need help with a product.`)
     : null;
+  const columns = footer.columns.filter((column) => column.links.length > 0).slice(0, 2);
 
   return (
-    <footer
-      className="bg-[var(--footer-bg)] text-[var(--footer-text)] border-t"
-    >
-      <div className="container-page py-16 md:py-20">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[1.2fr_1fr_1fr]">
-          {/* Brand & Contact */}
-          <div className="md:col-span-1 lg:col-span-1">
-            <div className="mb-8">
-              <Link
-                href="/"
-                aria-label={brand.name}
-                className="inline-flex rounded-md px-4 py-3 mb-6 bg-[var(--footer-card)]"
-              >
-                <Image
-                  src={brand.logo}
-                  alt={brand.name}
-                  width={867}
-                  height={177}
-                  className="h-auto w-[180px] max-w-full sm:w-[220px] lg:w-[240px] object-contain"
-                />
-              </Link>
+    <footer className="border-t border-[#E8EBF0] bg-white text-[#1F2937]">
+      <div className="container-page py-10 sm:py-12">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-14">
+          <div className="max-w-[340px]">
+            <Link href="/" aria-label={brand.name} className="inline-flex">
+              <Image
+                src={brand.logo}
+                alt={brand.name}
+                width={867}
+                height={177}
+                className="h-auto w-[168px] sm:w-[184px]"
+              />
+            </Link>
 
-              <div className="space-y-4 text-[13px] leading-relaxed">
-                <p className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--footer-muted)]" strokeWidth={1.7} />
+            <div className="mt-6 space-y-2.5 text-[14px] leading-6 text-[#5B6472]">
+              {contact.address ? (
+                <p className="flex items-start gap-2.5">
+                  <MapPin className="mt-1 h-4 w-4 shrink-0 text-[#1D4ED8]" strokeWidth={1.7} aria-hidden="true" />
                   <span>{contact.address}</span>
                 </p>
-                <p className="flex items-center gap-2">
-                  <Phone className="h-4 w-4 shrink-0 text-[var(--footer-muted)]" strokeWidth={1.7} />
-                  <a
-                    href={`tel:${contact.primaryPhone.replace(/\s/g, "")}`}
-                    className="transition-colors hover:text-[var(--footer-primary)]"
-                  >
-                    <strong>{contact.primaryPhone}</strong>
+              ) : null}
+              {contact.primaryPhone ? (
+                <p className="flex items-center gap-2.5">
+                  <Phone className="h-4 w-4 shrink-0 text-[#1D4ED8]" strokeWidth={1.7} aria-hidden="true" />
+                  <a href={`tel:${contact.primaryPhone.replace(/\s/g, "")}`} className="text-[#111827] transition-colors hover:text-[#1D4ED8]">
+                    {contact.primaryPhone}
                   </a>
                 </p>
-                <p className="flex items-center gap-2">
-                  <Mail className="h-4 w-4 shrink-0 text-[var(--footer-muted)]" strokeWidth={1.7} />
-                  <a
-                    href={`mailto:${contact.supportEmail}`}
-                    className="transition-colors hover:text-[var(--footer-primary)]"
-                  >
+              ) : null}
+              {contact.supportEmail ? (
+                <p className="flex items-center gap-2.5">
+                  <Mail className="h-4 w-4 shrink-0 text-[#1D4ED8]" strokeWidth={1.7} aria-hidden="true" />
+                  <a href={`mailto:${contact.supportEmail}`} className="break-all transition-colors hover:text-[#1D4ED8]">
                     {contact.supportEmail}
                   </a>
                 </p>
-              </div>
-
-              {/* Newsletter */}
-              <div className="mt-6 max-w-sm">
-                <h4 className="font-medium text-white mb-3">Subscribe for updates</h4>
-                <p className="text-[11px] text-[var(--footer-muted)] mb-3">
-                  Get the latest solar tips, product launches, and exclusive offers.
-                </p>
-                <form
-                  className="flex flex-col sm:flex-row gap-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const input = e.target.querySelector('input') as HTMLInputElement;
-                    if (input && input.value) {
-                      input.value = "";
-                      alert("Thank you for subscribing!");
-                    }
-                  }}
-                >
-                  <input
-                    type="email"
-                    placeholder="Enter your email"
-                    className="flex-1 rounded-md px-4 py-2 border border-[var(--footer-border)] bg-[var(--footer-card)] text-[var(--footer-text)] focus:outline-none focus:ring-2 focus:ring-[var(--footer-primary)] focus:border-transparent"
-                    required
-                  />
-                  <button
-                    type="submit"
-                    className="min-w-[140px] px-4 py-2 rounded-md bg-[var(--footer-primary)] text-white font-medium hover:bg-blue-600 transition-colors"
-                  >
-                    Subscribe
-                  </button>
-                </form>
-              </div>
+              ) : null}
             </div>
 
-            {/* Trust Badges */}
-            <div className="mt-8 pt-8 border-t text-[11px]">
-              <p className="text-[var(--footer-muted)] mb-4">Trusted by thousands</p>
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <div
-                    className="w-6 h-6 rounded-md flex items-center justify-center mb-2"
-                    style={{
-                      background: "var(--footer-badge-bg)",
-                      color: "var(--footer-badge-fg)",
-                    }}
+            {socials.length > 0 ? (
+              <div className="mt-5 flex items-center gap-3">
+                {socials.map((social) => (
+                  <a
+                    key={`${social.platform}-${social.href}`}
+                    href={social.href}
+                    aria-label={social.label}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DCE3EE] text-[#334155] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8]"
                   >
-                    <Shield className="w-3 h-3" />
-                  </div>
-                  <p className="text-center text-[var(--footer-muted)] line-clamp-2">
-                    Order protection<br />
-                    Stay protected at every stage, from payment to after-sales
-                  </p>
-                </div>
-                <div>
-                  <div
-                    className="w-6 h-6 rounded-md flex items-center justify-center mb-2"
-                    style={{
-                      background: "var(--footer-badge-bg)",
-                      color: "var(--footer-badge-fg)",
-                    }}
-                  >
-                    <Factory className="w-3 h-3" />
-                  </div>
-                  <p className="text-center text-[var(--footer-muted)] line-clamp-2">
-                    Factory-direct pricing<br />
-                    Quality solar products at direct-from-factory prices
-                  </p>
-                </div>
-                <div>
-                  <div
-                    className="w-6 h-6 rounded-md flex items-center justify-center mb-2"
-                    style={{
-                      background: "var(--footer-badge-bg)",
-                      color: "var(--footer-badge-fg)",
-                    }}
-                  >
-                    <MailCheck className="w-3 h-3" />
-                  </div>
-                  <p className="text-center text-[var(--footer-muted)] line-clamp-2">
-                    Verified supplier<br />
-                    Connect with manufacturers with verified production capabilities
-                  </p>
-                </div>
+                    <SocialIcon platform={social.platform} className="h-4 w-4" />
+                  </a>
+                ))}
               </div>
-            </div>
+            ) : null}
           </div>
 
-          {/* Footer Columns */}
-          <div className="space-y-6">
-            {footer.columns.map((column) => (
+          <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-[minmax(0,0.7fr)_minmax(0,0.7fr)_minmax(0,1fr)] xl:gap-10">
+            {columns.map((column) => (
               <div key={column.title}>
-                <h3 className="font-semibold text-[14px] uppercase tracking-wider text-[var(--footer-primary)] mb-4">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111827]">
                   {column.title}
-                </h3>
-                <ul className="space-y-2">
+                </p>
+                <ul className="mt-4 space-y-2.5">
                   {column.links.map((link) => (
                     <li key={link.label}>
                       <Link
                         href={footerHref(link)}
-                        className="hover:text-[var(--footer-primary)] transition-colors"
+                        className="text-[14px] leading-6 text-[#5B6472] transition-colors hover:text-[#1D4ED8]"
                         aria-label={link.label}
                       >
                         {link.label}
@@ -205,110 +126,64 @@ export function Footer({
                 </ul>
               </div>
             ))}
-          </div>
 
-          {/* Instagram & Quick Links */}
-          <div className="space-y-6">
             <div>
-              <h3 className="font-semibold text-[14px] uppercase tracking-wider text-[var(--footer-primary)] mb-4">
-                {footer.instagram.title}
-              </h3>
-              <Link
-                href={footer.instagram.href}
-                className="relative overflow-hidden rounded-md mb-4"
-                aria-label="Instagram"
-              >
-                <Image
-                  src={footer.instagram.image}
-                  alt="Solar Home System Instagram"
-                  width={471}
-                  height={225}
-                  className="h-[180px] w-full object-cover transition-transform duration-300 hover:scale-[1.05]"
-                />
-              </Link>
-              <p className="text-[11px] text-[var(--footer-muted)]">
-                Follow us for solar tips and updates
+              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#111827]">
+                Newsletter
               </p>
-            </div>
+              <p className="mt-4 max-w-[280px] text-[14px] leading-6 text-[#5B6472]">
+                Occasional product updates and offers. No noise.
+              </p>
+              <form
+                className="mt-4 flex max-w-[320px] items-center gap-2 border-b border-[#CBD5E1] pb-2 focus-within:border-[#1D4ED8]"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const input = e.currentTarget.elements.namedItem("email") as HTMLInputElement | null;
+                  if (input?.value) {
+                    input.value = "";
+                    window.alert("Thank you for subscribing.");
+                  }
+                }}
+              >
+                <label className="sr-only" htmlFor="footer-email">Email address</label>
+                <input
+                  id="footer-email"
+                  name="email"
+                  type="email"
+                  placeholder="Email address"
+                  className="min-w-0 flex-1 bg-transparent text-[14px] text-[#111827] outline-none placeholder:text-[#94A3B8]"
+                  required
+                />
+                <button
+                  type="submit"
+                  aria-label="Subscribe"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#1D4ED8] transition-colors hover:bg-[#EFF6FF]"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+              </form>
 
-            <div>
-              <h3 className="font-semibold text-[14px] uppercase tracking-wider text-[var(--footer-primary)] mb-4">
-                Quick links
-              </h3>
-              <ul className="space-y-2">
-                <li>
-                  <Link
-                    href="/cart"
-                    className="hover:text-[var(--footer-primary)] transition-colors"
-                    aria-label="View cart"
-                  >
-                    Cart
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/checkout"
-                    className="hover:text-[var(--footer-primary)] transition-colors"
-                    aria-label="Checkout"
-                  >
-                    Checkout
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/orders"
-                    className="hover:text-[var(--footer-primary)] transition-colors"
-                    aria-label="My orders"
-                  >
-                    My orders
-                  </Link>
-                </li>
-              </ul>
+              {whatsappLink ? (
+                <a
+                  href={whatsappLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 inline-flex items-center gap-1.5 text-[14px] text-[#111827] underline decoration-[#CBD5E1] underline-offset-4 transition-colors hover:text-[#1D4ED8] hover:decoration-[#1D4ED8]"
+                >
+                  WhatsApp us
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ) : null}
             </div>
           </div>
         </div>
 
-        {/* Bottom Section */}
-        <div className="mt-12 pt-12 border-t text-center sm:text-left">
-          <div className="mb-6">
-            <p className="text-[11px] text-[var(--footer-muted)]">
-              {footer.copyright}
-            </p>
-            <div className="mt-3 sm:justify-end">
-              {socials.slice(0, 4).map((social) => (
-                <a
-                  key={`bottom-${social.platform}-${social.href}`}
-                  href={social.href}
-                  aria-label={social.label}
-                  className="text-[var(--footer-muted)] hover:text-[var(--footer-primary)] transition-colors h-8 w-8 rounded-full flex items-center justify-center"
-                >
-                  <SocialIcon platform={social.platform} className="h-3.5 w-3.5" />
-                </a>
-              ))}
-              <a
-                href="/admin/login"
-                title="Admin sign in"
-                className="hidden sm:block inline-flex items-center justify-center px-4 py-2 text-[11px] font-medium text-[var(--footer-muted)] bg-white/10 rounded-md hover:bg-white/20 transition-colors"
-              >
-                Admin
-              </a>
-            </div>
-          </div>
-
-          <div className="mt-4 text-[11px] text-[var(--footer-muted)]">
-            <a
-              href="/privacy-policy"
-              className="hover:text-[var(--footer-primary)] transition-colors"
-            >
-              Privacy policy
-            </a>
-            <span className="mx-2">·</span>
-            <a
-              href="/terms-and-conditions"
-              className="hover:text-[var(--footer-primary)] transition-colors"
-            >
-              Terms & conditions
-            </a>
+        <div className="mt-10 flex flex-col gap-3 border-t border-[#E8EBF0] pt-5 text-[13px] text-[#6B7280] sm:flex-row sm:items-center sm:justify-between">
+          <p>{footer.copyright}</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link href="/privacy-policy" className="transition-colors hover:text-[#111827]">Privacy</Link>
+            <Link href="/terms-and-conditions" className="transition-colors hover:text-[#111827]">Terms</Link>
+            <Link href="/contact" className="transition-colors hover:text-[#111827]">Contact</Link>
           </div>
         </div>
       </div>

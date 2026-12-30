@@ -494,7 +494,7 @@ export function ProductBuyBox({
               className="col-span-2 row-start-2 flex h-14 items-center justify-center gap-2.5 rounded-[8px] border border-[#D97706] bg-[#F59E0B] px-4 text-[15px]! font-bold! tracking-[0.01em]! text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0 disabled:cursor-wait disabled:opacity-70 sm:col-span-1 sm:col-start-2 sm:row-start-1"
             >
               <ImpulseGlyph className="h-[20px] w-[20px]" strokeWidth={1.8} />
-              Place Order
+              Buy Now
             </button>
 
             <WishlistButton
@@ -506,7 +506,7 @@ export function ProductBuyBox({
             />
           </div>
           <p className="mt-3.5 text-[14px]! leading-6! text-muted">
-            Add to cart to keep shopping, or choose Place Order to go straight to delivery.
+            Add to cart to keep shopping, or choose Buy Now to go straight to delivery.
           </p>
         </div>
       )}
