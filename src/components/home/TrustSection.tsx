@@ -134,7 +134,7 @@ function ProtectionIcon() {
         x="29"
         y="43"
         textAnchor="middle"
-        fontFamily="Arial, Helvetica, sans-serif"
+        fontFamily="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
         fontSize="30"
         fontWeight="800"
         fill="#ffffff"

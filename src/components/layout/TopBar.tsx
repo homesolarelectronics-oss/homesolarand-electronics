@@ -50,7 +50,13 @@ export function TopBar({ contact }: TopBarProps) {
     <div className="sticky top-0 z-50 bg-navy py-2 text-white text-[13px]">
       {showMobileMessage ? (
         <div className="container-page flex items-center justify-center">
-          <span className="text-center text-[13px] text-white">{mobileMessage.text}</span>
+          <span className="text-center text-[13px] text-white">
+            {mobileMessage.key === "tel" ? (
+              <strong>{mobileMessage.text}</strong>
+            ) : (
+              mobileMessage.text
+            )}
+          </span>
         </div>
       ) : (
         <div className="container-page flex flex-wrap items-center justify-between gap-4">
@@ -83,8 +89,13 @@ export function TopBar({ contact }: TopBarProps) {
               <Link href="/contact" className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/90 transition-colors hover:text-white">
                 Contact Us
               </Link>
-              <span>{contact.primaryPhone}</span>
-              {contact.secondaryPhone ? <span> / {contact.secondaryPhone.replace(/^(\+250)(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4")}</span> : null}
+              <strong>{contact.primaryPhone}</strong>
+              {contact.secondaryPhone ? (
+                <strong>
+                  {" "}
+                  / {contact.secondaryPhone.replace(/^(\+250)(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4")}
+                </strong>
+              ) : null}
             </span>
           )}
         </div>

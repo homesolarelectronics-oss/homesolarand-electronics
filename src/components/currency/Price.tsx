@@ -14,9 +14,12 @@ export function Price({
 }) {
   const { format } = useCurrency();
   return (
-    <span className={className} data-testid={testId}>
+    <em
+      className={`price-highlight${className ? ` ${className}` : ""}`}
+      data-testid={testId}
+    >
       {value == null ? "Price on request" : format(value)}
-    </span>
+    </em>
   );
 }
 
@@ -40,9 +43,12 @@ export function PriceRange({
         : format(price);
 
   return (
-    <span className={className} data-testid={testId}>
+    <em
+      className={`price-highlight${className ? ` ${className}` : ""}`}
+      data-testid={testId}
+    >
       {label}
-    </span>
+    </em>
   );
 }
 
@@ -90,9 +96,9 @@ export function PriceTag({
       <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted sm:text-[11px]">
         {currency}
       </span>
-      <span className="truncate text-[17px] font-bold leading-none tabular-nums text-ink sm:text-[19px]">
+      <em className="price-highlight truncate text-[17px] leading-none tabular-nums text-ink sm:text-[19px]">
         {amount}
-      </span>
+      </em>
     </span>
   );
 }

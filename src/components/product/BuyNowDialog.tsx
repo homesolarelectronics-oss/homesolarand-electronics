@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { Price } from "@/components/currency/Price";
@@ -23,6 +31,8 @@ type BuyNowDialogProps = {
   variantSku?: string | null;
   /** Quantity already placed in the cart when the dialog opened. */
   initialQuantity: number;
+  /** The Place Order button the dialog should appear next to. */
+  anchor?: HTMLElement | null;
 };
 
 /**
@@ -37,11 +47,22 @@ export function BuyNowDialog({
   sizeLabel,
   variantSku,
   initialQuantity,
+  anchor,
 }: BuyNowDialogProps) {
   const [quantity, setQuantity] = useState(initialQuantity);
   const [syncing, setSyncing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const restoreOverflow = useRef<string | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const [position, setPosition] = useState<{
+    left: number;
+    top: number;
+    maxHeight: number;
+  } | null>(null);
 
   // Reset the stepper when the dialog opens for a fresh purchase.
   const [openState, setOpenState] = useState(open);
@@ -55,13 +76,9 @@ export function BuyNowDialog({
 
   useEffect(() => {
     if (!open) return;
-    restoreOverflow.current = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      if (restoreOverflow.current !== null) {
-        document.body.style.overflow = restoreOverflow.current;
-      }
-    };
+    // Avoid body scroll locking here: it can reset scroll position on mobile,
+    // which moves the anchor out from under the dialog.
+    return () => {};
   }, [open]);
 
   useEffect(() => {
@@ -73,7 +90,111 @@ export function BuyNowDialog({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
-  if (!open) return null;
+  // Anchor the dialog next to the Place Order button that opened it instead
+  // of pinning it to the top-center of the viewport for every product.
+  // Positioned in a body portal so ancestor transforms/overflow cannot trap it.
+  const place = useCallback(() => {
+    if (!open || !anchor || !cardRef.current) {
+      setPosition(null);
+      return;
+    }
+
+    const rect = anchor.getBoundingClientRect();
+    const card = cardRef.current;
+    const margin = 12;
+    const gap = 12;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const cardWidth = Math.min(540, Math.max(240, viewportWidth - margin * 2));
+    const maxHeight = Math.max(160, viewportHeight - margin * 2);
+    // scrollHeight keeps the natural content height even when a previous
+    // placement capped the card to a shorter viewport space.
+    const cardHeight = Math.min(card.scrollHeight + 2, maxHeight);
+    const clamp = (value: number, min: number, max: number) =>
+      Math.min(Math.max(value, min), Math.max(min, max));
+
+    const centeredLeft = clamp(
+      rect.left + rect.width / 2 - cardWidth / 2,
+      margin,
+      viewportWidth - margin - cardWidth,
+    );
+    const centeredTop = clamp(
+      rect.top + rect.height / 2 - cardHeight / 2,
+      margin,
+      viewportHeight - margin - cardHeight,
+    );
+
+    const fitsInViewport = (left: number, top: number) =>
+      left >= margin &&
+      top >= margin &&
+      left + cardWidth <= viewportWidth - margin &&
+      top + cardHeight <= viewportHeight - margin;
+
+    const candidates = [
+      { left: centeredLeft, top: rect.bottom + gap },
+      { left: centeredLeft, top: rect.top - gap - cardHeight },
+      { left: rect.right + gap, top: centeredTop },
+      { left: rect.left - gap - cardWidth, top: centeredTop },
+    ];
+    const fit = candidates.find((candidate) =>
+      fitsInViewport(candidate.left, candidate.top),
+    );
+
+    const clampToViewport = (left: number, top: number, height: number) => ({
+      left: clamp(left, margin, viewportWidth - margin - cardWidth),
+      top: clamp(top, margin, viewportHeight - margin - Math.min(height, maxHeight)),
+      maxHeight: Math.min(height, maxHeight),
+    });
+
+    // If the button is scrolled far off-screen (e.g. body scroll lock shifted
+    // layout), keep the dialog fully visible in the viewport.
+    const anchorOffscreen =
+      rect.bottom < margin ||
+      rect.top > viewportHeight - margin ||
+      rect.right < margin ||
+      rect.left > viewportWidth - margin;
+
+    if (fit && !anchorOffscreen) {
+      setPosition(clampToViewport(fit.left, fit.top, cardHeight));
+      return;
+    }
+
+    // No room on any side at full height: sit on the roomier side of the
+    // button and let the card scroll internally instead of overlapping it.
+    const spaceAbove = rect.top - gap - margin;
+    const spaceBelow = viewportHeight - rect.bottom - gap - margin;
+    if (!anchorOffscreen && Math.max(spaceAbove, spaceBelow) >= 120) {
+      if (spaceAbove >= spaceBelow) {
+        const available = Math.min(maxHeight, spaceAbove);
+        setPosition(
+          clampToViewport(centeredLeft, rect.top - gap - available, available),
+        );
+      } else {
+        const available = Math.min(maxHeight, spaceBelow);
+        setPosition(clampToViewport(centeredLeft, rect.bottom + gap, available));
+      }
+      return;
+    }
+
+    setPosition(clampToViewport(centeredLeft, margin, maxHeight));
+  }, [anchor, open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    place();
+  }, [open, place]);
+
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, [open, place]);
+
+  if (!open || !mounted) return null;
 
   const stock = product.stock;
   const image = product.images[0]?.src ?? product.image;
@@ -112,17 +233,36 @@ export function BuyNowDialog({
     variantSku ? `&variant=${encodeURIComponent(variantSku)}` : ""
   }`;
 
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Thanks for buying ${product.name}`}
-      className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/40 p-4 pt-6 backdrop-blur-sm sm:pt-12"
-      onClick={onClose}
-    >
+  return createPortal(
+    <div className="fixed inset-0 z-[90]" onClick={onClose}>
       <div
-        className="relative w-full max-w-[540px] rounded-[8px] border border-line bg-white p-6 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-8"
+        className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+        aria-hidden="true"
+      />
+      <div
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Thanks for buying ${product.name}`}
         onClick={(event) => event.stopPropagation()}
+        style={
+          anchor
+            ? {
+                left: position?.left ?? 0,
+                top: position?.top ?? 0,
+                width: "min(540px, calc(100vw - 24px))",
+                maxHeight: position?.maxHeight ?? "calc(100dvh - 24px)",
+                visibility: position ? "visible" : "hidden",
+              }
+            : {
+                left: "50%",
+                top: 24,
+                width: "min(540px, calc(100vw - 24px))",
+                maxHeight: "calc(100dvh - 48px)",
+                transform: "translateX(-50%)",
+              }
+        }
+        className="fixed overflow-y-auto rounded-[8px] border border-line bg-white p-6 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-8"
       >
         <button
           type="button"
@@ -234,6 +374,7 @@ export function BuyNowDialog({
           </Link>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

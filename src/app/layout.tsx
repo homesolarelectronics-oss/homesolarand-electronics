@@ -1,16 +1,8 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
 import { getSetting } from "@/lib/admin/settings";
 import { getSiteUrl } from "@/lib/site";
 import RouteProgress from "@/components/RouteProgress";
 import "./globals.css";
-
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  variable: "--font-ibm-plex-sans",
-  display: "swap",
-});
 
 export async function generateMetadata(): Promise<Metadata> {
   const [general, seo] = await Promise.all([getSetting("general"), getSetting("seo")]);
@@ -51,8 +43,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={ibmPlexSans.variable}>
-      <body className="flex min-h-screen flex-col bg-white font-sans text-ink antialiased">
+    <html lang="en">
+      <body className="flex min-h-screen flex-col bg-white font-sans antialiased">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[8px] focus:bg-navy focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"

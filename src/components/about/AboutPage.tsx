@@ -116,7 +116,7 @@ export function AboutPage({ page, contact, brand }: AboutPageProps) {
                       Phone
                     </span>
                     <a href={phoneHref} className="text-ink hover:text-brand">
-                      {contact.primaryPhone}
+                      <strong>{contact.primaryPhone}</strong>
                     </a>
                   </p>
                   {whatsappLink ? (
@@ -130,7 +130,7 @@ export function AboutPage({ page, contact, brand }: AboutPageProps) {
                         rel="noopener noreferrer"
                         className="text-ink hover:text-brand"
                       >
-                        {contact.primaryPhone}
+                        <strong>{contact.primaryPhone}</strong>
                       </a>
                     </p>
                   ) : null}

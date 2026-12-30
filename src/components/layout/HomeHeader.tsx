@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Camera, ChevronDown, FileText, Menu, Search, UserRound } from "lucide-react";
+import { Camera, ChevronDown, FileText, Menu, Search } from "lucide-react";
 import { CurrencySelector } from "@/components/currency/CurrencySelector";
 import { HeaderCounts } from "@/components/layout/HeaderCounts";
 import { MobileMenu } from "@/components/layout/MobileMenu";
@@ -172,22 +172,6 @@ export function HomeHeader({
               <HeaderCounts
                 labels={{ wishlist: header.wishlistLabel, cart: header.cartLabel }}
               />
-
-              <Link
-                href="/login"
-                aria-label={header.accountLabel}
-                className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.04em] text-ink transition-colors hover:text-amber-ink"
-              >
-                <UserRound className="h-[22px] w-[22px]" strokeWidth={1.8} />
-                <span className="hidden 2xl:inline">{header.accountLabel}</span>
-              </Link>
-
-              <Link
-                href="/register"
-                className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(100deg,#f59e0b_0%,#fbbf24_100%)] px-4 text-[12.5px] font-bold text-navy transition-shadow hover:shadow-[0_8px_20px_rgba(217,119,6,0.28)] xl:px-5"
-              >
-                Create account
-              </Link>
             </div>
           </div>
         </div>
@@ -235,14 +219,14 @@ export function HomeHeader({
                       platform="whatsapp"
                       className="h-[15px] w-[15px] shrink-0 text-[#25D366]"
                     />
-                    {contact.primaryPhone}
+                    <strong>{contact.primaryPhone}</strong>
                   </a>
                 ) : (
                   <a
                     href={`tel:${contact.primaryPhone}`}
                     className="transition-colors hover:text-navy"
                   >
-                    {contact.primaryPhone}
+                    <strong>{contact.primaryPhone}</strong>
                   </a>
                 )
               ) : null}
@@ -278,7 +262,6 @@ export function HomeHeader({
               <div className="flex min-w-0 items-center justify-end">
                 <HeaderCounts
                   labels={{ wishlist: header.wishlistLabel, cart: header.cartLabel }}
-                  showWishlist={false}
                 />
               </div>
             </div>

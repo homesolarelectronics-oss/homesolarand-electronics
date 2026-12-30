@@ -25,6 +25,7 @@ export function ProductCardBuyRow({
 }) {
   const [status, setStatus] = useState<"idle" | "adding" | "added">("idle");
   const [buyDialogOpen, setBuyDialogOpen] = useState(false);
+  const [buyAnchor, setBuyAnchor] = useState<HTMLElement | null>(null);
   const resetTimer = useRef<number | null>(null);
 
   useEffect(
@@ -49,6 +50,7 @@ export function ProductCardBuyRow({
     event.stopPropagation();
     if (outOfStock || product.price == null || status === "adding") return;
 
+    setBuyAnchor(event.currentTarget);
     setStatus("adding");
     try {
       await addProductToCart();
@@ -101,7 +103,7 @@ export function ProductCardBuyRow({
         <PlaceOrderMark
           className={compact ? "h-[15px] w-[15px]" : "h-[17px] w-[17px] md:h-[15px] md:w-[15px]"}
         />
-        Buy now
+        Place Order
       </button>
       <button
         type="button"
@@ -135,6 +137,7 @@ export function ProductCardBuyRow({
         open={buyDialogOpen}
         onClose={() => setBuyDialogOpen(false)}
         initialQuantity={1}
+        anchor={buyAnchor}
       />
     </div>
   );

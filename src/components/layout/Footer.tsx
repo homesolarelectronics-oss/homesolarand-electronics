@@ -83,7 +83,7 @@ export function Footer({
                     href={`tel:${contact.primaryPhone.replace(/\s/g, "")}`}
                     className="transition-colors hover:text-[var(--footer-primary)]"
                   >
-                    {contact.primaryPhone}
+                    <strong>{contact.primaryPhone}</strong>
                   </a>
                 </p>
                 <p className="flex items-center gap-2">
