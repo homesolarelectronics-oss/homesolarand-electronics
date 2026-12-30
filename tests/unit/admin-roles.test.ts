@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ASSIGNABLE_ADMIN_ROLES, ROLE_LABELS, can, isAdminRole } from "@/lib/admin/permissions";
-import { ADMIN_NAV, PRICE_ENTRY_NAV, canSeeSide } from "@/lib/admin/nav";
+import { ADMIN_NAV, PRICE_ENTRY_NAV, STOCK_MANAGER_NAV, canSeeSide } from "@/lib/admin/nav";
 import { adminLandingPath } from "@/lib/admin/redirect";
 
 describe("split admin roles", () => {
@@ -12,6 +12,7 @@ describe("split admin roles", () => {
     expect(isAdminRole("shop_admin")).toBe(true);
     expect(isAdminRole("photographer")).toBe(true);
     expect(isAdminRole("price_entry")).toBe(true);
+    expect(isAdminRole("stock_manager")).toBe(true);
   });
 
   it("the price entry account reaches the grid and edit pages linked from it", () => {
@@ -52,12 +53,73 @@ describe("split admin roles", () => {
     expect(canSeeSide("price_entry", "developer")).toBe(false);
 
     // The panel is only granted to its own role plus the two full-access roles.
-    for (const role of ["shop_admin", "admin", "editor", "support", "photographer"] as const) {
+    for (const role of [
+      "shop_admin",
+      "admin",
+      "editor",
+      "support",
+      "photographer",
+      "stock_manager",
+    ] as const) {
       expect(can(role, "price_entry:read")).toBe(false);
       expect(can(role, "price_entry:write")).toBe(false);
     }
     expect(can("owner", "price_entry:write")).toBe(true);
     expect(can("developer", "price_entry:write")).toBe(true);
+  });
+
+  it("the stock manager account only reaches the stock register", () => {
+    expect(can("stock_manager", "stock:read")).toBe(true);
+    expect(can("stock_manager", "stock:write")).toBe(true);
+    expect(adminLandingPath("stock_manager")).toBe("/admin/stock");
+
+    const denied = [
+      "dashboard:read",
+      "products:read",
+      "products:write",
+      "products:edit",
+      "price_entry:read",
+      "price_entry:write",
+      "categories:read",
+      "categories:write",
+      "inventory:read",
+      "inventory:write",
+      "orders:read",
+      "orders:write",
+      "customers:read",
+      "customers:write",
+      "reviews:read",
+      "campaigns:read",
+      "coupons:read",
+      "media:read",
+      "media:write",
+      "reports:read",
+      "settings:read",
+      "settings:write",
+      "users:read",
+      "users:write",
+      "audit:read",
+      "smtp:read",
+    ];
+    for (const permission of denied) {
+      expect(can("stock_manager", permission as never)).toBe(false);
+    }
+
+    const stockItems = STOCK_MANAGER_NAV.flatMap((group) => group.items);
+    expect(stockItems.map((item) => item.href)).toEqual(["/admin/stock"]);
+    expect(stockItems.every((item) => item.permission === "stock:read")).toBe(true);
+    expect(canSeeSide("stock_manager", "shop")).toBe(true);
+    expect(canSeeSide("stock_manager", "developer")).toBe(false);
+
+    // Only the stock role plus the full-access, legacy-admin and shop roles can open the register.
+    for (const role of ["owner", "developer", "shop_admin", "admin"] as const) {
+      expect(can(role, "stock:read")).toBe(true);
+      expect(can(role, "stock:write")).toBe(true);
+    }
+    for (const role of ["price_entry", "photographer", "editor", "support"] as const) {
+      expect(can(role, "stock:read")).toBe(false);
+      expect(can(role, "stock:write")).toBe(false);
+    }
   });
 
   it("the photographer account only reaches the inventory portal", () => {
@@ -93,10 +155,17 @@ describe("split admin roles", () => {
   });
 
   it("offers the assignable roles with labels", () => {
-    expect(ASSIGNABLE_ADMIN_ROLES).toEqual(["owner", "developer", "shop_admin", "price_entry"]);
+    expect(ASSIGNABLE_ADMIN_ROLES).toEqual([
+      "owner",
+      "developer",
+      "shop_admin",
+      "price_entry",
+      "stock_manager",
+    ]);
     expect(ROLE_LABELS.developer).toBe("Developer");
     expect(ROLE_LABELS.shop_admin).toBe("Shop Admin");
     expect(ROLE_LABELS.price_entry).toBe("Price & Quantity Entry");
+    expect(ROLE_LABELS.stock_manager).toBe("Stock Manager");
     expect(adminLandingPath("shop_admin")).toBe("/admin");
   });
 
@@ -191,9 +260,9 @@ describe("split admin roles", () => {
     expect(canSeeSide("photographer", "developer")).toBe(false);
   });
 
-  it("keeps the shop half to the ten day-to-day links", () => {
+  it("keeps the shop half to the day-to-day links, including the stock register", () => {
     const shopItems = ADMIN_NAV.filter((group) => group.side === "shop").flatMap((group) => group.items);
-    expect(shopItems).toHaveLength(10);
+    expect(shopItems).toHaveLength(11);
     const hrefs = shopItems.map((item) => item.href);
     expect(hrefs).toEqual([
       "/admin",
@@ -201,6 +270,7 @@ describe("split admin roles", () => {
       "/admin/orders",
       "/admin/customers",
       "/admin/products",
+      "/admin/stock",
       "/admin/categories",
       "/admin/inventory",
       "/admin/reviews",

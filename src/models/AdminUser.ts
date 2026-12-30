@@ -25,7 +25,17 @@ const adminUserSchema = new Schema<AdminUserDocument>(
       type: String,
       // "developer" and "shop_admin" replaced the old split; the legacy values
       // stay accepted so existing accounts keep signing in.
-      enum: ["owner", "developer", "shop_admin", "admin", "editor", "support", "photographer", "price_entry"],
+      enum: [
+        "owner",
+        "developer",
+        "shop_admin",
+        "admin",
+        "editor",
+        "support",
+        "photographer",
+        "price_entry",
+        "stock_manager",
+      ],
       required: true,
       index: true,
     },

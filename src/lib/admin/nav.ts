@@ -30,6 +30,7 @@ const SIDE_ACCESS: Record<AdminRole, Array<AdminSide | "both">> = {
   shop_admin: ["shop"],
   photographer: ["shop"],
   price_entry: ["shop"],
+  stock_manager: ["shop"],
   // Legacy accounts keep seeing both halves, filtered further by permission.
   admin: ["both"],
   editor: ["both"],
@@ -62,7 +63,27 @@ export const PRICE_ENTRY_NAV: AdminNavGroup[] = [
 ];
 
 /**
- * The shop half is deliberately short: the ten links a shopkeeper touches every
+ * The stock-manager account sees exactly one link: its standalone Excel-style
+ * stock register. It is kept out of ADMIN_NAV because it replaces the other
+ * shop pages for this role.
+ */
+export const STOCK_MANAGER_NAV: AdminNavGroup[] = [
+  {
+    side: "shop",
+    label: "Stock",
+    items: [
+      {
+        label: "Stock register",
+        href: "/admin/stock",
+        icon: "sheet",
+        permission: "stock:read",
+      },
+    ],
+  },
+];
+
+/**
+ * The shop half is deliberately short: the links a shopkeeper touches every
  * day. Everything else — storefront design, every settings page, SEO,
  * performance, users and the audit log — lives on the developer half, which the
  * developer (super admin) and the owner see.
@@ -90,6 +111,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     label: "Catalog",
     items: [
       { label: "Products", href: "/admin/products", icon: "package", permission: "products:read" },
+      { label: "Stock register", href: "/admin/stock", icon: "sheet", permission: "stock:read" },
       { label: "Categories", href: "/admin/categories", icon: "layers", permission: "categories:read" },
       { label: "Inventory", href: "/admin/inventory", icon: "boxes", permission: "inventory:read" },
       { label: "Reviews", href: "/admin/reviews", icon: "star", permission: "reviews:read" },

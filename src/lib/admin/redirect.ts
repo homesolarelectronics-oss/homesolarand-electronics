@@ -11,5 +11,6 @@ export function safeAdminRedirect(value: string | null | undefined) {
 export function adminLandingPath(role: AdminRole): string {
   if (can(role, "dashboard:read")) return "/admin";
   if (can(role, "price_entry:read")) return "/admin/price-entry";
+  if (can(role, "stock:read")) return "/admin/stock";
   return "/admin/login";
 }

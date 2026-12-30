@@ -58,6 +58,26 @@ describe("permission matrix", () => {
     expect(can("support", "settings:write")).toBe(false);
   });
 
+  it("stock manager can read and write stock but nothing else", () => {
+    expect(can("stock_manager", "stock:read")).toBe(true);
+    expect(can("stock_manager", "stock:write")).toBe(true);
+    expect(can("stock_manager", "dashboard:read")).toBe(false);
+    expect(can("stock_manager", "products:read")).toBe(false);
+    expect(can("stock_manager", "products:write")).toBe(false);
+    expect(can("stock_manager", "inventory:read")).toBe(false);
+    expect(can("stock_manager", "inventory:write")).toBe(false);
+    expect(can("stock_manager", "orders:write")).toBe(false);
+    expect(can("stock_manager", "users:write")).toBe(false);
+    expect(can("stock_manager", "settings:write")).toBe(false);
+  });
+
+  it("grants stock permissions to the full-access and shop roles", () => {
+    for (const role of ["owner", "developer", "shop_admin", "admin"] as const) {
+      expect(can(role, "stock:read")).toBe(true);
+      expect(can(role, "stock:write")).toBe(true);
+    }
+  });
+
   it("only owner and admin can write users", () => {
     expect(can("owner", "users:write")).toBe(true);
     expect(can("admin", "users:write")).toBe(false);

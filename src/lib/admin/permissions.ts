@@ -4,8 +4,8 @@
  * - owner: everything, including account management.
  * - developer: the super admin — full access to both halves of the sidebar
  *   and every permission, the same power as the owner.
- * - shop_admin (shopkeeper): running the shop — the ten sidebar links for
- *   products, stock, orders, customers, promotions, reviews and reports.
+ * - shop_admin (shopkeeper): running the shop — the day-to-day sidebar links
+ *   for products, stock, orders, customers, promotions, reviews and reports.
  *   Settings, SEO, storefront design, users and the audit log are the
  *   developer's half and stay out of the shopkeeper's sidebar.
  * - photographer: the inventory portal only — browsing inventory and capturing
@@ -14,6 +14,9 @@
  *   opened from that grid. Inline price/quantity entry and product removal live
  *   on the grid; the edit page is only reachable through a product name. No
  *   dashboard, product list, new-product form or any other admin page.
+ * - stock_manager: the Excel-style stock register only. Add, edit, archive,
+ *   restore and delete stock rows, including stock-only items that are hidden
+ *   from the storefront. No dashboard, orders, customers or settings access.
  *
  * The legacy roles (admin, editor, support) stay readable so accounts created
  * before the split keep signing in with the permissions they had.
@@ -27,11 +30,18 @@ export const ADMIN_ROLES = [
   "support",
   "photographer",
   "price_entry",
+  "stock_manager",
 ] as const;
 export type AdminRole = (typeof ADMIN_ROLES)[number];
 
 /** Roles that can be assigned when inviting or editing an account. */
-export const ASSIGNABLE_ADMIN_ROLES = ["owner", "developer", "shop_admin", "price_entry"] as const;
+export const ASSIGNABLE_ADMIN_ROLES = [
+  "owner",
+  "developer",
+  "shop_admin",
+  "price_entry",
+  "stock_manager",
+] as const;
 export type AssignableAdminRole = (typeof ASSIGNABLE_ADMIN_ROLES)[number];
 
 export const ROLE_LABELS: Record<AdminRole, string> = {
@@ -40,6 +50,7 @@ export const ROLE_LABELS: Record<AdminRole, string> = {
   shop_admin: "Shop Admin",
   photographer: "Inventory Photographer",
   price_entry: "Price & Quantity Entry",
+  stock_manager: "Stock Manager",
   admin: "Administrator",
   editor: "Editor",
   support: "Support",
@@ -50,6 +61,7 @@ export const ROLE_DESCRIPTIONS: Record<AssignableAdminRole, string> = {
   developer: "Super admin — full access to the shop and developer halves of the sidebar.",
   shop_admin: "Products, inventory, orders, customers, discounts, reviews and reports.",
   price_entry: "Price and quantity grid plus editing an existing product opened from the grid — no dashboard, product list or other admin sections.",
+  stock_manager: "Spreadsheet-style stock register: add, edit, archive, restore and delete stock items (including stock-only items) — no dashboard, orders, customers or settings.",
 };
 
 export const PERMISSIONS = [
@@ -67,6 +79,8 @@ export const PERMISSIONS = [
   "categories:write",
   "inventory:read",
   "inventory:write",
+  "stock:read",
+  "stock:write",
   "reviews:read",
   "reviews:write",
   "campaigns:read",
@@ -124,6 +138,8 @@ const SHOP_ADMIN_ALLOWED: Permission[] = [
   "categories:write",
   "inventory:read",
   "inventory:write",
+  "stock:read",
+  "stock:write",
   "reviews:read",
   "reviews:write",
   "campaigns:read",
@@ -168,6 +184,9 @@ const PRICE_ENTRY_ALLOWED: Permission[] = [
   "price_entry:write",
   "products:edit",
 ];
+
+/** The stock manager works only in the spreadsheet-style stock register. */
+const STOCK_MANAGER_ALLOWED: Permission[] = ["stock:read", "stock:write"];
 
 const ADMIN_DENIED: Permission[] = [
   "users:read",
@@ -253,6 +272,7 @@ const MATRIX: Record<AdminRole, Permission[]> = {
   support: SUPPORT_ALLOWED,
   photographer: PHOTOGRAPHER_ALLOWED,
   price_entry: PRICE_ENTRY_ALLOWED,
+  stock_manager: STOCK_MANAGER_ALLOWED,
 };
 
 export function permissionsFor(role: AdminRole): Permission[] {

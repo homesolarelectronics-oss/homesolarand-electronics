@@ -21,6 +21,13 @@ export type ProductDocument = {
   brand: string;
   gtin: string;
   mpn: string;
+  /** Internal stock code shown in the stock register. */
+  sku?: string;
+  costPrice?: number | null;
+  unit?: string;
+  supplier?: string;
+  location?: string;
+  stockNote?: string;
   lowStockThreshold?: number | null;
   archivedAt?: Date | null;
   description: string;
@@ -163,6 +170,12 @@ const productSchema = new Schema<ProductDocument>(
     brand: { type: String, default: "", trim: true },
     gtin: { type: String, default: "", trim: true },
     mpn: { type: String, default: "", trim: true },
+    sku: { type: String, default: "", trim: true, index: true },
+    costPrice: { type: Number, default: null, min: 0 },
+    unit: { type: String, default: "pcs", trim: true },
+    supplier: { type: String, default: "", trim: true },
+    location: { type: String, default: "", trim: true },
+    stockNote: { type: String, default: "", trim: true },
     lowStockThreshold: { type: Number, default: null, min: 0 },
     archivedAt: { type: Date, default: null },
     description: { type: String, required: true },
