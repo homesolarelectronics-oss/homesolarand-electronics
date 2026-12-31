@@ -3,10 +3,15 @@ import { BestSelling } from "@/components/home/BestSelling";
 import { Categories } from "@/components/home/Categories";
 import { Clients } from "@/components/home/Clients";
 import { Featured } from "@/components/home/Featured";
-import { InStock } from "@/components/home/InStock";
+import { HowItWorksSection } from "@/components/home/HowItWorksSection";
+import { InventorySections } from "@/components/home/InventorySections";
+import { MarketProductsSection } from "@/components/home/MarketProductsSection";
 import { LandingHero } from "@/components/home/LandingHero";
 import { Meet } from "@/components/home/Meet";
 import { PromoSlot } from "@/components/home/PromoSlot";
+import { QualityTagsSection } from "@/components/home/QualityTagsSection";
+import { QuickActionsSection } from "@/components/home/QuickActionsSection";
+import { QuoteCtaSection } from "@/components/home/QuoteCtaSection";
 import { TrustSection } from "@/components/home/TrustSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSetting } from "@/lib/admin/settings";
@@ -21,6 +26,8 @@ import {
 import { buildOrganization, buildStore, buildWebSite } from "@/lib/jsonld/organization";
 import { getStoreIdentity } from "@/lib/jsonld/store";
 import { pageMetadata } from "@/lib/seo/metadata";
+
+export const instant = false;
 
 export async function generateMetadata() {
   const [general, seo] = await Promise.all([getSetting("general"), getSetting("seo")]);
@@ -43,6 +50,7 @@ export default async function HomePage() {
     store,
     solarBestSellers,
     searchSuggestions,
+    contact,
   ] = await Promise.all([
       getAllCategories(),
       getDynamicFeaturedProducts(),
@@ -52,6 +60,7 @@ export default async function HomePage() {
       // pool is drawn from the Solar System tree.
       getDynamicSolarSystemBestSellers(),
       getSearchSuggestionProductNames(12),
+      getSetting("contact"),
     ]);
   const categories = allCategories.filter((category) => category.showOnHome);
   const solarCategories = allCategories
@@ -70,6 +79,9 @@ export default async function HomePage() {
         banner: { ...content.featured.banner, image: electronicsCategoryImage },
       }
     : content.featured;
+  const marketProducts = [...featured, ...solarBestSellers]
+    .filter((product, index, list) => list.findIndex((item) => item.id === product.id) === index)
+    .slice(0, 7);
 
   const sections = {
     hero: (
@@ -111,7 +123,7 @@ export default async function HomePage() {
         electronicsCategories={electronicsCategories}
       />
     ),
-    inStock: <InStock key="inStock" title="Explore Products" />,
+    inStock: <InventorySections key="inStock" />,
     meet: <Meet key="meet" meet={content.meet} campaign={campaign} />,
     clients: <Clients key="clients" clients={content.clients} />,
   };
@@ -130,9 +142,21 @@ export default async function HomePage() {
               badges={content.settings.trustBadges}
             />
           ) : null}
+          {section === "meet" ? (
+            <>
+              <MarketProductsSection products={marketProducts} />
+              <HowItWorksSection />
+              <QuickActionsSection />
+              <QuoteCtaSection
+                whatsappNumber={contact.whatsappNumber}
+                phone={contact.primaryPhone}
+              />
+            </>
+          ) : null}
           {sections[section] ?? null}
         </Fragment>
       ))}
+      <QualityTagsSection />
     </div>
   );
 }

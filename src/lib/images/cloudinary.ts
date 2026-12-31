@@ -86,6 +86,9 @@ export default function cloudinaryLoader({
   width: number;
   quality?: number;
 }): string {
-  if (!src.startsWith("https://")) return src;
+  if (!src.startsWith("https://")) {
+    const q = quality ?? 75;
+    return `${src}${src.includes("?") ? "&" : "?"}w=${width}&q=${q}`;
+  }
   return buildCloudinaryUrl(src, { width, quality });
 }
