@@ -1,3 +1,4 @@
+import { formatDeliverySchedule } from "@/lib/delivery-slots";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isValidObjectId } from "mongoose";
@@ -314,6 +315,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                   ]
                     .filter(Boolean)
                     .join(", ")}
+                  {order.delivery.timeSlot || order.delivery.preferredDate ? (
+                    <span className="block text-admin-muted">
+                      Preferred: {formatDeliverySchedule(order.delivery.timeSlot, order.delivery.preferredDate)}
+                    </span>
+                  ) : null}
                   {order.delivery.landmark ? (
                     <span className="block text-admin-muted">
                       Landmark: {order.delivery.landmark}

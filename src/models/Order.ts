@@ -75,6 +75,10 @@ export type OrderDocument = {
     landmark: string;
     city: string;
     notes: string;
+    /** Preferred delivery time slot id from DELIVERY_TIME_SLOTS. */
+    timeSlot?: string;
+    /** Preferred delivery date as YYYY-MM-DD. */
+    preferredDate?: string;
   };
   items: OrderItem[];
   subtotal: number;
@@ -184,6 +188,8 @@ const orderSchema = new Schema<OrderDocument>(
       landmark: { type: String, default: "" },
       city: { type: String, default: "" },
       notes: { type: String, default: "" },
+      timeSlot: { type: String, default: "" },
+      preferredDate: { type: String, default: "" },
     },
     items: { type: [orderItemSchema], default: [] },
     subtotal: { type: Number, required: true, min: 0 },

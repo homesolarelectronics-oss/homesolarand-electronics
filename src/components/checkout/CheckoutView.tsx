@@ -16,6 +16,8 @@ import {
   getDistricts,
   getSectors,
 } from "@/lib/rwanda-locations";
+import { DELIVERY_TIME_SLOTS, DELIVERY_SCHEDULE_MAX_DAYS } from "@/lib/delivery-slots";
+import { zonedCalendarDate, zonedDateKey } from "@/lib/time";
 import { checkoutSchema } from "@/schemas/checkout";
 import {
   CHECKOUT_PAYMENT_LABELS,
@@ -45,6 +47,8 @@ type CheckoutValues = {
   sector: string;
   address: string;
   landmark: string;
+  timeSlot: string;
+  preferredDate: string;
   notes: string;
 };
 
@@ -73,6 +77,8 @@ const FIELD_ORDER = [
   "delivery.sector",
   "delivery.address",
   "delivery.landmark",
+  "delivery.timeSlot",
+  "delivery.preferredDate",
 ];
 const FIELD_NAMES: Record<string, string> = {
   "customer.name": "customer.name",
@@ -83,6 +89,8 @@ const FIELD_NAMES: Record<string, string> = {
   "delivery.sector": "delivery.sector",
   "delivery.address": "delivery.address",
   "delivery.landmark": "delivery.landmark",
+  "delivery.timeSlot": "delivery.timeSlot",
+  "delivery.preferredDate": "delivery.preferredDate",
   notes: "notes",
 };
 const ERROR_KEYS: Record<keyof CheckoutValues, string> = {
@@ -94,6 +102,8 @@ const ERROR_KEYS: Record<keyof CheckoutValues, string> = {
   sector: "delivery.sector",
   address: "delivery.address",
   landmark: "delivery.landmark",
+  timeSlot: "delivery.timeSlot",
+  preferredDate: "delivery.preferredDate",
   notes: "notes",
 };
 
@@ -138,6 +148,8 @@ export function CheckoutView({
     sector: "",
     address: "",
     landmark: "",
+    timeSlot: "",
+    preferredDate: "",
     notes: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -215,6 +227,16 @@ export function CheckoutView({
               : "",
           address: typeof parsed.address === "string" ? parsed.address : current.address,
           landmark: typeof parsed.landmark === "string" ? parsed.landmark : current.landmark,
+          timeSlot:
+            typeof parsed.timeSlot === "string" &&
+            DELIVERY_TIME_SLOTS.some((slot) => slot.id === parsed.timeSlot)
+              ? parsed.timeSlot
+              : "",
+          preferredDate:
+            typeof parsed.preferredDate === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(parsed.preferredDate)
+              ? parsed.preferredDate
+              : "",
           notes: typeof parsed.notes === "string" ? parsed.notes : current.notes,
         }));
       } catch {
@@ -376,6 +398,8 @@ export function CheckoutView({
         sector: values.sector,
         address: values.address,
         landmark: values.landmark,
+        timeSlot: values.timeSlot,
+        preferredDate: values.preferredDate,
       },
       notes: values.notes,
       paymentMethod,
@@ -476,6 +500,20 @@ export function CheckoutView({
   const selectedLocation =
     districtOptions.find((entry) => entry.name === values.district) ?? null;
   const addressInvalid = Boolean(errors["delivery.address"]);
+  const scheduleMinDate = zonedDateKey(new Date());
+  const scheduleMaxDate = (() => {
+    const date = zonedCalendarDate(new Date());
+    date.setUTCDate(date.getUTCDate() + DELIVERY_SCHEDULE_MAX_DAYS);
+    return date.toISOString().slice(0, 10);
+  })();
+  const scheduleSummary = [
+    values.preferredDate || "",
+    DELIVERY_TIME_SLOTS.find((slot) => slot.id === values.timeSlot)
+      ? `${DELIVERY_TIME_SLOTS.find((slot) => slot.id === values.timeSlot)?.label} (${DELIVERY_TIME_SLOTS.find((slot) => slot.id === values.timeSlot)?.window})`
+      : "",
+  ]
+    .filter(Boolean)
+    .join(", ");
 
 
   if (cartGate === "pending") {
@@ -798,6 +836,56 @@ export function CheckoutView({
                 />
                 <FieldError id="delivery.landmark-error" message={errors["delivery.landmark"]} />
               </div>
+              <div>
+                <label htmlFor="delivery.preferredDate" className="text-[12px] font-medium text-ink">
+                  Preferred delivery date <span className="font-normal text-muted">(optional)</span>
+                </label>
+                <input
+                  id="delivery.preferredDate"
+                  name="delivery.preferredDate"
+                  type="date"
+                  min={scheduleMinDate}
+                  max={scheduleMaxDate}
+                  value={values.preferredDate}
+                  onChange={(event) => update("preferredDate", event.target.value)}
+                  aria-invalid={Boolean(errors["delivery.preferredDate"])}
+                  aria-describedby={
+                    errors["delivery.preferredDate"] ? "delivery.preferredDate-error" : undefined
+                  }
+                  className={`mt-1.5 ${inputClass(Boolean(errors["delivery.preferredDate"]))}`}
+                />
+                <FieldError
+                  id="delivery.preferredDate-error"
+                  message={errors["delivery.preferredDate"]}
+                />
+              </div>
+              <div>
+                <label htmlFor="delivery.timeSlot" className="text-[12px] font-medium text-ink">
+                  Preferred time slot <span className="font-normal text-muted">(optional)</span>
+                </label>
+                <select
+                  id="delivery.timeSlot"
+                  name="delivery.timeSlot"
+                  value={values.timeSlot}
+                  onChange={(event) => update("timeSlot", event.target.value)}
+                  aria-invalid={Boolean(errors["delivery.timeSlot"])}
+                  aria-describedby={
+                    errors["delivery.timeSlot"] ? "delivery.timeSlot-error" : undefined
+                  }
+                  className={`mt-1.5 ${inputClass(Boolean(errors["delivery.timeSlot"]))}`}
+                >
+                  <option value="">Any time</option>
+                  {DELIVERY_TIME_SLOTS.map((slot) => (
+                    <option key={slot.id} value={slot.id}>
+                      {slot.label} ({slot.window})
+                    </option>
+                  ))}
+                </select>
+                <FieldError
+                  id="delivery.timeSlot-error"
+                  message={errors["delivery.timeSlot"]}
+                />
+              </div>
             </div>
           </section>
         </div>
@@ -1041,6 +1129,12 @@ export function CheckoutView({
                 <div className="flex justify-between gap-4 border-t border-line pt-3 text-muted">
                   <dt>Payment</dt>
                   <dd className="text-ink">{CHECKOUT_PAYMENT_LABELS[paymentMethod]}</dd>
+                </div>
+              ) : null}
+              {scheduleSummary ? (
+                <div className="flex justify-between gap-4 text-muted">
+                  <dt>Delivery preference</dt>
+                  <dd className="text-right text-ink">{scheduleSummary}</dd>
                 </div>
               ) : null}
             </dl>

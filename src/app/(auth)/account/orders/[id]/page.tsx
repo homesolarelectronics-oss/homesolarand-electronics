@@ -1,3 +1,4 @@
+import { formatDeliverySchedule } from "@/lib/delivery-slots";
 import Link from "next/link";
 import { ChevronLeft, MapPin, Package, Truck } from "lucide-react";
 import { getOrderDetails } from "@/app/(auth)/actions/dashboard-actions";
@@ -181,6 +182,11 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                       .filter(Boolean)
                       .join(", ")}
                   </p>
+                  {order.delivery.timeSlot || order.delivery.preferredDate ? (
+                    <p className="mt-1 text-sm text-muted">
+                      Preferred: {formatDeliverySchedule(order.delivery.timeSlot, order.delivery.preferredDate)}
+                    </p>
+                  ) : null}
                   {order.delivery.notes ? (
                     <p className="mt-1 text-sm text-muted">{order.delivery.notes}</p>
                   ) : null}

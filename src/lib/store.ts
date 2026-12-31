@@ -50,6 +50,19 @@ async function loadPopulatedCart(sessionId: string) {
     .lean()) as PopulatedCart | null;
 }
 
+/** Associates a guest cart with the signed-in customer so recovery can reach them. */
+export async function linkCartToCustomer(
+  sessionId: string | null | undefined,
+  customerId: string | null | undefined,
+): Promise<void> {
+  if (!sessionId || !customerId) return;
+  await connectToDatabase();
+  await Cart.updateOne(
+    { sessionId, $or: [{ customerId: null }, { customerId: { $exists: false } }] },
+    { $set: { customerId } },
+  );
+}
+
 export async function getCart(
   sessionId: string,
   options: CartQuoteOptions = {},

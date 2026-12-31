@@ -4,6 +4,7 @@ import { Cart } from "@/models/Cart";
 import { CartAbandonment, type AbandonmentStage } from "@/models/CartAbandonment";
 import { Coupon } from "@/models/Coupon";
 import { Product } from "@/models/Product";
+import { Customer } from "@/models/Customer";
 import { Order } from "@/models/Order";
 import { sendNotification, buildAbandonmentMessage } from "@/lib/notifications";
 import { getSetting } from "@/lib/admin/settings";
@@ -27,36 +28,66 @@ interface StageConfig {
 
 const STAGE_CONFIG: readonly StageConfig[] = cartAbandonment.messageSequence as readonly StageConfig[];
 
-async function getCartDetails(sessionId: string): Promise<{
-  items: Array<{ productId: Types.ObjectId; name: string; price: number }>;
+async function getCartDetails(sessionId: string, fallbackUserId?: Types.ObjectId | null): Promise<{
+  items: Array<{ productId: Types.ObjectId; name: string; price: number; quantity: number }>;
   value: number;
   userId?: Types.ObjectId;
   phone?: string;
   email?: string;
+  customerName?: string;
 } | null> {
   const cart = await Cart.findOne({ sessionId }).lean();
   if (!cart || cart.items.length === 0) return null;
 
   const productIds = cart.items.map((item) => item.product);
-  const products = await Product.find({ _id: { $in: productIds } }).select("name price").lean();
+  const products = await Product.find({ _id: { $in: productIds } })
+    .select("name price variants")
+    .lean();
   const productMap = new Map(products.map((p) => [p._id.toString(), p]));
 
   const items = cart.items
     .map((item) => {
       const product = productMap.get(item.product.toString());
-      return product ? { productId: item.product, name: product.name, price: product.price ?? 0 } : null;
+      if (!product) return null;
+      const variant = item.variantSku
+        ? product.variants?.find((option) => option.sku === item.variantSku)
+        : undefined;
+      const unitPrice =
+        typeof item.priceSnapshot === "number" && item.priceSnapshot > 0
+          ? item.priceSnapshot
+          : variant?.price ?? product.price ?? 0;
+      const quantity = Math.max(1, Number(item.quantity) || 1);
+      return { productId: item.product, name: product.name, price: unitPrice, quantity };
     })
-    .filter((item): item is { productId: Types.ObjectId; name: string; price: number } => Boolean(item));
+    .filter(
+      (item): item is { productId: Types.ObjectId; name: string; price: number; quantity: number } =>
+        Boolean(item),
+    );
 
-  const value = items.reduce((sum, item) => sum + item.price, 0);
+  const value = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  return { items, value, userId: undefined, phone: undefined, email: undefined };
+  const userId = (cart.customerId ?? fallbackUserId ?? null) || undefined;
+  let phone: string | undefined;
+  let email: string | undefined;
+  let customerName: string | undefined;
+  if (userId) {
+    const customer = await Customer.findById(userId)
+      .select("name phone email")
+      .lean();
+    if (customer) {
+      phone = customer.phone || undefined;
+      email = customer.email || undefined;
+      customerName = customer.name || undefined;
+    }
+  }
+
+  return { items, value, userId, phone, email, customerName };
 }
 
-async function createIncentiveCoupon(): Promise<Types.ObjectId | null> {
+async function createIncentiveCoupon(): Promise<{ id: Types.ObjectId; code: string } | null> {
   const incentiveConfig = STAGE_CONFIG[2].incentive;
   if (!incentiveConfig) return null;
-  
+
   const code = `SAVE${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
   const coupon = await Coupon.create({
@@ -78,17 +109,19 @@ async function createIncentiveCoupon(): Promise<Types.ObjectId | null> {
     usageCount: 0,
   });
 
-  return coupon._id;
+  return { id: coupon._id, code };
 }
 
 interface AbandonmentDoc {
   sessionId: string;
+  userId?: Types.ObjectId | null;
   stage: AbandonmentStage;
   lastMessageAt: Date;
   messageCount: number;
   recovered: boolean;
   createdAt: Date;
   incentiveCouponId?: Types.ObjectId | null;
+  incentiveCode?: string;
 }
 
 async function sendStageMessage(
@@ -96,14 +129,23 @@ async function sendStageMessage(
   stage: AbandonmentStage,
   cartUrl: string,
 ): Promise<boolean> {
-  const cartDetails = await getCartDetails(abandonment.sessionId);
+  const cartDetails = await getCartDetails(abandonment.sessionId, abandonment.userId);
   if (!cartDetails) return false;
 
-  const itemNames = cartDetails.items.map((i) => i.name);
+  const recipient = cartDetails.phone
+    ? { to: cartDetails.phone, channel: "whatsapp" as const }
+    : cartDetails.email
+      ? { to: cartDetails.email, channel: "email" as const }
+      : null;
+  if (!recipient) return false;
+
+  const itemNames = cartDetails.items.map((i) =>
+    i.quantity > 1 ? `${i.name} x${i.quantity}` : i.name,
+  );
   const config = STAGE_CONFIG.find((s) => s.template === stage);
   const general = await getSetting("general");
 
-  const variables = {
+  const variables: Parameters<typeof buildAbandonmentMessage>[1] = {
     cartUrl,
     itemNames,
     cartValue: cartDetails.value,
@@ -111,14 +153,14 @@ async function sendStageMessage(
   };
 
   if (stage === "incentive" && config?.incentive) {
-    const couponId = await createIncentiveCoupon();
-    if (couponId) {
+    const coupon = await createIncentiveCoupon();
+    if (coupon) {
       await CartAbandonment.updateOne(
         { sessionId: abandonment.sessionId },
-        { $set: { incentiveCouponId: couponId } }
+        { $set: { incentiveCouponId: coupon.id, incentiveCode: coupon.code } },
       );
       Object.assign(variables, {
-        incentiveCode: `SAVE${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+        incentiveCode: coupon.code,
         incentivePercent: config.incentive.value,
         incentiveExpiresHours: config.incentive.expiresHours,
       });
@@ -128,8 +170,8 @@ async function sendStageMessage(
   const message = buildAbandonmentMessage(stage, variables);
 
   const sent = await sendNotification({
-    to: cartDetails.phone ?? "",
-    channel: "whatsapp",
+    to: recipient.to,
+    channel: recipient.channel,
     template: message.template,
     variables: message.variables,
   });
@@ -179,16 +221,16 @@ export async function detectAbandonedCarts(): Promise<number> {
     const existing = await CartAbandonment.findOne({ sessionId: cart.sessionId });
     if (existing) continue;
 
-    const productIds = cart.items.map((item) => item.product);
-    const products = await Product.find({ _id: { $in: productIds } }).select("price").lean();
-    const priceMap = new Map(products.map((p) => [p._id.toString(), p.price]));
-    const value = cart.items.reduce((sum, item) => sum + (priceMap.get(item.product.toString()) ?? 0), 0);
+    const details = await getCartDetails(cart.sessionId);
+    if (!details) continue;
+    const { items, value } = details;
 
-    if (value < cartAbandonment.minCartValue || cart.items.length < cartAbandonment.minItems) continue;
+    if (value < cartAbandonment.minCartValue || items.length < cartAbandonment.minItems) continue;
 
     await CartAbandonment.create({
       sessionId: cart.sessionId,
-      cartItems: productIds,
+      userId: details.userId ?? null,
+      cartItems: items.map((item) => item.productId),
       cartValue: value,
       stage: "reminder",
       lastMessageAt: new Date(),

@@ -57,6 +57,12 @@ export const checkoutSchema = z.object({
     sector: plainText(2, 80, "Choose your sector."),
     address: plainText(4, 200, "Enter the delivery address."),
     landmark: plainText(0, 160, "Landmark is too long."),
+    timeSlot: z.string().trim().max(40).optional(),
+    preferredDate: z
+      .string()
+      .trim()
+      .regex(/^(\d{4}-\d{2}-\d{2})?$/, "Choose a valid delivery date.")
+      .optional(),
   }),
   notes: plainText(0, 800, "Notes are too long."),
   paymentMethod: z.enum(CHECKOUT_PAYMENT_METHODS).default("cash_on_delivery"),

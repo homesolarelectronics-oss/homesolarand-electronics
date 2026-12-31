@@ -1,3 +1,7 @@
+import { getWhatsAppProvider } from "@/lib/whatsapp/provider";
+import { sendTemplatedEmail } from "@/lib/admin/mail";
+import type { EmailTemplateKey } from "@/lib/emails/templates";
+
 export type NotificationChannel = "whatsapp" | "sms" | "email";
 
 export type NotificationPayload = {
@@ -8,13 +12,38 @@ export type NotificationPayload = {
 };
 
 /**
- * Cart recovery currently has no delivery provider. Returning false keeps the
- * abandonment stage unchanged instead of reporting a message that was never
- * sent. Transactional order messages use the invoice outbox instead.
+ * Delivers a non-transactional customer notification. WhatsApp goes through
+ * the configured Cloud API provider; email uses the configured SMTP templates.
+ * Returns false when no provider is available or delivery fails so callers do
+ * not mark unsent messages as delivered.
  */
 export async function sendNotification(payload: NotificationPayload): Promise<boolean> {
-  void payload;
-  return false;
+  if (!payload.to.trim()) return false;
+  try {
+    if (payload.channel === "whatsapp") {
+      const provider = getWhatsAppProvider();
+      if (!provider.configured) return false;
+      const result = await provider.sendTemplate({
+        to: payload.to,
+        templateName: payload.template,
+        languageCode: "en",
+        variables: Object.values(payload.variables),
+      });
+      return result.ok;
+    }
+    if (payload.channel === "email") {
+      const result = await sendTemplatedEmail({
+        templateKey: payload.template as EmailTemplateKey,
+        to: payload.to,
+        variables: payload.variables,
+        sentBy: "system",
+      });
+      return result.ok;
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 export function buildAbandonmentMessage(

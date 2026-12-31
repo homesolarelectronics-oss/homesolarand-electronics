@@ -12,6 +12,9 @@ export const EMAIL_TEMPLATE_KEYS = [
   "contact_auto_reply",
   "low_stock_alert",
   "newsletter_confirmation",
+  "cart_abandonment_reminder",
+  "cart_abandonment_social_proof",
+  "cart_abandonment_incentive",
 ] as const;
 
 export type EmailTemplateKey = (typeof EMAIL_TEMPLATE_KEYS)[number];
@@ -97,6 +100,24 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplateSeed[] = [
     name: "Low stock alert",
     subject: "Low stock: {{productName}}",
     body: `<p>{{productName}} has reached its low-stock threshold.</p><p>SKU: {{variantSku}}<br />Remaining: {{stockLeft}}</p>`,
+  },
+  {
+    key: "cart_abandonment_reminder",
+    name: "Cart reminder",
+    subject: "You left items in your cart",
+    body: `<p>Hello,</p><p>You left {{item_list}} in your cart worth {{cart_value}}. Complete your order here: <a href="{{cart_url}}">{{cart_url}}</a></p>${signOff}`,
+  },
+  {
+    key: "cart_abandonment_social_proof",
+    name: "Cart social proof",
+    subject: "Your cart is waiting",
+    body: `<p>Hello,</p><p>Other shoppers are buying {{item_list}}. Don't miss out, complete your order here: <a href="{{cart_url}}">{{cart_url}}</a></p>${signOff}`,
+  },
+  {
+    key: "cart_abandonment_incentive",
+    name: "Cart recovery incentive",
+    subject: "{{incentive_percent}}% off your cart",
+    body: `<p>Hello,</p><p>Use code <strong>{{incentive_code}}</strong> for {{incentive_percent}}% off your cart. The code expires in {{incentive_expires}}. Complete your order here: <a href="{{cart_url}}">{{cart_url}}</a></p>${signOff}`,
   },
   {
     key: "newsletter_confirmation",

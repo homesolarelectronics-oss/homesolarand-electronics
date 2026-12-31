@@ -28,6 +28,8 @@ const HEADERS = [
   "sector",
   "address",
   "landmark",
+  "delivery_slot",
+  "preferred_delivery_date",
   "item_count",
   "items",
   "subtotal",

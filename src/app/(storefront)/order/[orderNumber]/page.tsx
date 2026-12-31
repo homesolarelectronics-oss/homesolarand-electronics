@@ -1,3 +1,4 @@
+import { formatDeliverySchedule } from "@/lib/delivery-slots";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -177,6 +178,11 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
                     .filter(Boolean)
                     .join(", ")}
                 </dd>
+                {order.delivery.timeSlot || order.delivery.preferredDate ? (
+                  <dd className="mt-1 text-muted">
+                    Preferred: {formatDeliverySchedule(order.delivery.timeSlot, order.delivery.preferredDate)}
+                  </dd>
+                ) : null}
               </div>
               {order.delivery.notes ? (
                 <div className="sm:col-span-2">

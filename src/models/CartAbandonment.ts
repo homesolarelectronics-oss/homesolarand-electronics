@@ -14,6 +14,7 @@ export type CartAbandonmentDocument = {
   recoveredAt?: Date | null;
   recoveryOrderId?: Types.ObjectId | null;
   incentiveCouponId?: Types.ObjectId | null;
+  incentiveCode?: string;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -31,6 +32,7 @@ const cartAbandonmentSchema = new Schema<CartAbandonmentDocument>(
     recoveredAt: { type: Date, default: null },
     recoveryOrderId: { type: Schema.Types.ObjectId, ref: "Order", default: null },
     incentiveCouponId: { type: Schema.Types.ObjectId, ref: "Coupon", default: null },
+    incentiveCode: { type: String, default: "" },
   },
   { timestamps: true },
 );

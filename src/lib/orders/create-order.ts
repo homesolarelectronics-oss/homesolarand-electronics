@@ -11,7 +11,10 @@ import { getSetting } from "@/lib/admin/settings";
 import { findOrCreateCustomer } from "@/lib/admin/orders";
 import { generateOrderNumber } from "@/lib/orders/counter";
 import { loadCartQuote } from "@/lib/store";
+import { markCartRecovered } from "@/lib/cart-abandonment";
 import { findDeliveryLocation } from "@/lib/locations";
+import { validateDeliverySchedule } from "@/lib/delivery";
+import { formatDeliverySchedule } from "@/lib/delivery-slots";
 import { getWhatsAppNumber, buildOrderMessage, buildWhatsAppLink, orderItemOptions } from "@/lib/whatsapp";
 import { issueOrderInvoice } from "@/lib/invoices";
 import { getSiteUrl } from "@/lib/site";
@@ -110,6 +113,11 @@ export async function createWhatsAppOrder(
     });
   }
 
+  const schedule = validateDeliverySchedule(input.delivery.timeSlot, input.delivery.preferredDate);
+  if (!schedule.ok) {
+    throw new CheckoutError(schedule.error, 422, { [schedule.field]: schedule.error });
+  }
+
   const customerIdentity = couponIdentity(input.customer.email, input.customer.phone);
   const quote = await loadCartQuote(sessionId, {
     district: location.name,
@@ -147,7 +155,12 @@ export async function createWhatsAppOrder(
 
   const orderNumber = await generateOrderNumber(whatsappOrder.orderPrefix);
   const token = randomBytes(24).toString("base64url");
-  const deliveryLocation = [location.province, location.name, input.delivery.sector]
+  const deliveryLocation = [
+    location.province,
+    location.name,
+    input.delivery.sector,
+    formatDeliverySchedule(schedule.slot?.id, schedule.preferredDate),
+  ]
     .filter(Boolean)
     .join(", ");
   const message = buildOrderMessage({
@@ -210,6 +223,8 @@ export async function createWhatsAppOrder(
         landmark: input.delivery.landmark,
         city: location.province,
         notes: input.notes,
+        timeSlot: schedule.slot?.id ?? "",
+        preferredDate: schedule.preferredDate,
       },
       items: quote.validItems.map((item) => ({
         productId: new Types.ObjectId(item.productId),
@@ -285,6 +300,7 @@ export async function createWhatsAppOrder(
       ? recordCouponUsage(reservation, String(order._id)).catch(() => undefined)
       : Promise.resolve(),
   ]);
+  await markCartRecovered(sessionId, order._id).catch(() => undefined);
 
   await recordAudit({
     action: "order.created",

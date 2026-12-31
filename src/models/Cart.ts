@@ -11,6 +11,7 @@ export type CartItemDocument = {
 
 export type CartDocument = {
   sessionId: string;
+  customerId?: Types.ObjectId | null;
   items: CartItemDocument[];
   couponCode: string;
   couponAppliedAt?: Date | null;
@@ -33,6 +34,7 @@ const cartItemSchema = new Schema<CartItemDocument>(
 const cartSchema = new Schema<CartDocument>(
   {
     sessionId: { type: String, required: true, unique: true, index: true },
+    customerId: { type: Schema.Types.ObjectId, ref: "Customer", default: null, index: true },
     items: { type: [cartItemSchema], default: [] },
     couponCode: { type: String, default: "" },
     couponAppliedAt: { type: Date, default: null },

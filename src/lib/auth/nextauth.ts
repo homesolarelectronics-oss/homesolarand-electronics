@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { createOrUpdateCustomerFromGoogle, issueSessionCookie } from "@/lib/auth/customer";
 import { readSessionId } from "@/lib/session";
-import { mergeGuestWishlist } from "@/lib/store";
+import { linkCartToCustomer, mergeGuestWishlist } from "@/lib/store";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.CUSTOMER_APP_SECRET ?? process.env.APP_SECRET,
@@ -55,7 +55,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           image: customer.image,
           sessionVersion: customer.sessionVersion,
         });
-        await mergeGuestWishlist(await readSessionId(), String(customer._id)).catch(() => 0);
+        const guestSessionId = await readSessionId();
+        await mergeGuestWishlist(guestSessionId, String(customer._id)).catch(() => 0);
+        await linkCartToCustomer(guestSessionId, String(customer._id)).catch(() => undefined);
       } catch (error) {
         console.error("Google sign-in error:", error);
         return "/login?error=OAuthCallback";

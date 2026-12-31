@@ -247,6 +247,8 @@ export async function getOrderDetails(orderId: string): Promise<ActionResult<{
       sector: string;
       city: string;
       notes: string;
+      timeSlot?: string;
+      preferredDate?: string;
     };
     courier: string;
     trackingNumber: string;
@@ -318,6 +320,8 @@ export async function getOrderDetails(orderId: string): Promise<ActionResult<{
           sector: order.delivery.sector,
           city: order.delivery.city,
           notes: order.delivery.notes,
+          timeSlot: order.delivery.timeSlot ?? "",
+          preferredDate: order.delivery.preferredDate ?? "",
         },
         courier: order.courier,
         trackingNumber: order.trackingNumber,

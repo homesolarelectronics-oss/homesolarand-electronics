@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { apiError, zodDetails } from "@/lib/api";
 import { ensureSessionId } from "@/lib/session";
-import { CartStockError, addToCart, getCart, removeCartItem, updateCartItem } from "@/lib/store";
+import { CartStockError, addToCart, getCart, linkCartToCustomer, removeCartItem, updateCartItem } from "@/lib/store";
+import { getCustomerSession } from "@/lib/auth/customer";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/admin/auth";
 import { hasValidOrigin } from "@/lib/request-security";
@@ -21,6 +22,11 @@ const updateSchema = z.object({
   quantity: z.coerce.number().int().min(0).max(99),
 });
 
+async function linkCurrentCustomer(sessionId: string) {
+  const customer = await getCustomerSession();
+  if (customer) await linkCartToCustomer(sessionId, customer.id);
+}
+
 async function guardMutation(request: Request) {
   if (!hasValidOrigin(request)) {
     return apiError("Cross-site request blocked.", 403);
@@ -34,6 +40,7 @@ async function guardMutation(request: Request) {
 
 export async function GET(request: NextRequest) {
   const sessionId = await ensureSessionId();
+  await linkCurrentCustomer(sessionId);
   const rawDistrict = request.nextUrl.searchParams.get("district")?.trim() || null;
   const rawProvince = request.nextUrl.searchParams.get("province")?.trim() || null;
   const district = rawDistrict ? rawDistrict.slice(0, 120) : null;
@@ -57,6 +64,7 @@ export async function POST(request: NextRequest) {
   }
 
   const sessionId = await ensureSessionId();
+  await linkCurrentCustomer(sessionId);
   try {
     const cart = await addToCart(
       sessionId,
@@ -85,6 +93,7 @@ export async function PATCH(request: NextRequest) {
   }
 
   const sessionId = await ensureSessionId();
+  await linkCurrentCustomer(sessionId);
   try {
     const cart = await updateCartItem(
       sessionId,
@@ -112,6 +121,7 @@ export async function DELETE(request: NextRequest) {
   const variantSku = request.nextUrl.searchParams.get("variantSku")?.slice(0, 80) || undefined;
 
   const sessionId = await ensureSessionId();
+  await linkCurrentCustomer(sessionId);
   const cart = await removeCartItem(sessionId, productId, variantSku);
   return NextResponse.json(cart, { headers: { "Cache-Control": "no-store" } });
 }

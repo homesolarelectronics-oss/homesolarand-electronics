@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { apiError, zodDetails } from "@/lib/api";
 import { ensureSessionId } from "@/lib/session";
-import { applyCartCoupon, removeCartCoupon } from "@/lib/store";
+import { applyCartCoupon, linkCartToCustomer, removeCartCoupon } from "@/lib/store";
+import { getCustomerSession } from "@/lib/auth/customer";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/admin/auth";
 import { hasValidOrigin } from "@/lib/request-security";
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
   if (!parsed.success) return apiError("Enter a valid coupon code.", 422, zodDetails(parsed.error));
 
   const sessionId = await ensureSessionId();
+  const customer = await getCustomerSession();
+  if (customer) await linkCartToCustomer(sessionId, customer.id);
   const result = await applyCartCoupon(sessionId, parsed.data.code);
   if (!result.ok) return apiError(result.error, 422);
   return NextResponse.json(result.cart, { headers: { "Cache-Control": "no-store" } });
@@ -41,6 +44,8 @@ export async function DELETE(request: NextRequest) {
   if (blocked) return blocked;
 
   const sessionId = await ensureSessionId();
+  const customer = await getCustomerSession();
+  if (customer) await linkCartToCustomer(sessionId, customer.id);
   const cart = await removeCartCoupon(sessionId);
   return NextResponse.json(cart, { headers: { "Cache-Control": "no-store" } });
 }

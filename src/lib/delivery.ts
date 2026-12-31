@@ -8,7 +8,14 @@ import {
   STORE_TIME_ZONE,
   addBusinessDays,
   isCutoffPassed as cutoffPassedInZone,
+  zonedCalendarDate,
+  zonedDateKey,
 } from "@/lib/time";
+import {
+  DELIVERY_SCHEDULE_MAX_DAYS,
+  findDeliveryTimeSlot,
+  type DeliveryTimeSlot,
+} from "@/lib/delivery-slots";
 
 export const DELIVERY_CONFIRMABLE_STATUSES = [
   "confirmed",
@@ -359,4 +366,63 @@ export async function unlockDeliveryCode(orderId: string): Promise<UnlockDeliver
   );
 
   return { ok: true };
+}
+
+export type DeliveryScheduleValidation =
+  | { ok: true; slot: DeliveryTimeSlot | null; preferredDate: string }
+  | { ok: false; error: string; field: "delivery.timeSlot" | "delivery.preferredDate" };
+
+function dateKeyAfter(days: number): string {
+  const base = zonedCalendarDate(new Date());
+  base.setUTCDate(base.getUTCDate() + days);
+  return base.toISOString().slice(0, 10);
+}
+
+/** Validates the optional preferred delivery date and time slot at checkout. */
+export function validateDeliverySchedule(
+  timeSlot?: string | null,
+  preferredDate?: string | null,
+): DeliveryScheduleValidation {
+  const slotId = (timeSlot ?? "").trim();
+  const date = (preferredDate ?? "").trim();
+
+  let slot: DeliveryTimeSlot | null = null;
+  if (slotId) {
+    slot = findDeliveryTimeSlot(slotId);
+    if (!slot) {
+      return {
+        ok: false,
+        error: "Choose an available delivery time slot.",
+        field: "delivery.timeSlot",
+      };
+    }
+  }
+
+  if (date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return { ok: false, error: "Choose a valid delivery date.", field: "delivery.preferredDate" };
+    }
+    const parsed = new Date(`${date}T12:00:00.000Z`);
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+      return { ok: false, error: "Choose a valid delivery date.", field: "delivery.preferredDate" };
+    }
+    const today = zonedDateKey(new Date());
+    const latest = dateKeyAfter(DELIVERY_SCHEDULE_MAX_DAYS);
+    if (date < today) {
+      return {
+        ok: false,
+        error: "Choose today or a later delivery date.",
+        field: "delivery.preferredDate",
+      };
+    }
+    if (date > latest) {
+      return {
+        ok: false,
+        error: `Choose a delivery date within the next ${DELIVERY_SCHEDULE_MAX_DAYS} days.`,
+        field: "delivery.preferredDate",
+      };
+    }
+  }
+
+  return { ok: true, slot, preferredDate: date };
 }
