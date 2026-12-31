@@ -78,9 +78,9 @@ export function ElectronicsFeaturedPanel({
   );
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-3 sm:gap-4">
       {/* Section header. */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="flex-1">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
             Featured
@@ -91,7 +91,7 @@ export function ElectronicsFeaturedPanel({
         </div>
         <button
           type="button"
-          className="inline-flex items-center gap-2 rounded-full border border-line bg-white text-[11px] font-medium text-ink transition-colors hover:bg-brand hover:text-white hover:border-brand px-3 py-1.5 sm:px-4 sm:py-2"
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-white text-[11px] font-medium text-ink transition-colors hover:bg-brand hover:text-white hover:border-brand px-3 py-1.5 sm:px-3.5 lg:px-4 lg:py-2"
           onClick={() => {
             if (selectedSlug) {
               window.location.hash = selectedSlug;
@@ -106,10 +106,10 @@ export function ElectronicsFeaturedPanel({
       <div className="border border-line bg-white rounded-xl shadow-sm">
         <div className="flex flex-col lg:flex-row">
           {/* Left: product cards grid (12 cards, 4 columns) — no bg. */}
-          <div className="flex-1 min-w-0 p-4 sm:p-6">
+          <div className="min-w-0 flex-1 p-3 sm:p-4 lg:p-6">
             <div
               data-testid="electronics-card-grid"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5"
+              className="grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-3 sm:gap-y-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-5"
             >
               {loading ? (
                 <ProductGridSkeleton count={12} className="contents" />
@@ -130,7 +130,7 @@ export function ElectronicsFeaturedPanel({
             </div>
 
             {/* Bottom action row: small grey rounded button [5px] with nine-dot menu + View all + arrow. */}
-            <div className="mt-4 flex justify-center">
+            <div className="mt-3 flex justify-center sm:mt-4">
               <button
                 type="button"
                 className="inline-flex items-center gap-2 rounded-[5px] border border-line bg-white px-4 py-2 text-[12px] font-medium text-ink shadow-sm transition-colors hover:bg-tile hover:text-brand hover:border-brand"
@@ -161,14 +161,14 @@ export function ElectronicsFeaturedPanel({
           </div>
 
           {/* Right: narrow white banner alone + category checkbox list. */}
-          <div className="lg:w-[320px] lg:shrink-0 border-l border-line p-4 sm:p-6">
-            <div className="space-y-4">
-              <CampaignBanner banner={banner!} tone="blue" noImage className="mb-6" />
-              <nav aria-label="Electronics categories" className="space-y-2">
+          <div className="border-t border-line p-3 sm:p-4 lg:w-[320px] lg:shrink-0 lg:border-l lg:border-t-0 lg:p-6">
+            <div>
+              <CampaignBanner banner={banner!} tone="blue" noImage className="mb-3 sm:mb-4 lg:mb-6" />
+              <nav aria-label="Electronics categories" className="-mx-1 flex flex-row gap-1.5 overflow-x-auto sm:gap-2 px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
                 {categoryLinks.map((link) => (
                   <label
                     key={link.id}
-                    className="flex items-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-2 text-sm font-medium transition-colors cursor-pointer group hover:bg-brand/5"
+                    className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg border border-line bg-white px-2.5 py-1.5 sm:px-3 text-sm font-medium transition-colors cursor-pointer group hover:bg-brand/5 lg:w-full lg:border-transparent lg:bg-transparent lg:px-3 lg:py-2"
                   >
                     <input
                       type="checkbox"
