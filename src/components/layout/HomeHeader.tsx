@@ -1,15 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Camera, ChevronDown, FileText, Menu, Search } from "lucide-react";
+import { Camera, ChevronDown, FileText, Menu, Search, UserRound } from "lucide-react";
 import { CurrencySelector } from "@/components/currency/CurrencySelector";
 import { HeaderCounts } from "@/components/layout/HeaderCounts";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { PromoStrip } from "@/components/layout/PromoStrip";
-import { SmartSearchDialog } from "@/components/search/SmartSearchDialog";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { storefrontNavItems } from "@/lib/storefront-nav";
 import { buildWhatsAppLink } from "@/lib/whatsapp-core";
@@ -20,6 +21,13 @@ import type {
   PromoStripData,
   SiteContentData,
 } from "@/types";
+
+// The search dialog is only mounted when opened, so its code (and the
+// debounce/results UI) stays out of the initial storefront bundle.
+const SmartSearchDialog = dynamic(
+  () => import("@/components/search/SmartSearchDialog").then((mod) => mod.SmartSearchDialog),
+  { ssr: false },
+);
 
 /**
  * Site header.
@@ -121,7 +129,7 @@ export function HomeHeader({
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ease-out ${
           isCompact
             ? "bg-white/95 shadow-[0_10px_30px_rgba(11,31,58,0.10)] backdrop-blur"
-            : "bg-[#fff8f1]"
+            : "bg-[#faf8f4]"
         }`}
       >
         {forceCompact ? null : <PromoStrip promo={promoStrip} collapsed={isCompact} />}
@@ -165,13 +173,31 @@ export function HomeHeader({
             </div>
 
             <div className="flex shrink-0 items-center gap-3 xl:gap-5">
-              <div className="flex h-10 shrink-0 items-center rounded-[4px] px-1 transition-colors hover:bg-tile">
+              <div className="flex h-10 shrink-0 items-center rounded-full px-1 transition-colors hover:bg-tile">
                 <CurrencySelector codes={header.currencies} />
               </div>
+
+              <ThemeToggle />
 
               <HeaderCounts
                 labels={{ wishlist: header.wishlistLabel, cart: header.cartLabel }}
               />
+
+              <Link
+                href="/login"
+                aria-label={header.accountLabel}
+                className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.04em] text-ink transition-colors hover:text-amber-ink"
+              >
+                <UserRound className="h-[22px] w-[22px]" strokeWidth={1.8} />
+                <span className="hidden 2xl:inline">{header.accountLabel}</span>
+              </Link>
+
+              <Link
+                href="/register"
+                className="btn-press inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-brand px-4 text-[12.5px] font-bold text-white transition-shadow hover:shadow-[0_8px_20px_rgba(255,107,26,0.22)] xl:px-5"
+              >
+                Create account
+              </Link>
             </div>
           </div>
         </div>
@@ -217,16 +243,16 @@ export function HomeHeader({
                   >
                     <SocialIcon
                       platform="whatsapp"
-                      className="h-[15px] w-[15px] shrink-0 text-[#25D366]"
+                      className="h-[15px] w-[15px] shrink-0 text-brand"
                     />
-                    <strong>{contact.primaryPhone}</strong>
+                    {contact.primaryPhone}
                   </a>
                 ) : (
                   <a
                     href={`tel:${contact.primaryPhone}`}
                     className="transition-colors hover:text-navy"
                   >
-                    <strong>{contact.primaryPhone}</strong>
+                    {contact.primaryPhone}
                   </a>
                 )
               ) : null}
@@ -260,9 +286,13 @@ export function HomeHeader({
                 />
               </Link>
               <div className="flex min-w-0 items-center justify-end">
-                <HeaderCounts
-                  labels={{ wishlist: header.wishlistLabel, cart: header.cartLabel }}
-                />
+                <Link
+                  href="/login"
+                  aria-label="Account"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-white text-navy transition-colors hover:bg-brand hover:text-white hover:border-brand"
+                >
+                  <UserRound className="h-[22px] w-[22px]" strokeWidth={1.8} />
+                </Link>
               </div>
             </div>
 
@@ -296,7 +326,7 @@ export function HomeHeader({
                 <Link
                   href="/search"
                   aria-current={activeCategorySlug ? undefined : "true"}
-                  className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-[6px] border px-3.5 font-semibold transition-colors ${
+                  className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 font-semibold transition-colors ${
                     activeCategorySlug
                       ? "border-line bg-white text-muted hover:border-brand hover:text-brand"
                       : "border-navy bg-navy text-white"
@@ -311,7 +341,7 @@ export function HomeHeader({
                       key={category.id}
                       href={`/category/${category.slug}`}
                       aria-current={active ? "true" : undefined}
-                      className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-[6px] border px-3.5 font-semibold transition-colors ${
+                      className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 font-semibold transition-colors ${
                         active
                           ? "border-navy bg-navy text-white"
                           : "border-line bg-white text-muted hover:border-brand hover:text-brand"
@@ -327,11 +357,13 @@ export function HomeHeader({
         </div>
       </header>
 
-      <SmartSearchDialog
-        open={searchOpen}
-        onClose={closeSearch}
-        placeholder={header.searchPlaceholder}
-      />
+      {searchOpen ? (
+        <SmartSearchDialog
+          open
+          onClose={closeSearch}
+          placeholder={header.searchPlaceholder}
+        />
+      ) : null}
     </>
   );
 }
@@ -349,10 +381,10 @@ function CompactSearchTrigger({
     <button
       type="button"
       onClick={onClick}
-      className={`flex h-11 w-full items-center rounded-full bg-[linear-gradient(90deg,#ef4444_0%,#f97316_45%,#f59e0b_100%)] p-[2px] text-left shadow-[0_6px_20px_rgba(217,119,6,0.16)] transition-shadow hover:shadow-[0_10px_26px_rgba(217,119,6,0.26)] lg:h-[50px] ${className ?? ""}`}
+      className={`btn-press flex h-11 w-full items-center rounded-full bg-[#111111] p-[2px] text-left shadow-[0_8px_24px_rgba(17,17,17,0.08)] transition-shadow hover:shadow-[0_12px_28px_rgba(17,17,17,0.12)] lg:h-[50px] ${className ?? ""}`}
     >
       <span className="flex h-full w-full min-w-0 items-center rounded-full bg-white pl-4 pr-[5px] lg:pl-6 lg:pr-[6px]">
-        <span className="min-w-0 flex-1 truncate text-[13px] font-normal text-[#6b7280] lg:text-[16px]">
+        <span className="min-w-0 flex-1 truncate text-[13px] font-normal text-muted lg:text-[16px]">
           {placeholder}
         </span>
         <span
@@ -362,7 +394,7 @@ function CompactSearchTrigger({
           <Camera className="h-[19px] w-[19px] lg:h-[24px] lg:w-[24px]" strokeWidth={1.6} />
           <FileText className="h-[19px] w-[19px] lg:h-[24px] lg:w-[24px]" strokeWidth={1.6} />
         </span>
-        <span className="flex h-[34px] shrink-0 items-center gap-1.5 rounded-full bg-[linear-gradient(100deg,#f59e0b_0%,#f97316_48%,#dc2626_100%)] px-3.5 text-[12.5px] font-bold text-white shadow-[0_2px_8px_rgba(220,38,38,0.22)] lg:h-[40px] lg:gap-2 lg:px-6 lg:text-[15px]">
+        <span className="flex h-[34px] shrink-0 items-center gap-1.5 rounded-full bg-brand px-3.5 text-[12.5px] font-bold text-white shadow-[0_6px_16px_rgba(255,107,26,0.2)] lg:h-[40px] lg:gap-2 lg:px-6 lg:text-[15px]">
           <Search className="h-4 w-4 lg:h-[19px] lg:w-[19px]" strokeWidth={2.2} aria-hidden="true" />
           <span className="hidden sm:inline">Search</span>
         </span>
@@ -399,7 +431,7 @@ function AllCategoriesMenu({ categories, isCompact }: { categories: NavCategory[
       </Link>
 
       {categories.length ? (
-        <div className="pointer-events-none absolute left-0 top-[calc(100%-2px)] z-50 w-[min(440px,calc(100vw-3rem))] translate-y-2 rounded-[6px] border border-line bg-white p-3 opacity-0 shadow-[0_18px_45px_rgba(11,31,58,0.12)] transition-all duration-150 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100">
+        <div className="pointer-events-none absolute left-0 top-[calc(100%-2px)] z-50 w-[min(440px,calc(100vw-3rem))] translate-y-2 rounded-full border border-line bg-white p-3 opacity-0 shadow-[0_18px_45px_rgba(11,31,58,0.12)] transition-all duration-150 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100">
           <div className="flex max-h-[min(360px,60vh)] flex-wrap gap-2 overflow-y-auto">
             {categories.map((category) => (
               <CategoryChip key={category.id} category={category} isCompact={isCompact} />
@@ -444,7 +476,7 @@ function HeaderNavItem({
 
       {children.length ? (
         <div
-          className={`pointer-events-none absolute top-[calc(100%-2px)] z-50 translate-y-2 rounded-[6px] border border-line bg-white opacity-0 shadow-[0_18px_45px_rgba(11,31,58,0.12)] transition-all duration-150 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 ${
+          className={`pointer-events-none absolute top-[calc(100%-2px)] z-50 translate-y-2 rounded-full border border-line bg-white opacity-0 shadow-[0_18px_45px_rgba(11,31,58,0.12)] transition-all duration-150 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 ${
             isCategoryMenu
               ? "left-0 w-[min(440px,calc(100vw-3rem))] p-3"
               : "left-1/2 w-[230px] -translate-x-1/2 p-2"
@@ -461,7 +493,7 @@ function HeaderNavItem({
               <Link
                 key={child.label}
                 href={child.href}
-                className={`block rounded-[3px] px-3 py-2.5 font-medium tracking-[0.02em] text-muted transition-colors hover:bg-brand-pale hover:text-navy ${
+                className={`block rounded-full px-3 py-2.5 font-medium tracking-[0.02em] text-muted transition-colors hover:bg-brand-pale hover:text-navy ${
                   isCompact ? "text-[13px]" : "text-[14px]"
                 }`}
               >
