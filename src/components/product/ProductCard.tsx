@@ -137,7 +137,7 @@ export function ProductCard({
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col px-4 pb-4 pt-3">
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-3 sm:px-4 sm:pb-4">
         <div className="flex items-center gap-2">
           {categoryName ? (
             <p className="min-w-0 flex-1 truncate text-center text-[11px]! font-bold! tracking-[0.04em]! text-muted">

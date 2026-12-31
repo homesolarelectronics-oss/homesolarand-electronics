@@ -111,7 +111,7 @@ export function ProductCardBuyRow({
         disabled={outOfStock || product.price == null}
         aria-label={status === "added" ? "Added to cart" : "Add to cart"}
         title={status === "added" ? "Added to cart" : "Add to cart"}
-        className={`flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] border-2 border-[#0B1F3A] bg-[#0B1F3A] px-3 text-[13px] font-semibold text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0B1F3A] pointer-fine:hover:bg-[#071527] active:bg-[#071527] disabled:cursor-not-allowed disabled:opacity-50 md:ml-0.5 md:h-full md:shrink-0 md:rounded-full md:border-0 md:px-0 md:text-[0px] md:transition-colors md:duration-200 ${
+        className={`flex h-11 w-full items-center justify-center gap-1 rounded-[8px] border-2 border-[#0B1F3A] bg-[#0B1F3A] px-2 text-[12px] font-semibold whitespace-nowrap text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0B1F3A] pointer-fine:hover:bg-[#071527] active:bg-[#071527] disabled:cursor-not-allowed disabled:opacity-50 sm:px-3 sm:text-[13px] md:ml-0.5 md:h-full md:shrink-0 md:rounded-full md:border-0 md:px-0 md:text-[0px] md:transition-colors md:duration-200 ${
           compact ? "md:w-8" : "md:w-9"
         } ${
           status === "added"
@@ -121,13 +121,13 @@ export function ProductCardBuyRow({
       >
         {status === "added" ? (
           <>
-            <Check className="h-[18px] w-[18px]" strokeWidth={2} />
+            <Check className="h-[18px] w-[18px] shrink-0" strokeWidth={2} />
             <span className="md:hidden">Added</span>
           </>
         ) : (
           <>
-            <ShoppingCartPlus className="h-[18px] w-[18px]" strokeWidth={2.5} />
-            <span className="md:hidden">Add in Cart</span>
+            <ShoppingCartPlus className="h-[18px] w-[18px] shrink-0" strokeWidth={2.5} />
+            <span className="md:hidden">Add to cart</span>
           </>
         )}
       </button>

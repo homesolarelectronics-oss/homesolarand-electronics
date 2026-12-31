@@ -217,13 +217,13 @@ export function InventorySections() {
             </div>
 
             {loading ? (
-              <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
                 {Array.from({ length: 8 }).map((_, index) => (
                   <div key={index} className="aspect-[4/5.2] animate-pulse rounded-[5px] bg-[#F5F4F1]" />
                 ))}
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
                 {(latest.length ? latest : products.slice(0, 8)).map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -248,7 +248,7 @@ export function InventorySections() {
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
-              <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
                 {solar.map((product) => (
                   <ProductCard key={`solar-${product.id}`} product={product} />
                 ))}
