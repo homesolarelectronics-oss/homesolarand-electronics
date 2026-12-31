@@ -53,6 +53,13 @@ export function buildSitemapEntries(source: SitemapSource, siteUrl: string): Sit
       priority: 1,
       images: [],
     },
+    {
+      url: `${siteUrl}/categories`,
+      lastModified: homeLastModified,
+      changeFrequency: "weekly",
+      priority: 0.8,
+      images: [],
+    },
   ];
 
   for (const category of source.categories) {

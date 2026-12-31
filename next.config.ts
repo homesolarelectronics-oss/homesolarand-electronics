@@ -99,6 +99,23 @@ const nextConfig: NextConfig = {
       beforeFiles: [{ source: "/sitemap.xml", destination: "/sitemap-index.xml" }],
     };
   },
+  async redirects() {
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://homesolar.rw").replace(/\/$/, "");
+    const aliases = [
+      "shrwanda.com",
+      "www.shrwanda.com",
+      "sshrwanda.com",
+      "www.sshrwanda.com",
+      "shsrwanda.com",
+      "www.shsrwanda.com",
+    ];
+    return aliases.map((host) => ({
+      source: "/:path*",
+      has: [{ type: "host" as const, value: host }],
+      destination: `${siteUrl}/:path*`,
+      permanent: true,
+    }));
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

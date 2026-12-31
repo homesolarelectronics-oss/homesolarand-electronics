@@ -19,6 +19,7 @@ export function buildOrganization(store: StoreIdentity): WithContext<Organizatio
     "@type": "Organization",
     "@id": organizationId(store),
     name: store.name,
+    alternateName: ["SH Rwanda", "Home Solar and Electronics", "SHRwanda"],
     legalName: store.legalName,
     url: store.url,
     logo: {
@@ -49,6 +50,16 @@ export function buildOrganization(store: StoreIdentity): WithContext<Organizatio
             },
           ]
         : []),
+    ],
+    areaServed: "RW",
+    knowsAbout: [
+      "Solar systems",
+      "Home solar",
+      "Electronics",
+      "Electronic components",
+      "Solar panels",
+      "Inverters",
+      "Batteries",
     ],
     ...(store.sameAs.length ? { sameAs: store.sameAs } : {}),
   };
@@ -81,6 +92,8 @@ export function buildStore(store: StoreIdentity): WithContext<Store> {
     "@type": "Store",
     "@id": storeId(store),
     name: store.name,
+    alternateName: ["SH Rwanda", "Home Solar and Electronics"],
+    description: `${store.name} sells home solar systems, electronics, and electronic components in Rwanda.`,
     url: store.url,
     image: store.image,
     logo: store.logo,
@@ -98,6 +111,7 @@ export function buildStore(store: StoreIdentity): WithContext<Store> {
       : {}),
     ...(store.openingHours ? { openingHours: store.openingHours } : {}),
     currenciesAccepted: store.currency,
+    areaServed: "RW",
     parentOrganization: { "@id": organizationId(store) },
   };
 }

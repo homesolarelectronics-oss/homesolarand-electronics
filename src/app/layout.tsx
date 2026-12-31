@@ -31,7 +31,11 @@ export async function generateMetadata(): Promise<Metadata> {
       template: seo.titleTemplate,
     },
     description: seo.metaDescription,
-    icons: general.favicon ? { icon: general.favicon } : undefined,
+    icons: {
+      icon: general.favicon || "/icons/icon-192.png",
+      shortcut: general.favicon || "/icons/icon-192.png",
+      apple: "/icons/icon-192.png",
+    },
     openGraph: {
       type: "website",
       siteName: general.storeName,

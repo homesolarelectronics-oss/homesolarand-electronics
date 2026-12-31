@@ -46,6 +46,7 @@ describe("sitemap entries", () => {
 
     expect(entries.map((entry) => entry.url)).toEqual([
       "https://shop.example/",
+      "https://shop.example/categories",
       "https://shop.example/category/solar-panels",
       "https://shop.example/product/monocrystalline-solar-panel",
       "https://shop.example/faq",

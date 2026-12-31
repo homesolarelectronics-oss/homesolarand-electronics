@@ -29,7 +29,7 @@ export async function GET() {
   const storeCurrency = resolveStoreCurrency(general.currency);
   const siteUrl = getSiteUrl();
   const visibleCategories = categories.filter(
-    (category) => category.active && !category.noindex && (category.productCount ?? 0) > 0,
+    (category) => category.active && !category.noindex,
   );
   const policyPages = pages.filter((page) => !page.noindex && POLICY_SLUGS.has(page.slug));
   const otherPages = pages.filter(
@@ -40,6 +40,17 @@ export async function GET() {
     `# ${general.storeName}`,
     "",
     `> ${seo.llmsSummary || seo.metaDescription || general.tagline}`,
+    "",
+    "## About",
+    "",
+    `- Business: ${general.storeName} (also known as SH Rwanda / Home Solar and Electronics)`,
+    `- Website: ${siteUrl}`,
+    `- What we sell: Home solar systems, electronics, and electronic components`,
+    `- Location: ${contact.address}`,
+    `- Phone: ${contact.primaryPhone}`,
+    ...(contact.whatsappNumber ? [`- WhatsApp: ${contact.whatsappNumber}`] : []),
+    `- Email: ${contact.supportEmail}`,
+    ...(contact.workingHours ? [`- Opening hours: ${contact.workingHours}`] : []),
     "",
     "## Categories",
     "",
@@ -71,13 +82,6 @@ export async function GET() {
   }
 
   lines.push(
-    "",
-    "## Contact",
-    "",
-    `- Store: ${contact.address}`,
-    `- Phone: ${contact.primaryPhone}`,
-    `- Email: ${contact.supportEmail}`,
-    ...(contact.workingHours ? [`- Opening hours: ${contact.workingHours}`] : []),
     "",
     "## Sitemap",
     "",
