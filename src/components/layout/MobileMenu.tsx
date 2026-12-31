@@ -6,7 +6,6 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, UserRound } from "lucide-react";
 import { CurrencySelector } from "@/components/currency/CurrencySelector";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { MenuToggleIcon } from "@/components/ui/MorphIcons";
 import { SPRING_SOFT } from "@/lib/motion";
 import { useMounted } from "@/lib/use-mounted";
@@ -121,12 +120,11 @@ export function MobileMenu({
                       <div className="mx-5 mt-4 flex shrink-0 items-center justify-between rounded-full bg-tile px-4 py-2.5">
                         <CurrencySelector />
                         <div className="flex items-center gap-3">
-                          <ThemeToggle />
                           <span className="text-[14px] font-semibold uppercase tracking-wide text-ink">{header.language}</span>
                         </div>
                       </div>
 
-                      <div className="mx-5 mt-3 flex shrink-0 items-center">
+                      <div className="mx-5 mt-3 flex shrink-0 flex-wrap items-center gap-4">
                         <Link
                           href="/login"
                           onClick={() => setOpen(false)}
@@ -134,6 +132,13 @@ export function MobileMenu({
                         >
                           <UserRound className="h-[20px] w-[20px]" strokeWidth={1.8} />
                           <span>{header.accountLabel}</span>
+                        </Link>
+                        <Link
+                          href="/register"
+                          onClick={() => setOpen(false)}
+                          className="inline-flex items-center rounded-[5px] bg-brand px-3 py-1.5 text-[13px] font-bold text-white transition-colors hover:bg-amber-deep"
+                        >
+                          Create account
                         </Link>
                       </div>
 
