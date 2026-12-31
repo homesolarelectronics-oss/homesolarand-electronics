@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTransition, type FormEvent } from "react";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { PRICE_BUCKETS, SOLAR_TERMS } from "@/lib/search-filters";
+import type { ProductSort } from "@/lib/catalog/sort";
 
 const DEPARTMENTS = [
   { value: "", label: "All" },
@@ -23,6 +24,7 @@ export function SearchFilters({
   department,
   terms,
   price,
+  sort = "default",
 }: {
   categories: Array<{ slug: string; name: string; productCount?: number }>;
   query: string;
@@ -30,6 +32,7 @@ export function SearchFilters({
   department: string;
   terms: string[];
   price: string;
+  sort?: ProductSort;
 }) {
   const { formatStore } = useCurrency();
   const router = useRouter();
@@ -67,7 +70,7 @@ export function SearchFilters({
 
   return (
     <form
-      key={`${query}|${category}|${department}|${price}|${terms.join(",")}`}
+      key={`${query}|${category}|${department}|${price}|${terms.join(",")}|${sort}`}
       action="/search"
       method="get"
       onSubmit={handleSubmit}
@@ -75,13 +78,20 @@ export function SearchFilters({
       className="mt-8 rounded-[10px] border border-line bg-white p-5 sm:p-6"
     >
       {query ? <input type="hidden" name="q" value={query} /> : null}
+      {sort !== "default" ? <input type="hidden" name="sort" value={sort} /> : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-[13px] font-bold uppercase tracking-[0.16em] text-navy">
           Filter products
         </p>
         <Link
-          href={query ? `/search?q=${encodeURIComponent(query)}` : "/search"}
+          href={
+            query
+              ? `/search?q=${encodeURIComponent(query)}${sort !== "default" ? `&sort=${sort}` : ""}`
+              : sort !== "default"
+                ? `/search?sort=${sort}`
+                : "/search"
+          }
           className="text-[12px] font-medium text-muted underline underline-offset-4 transition-colors hover:text-gold"
         >
           Clear filters

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { CategoryProducts } from "@/components/product/CategoryProducts";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CATEGORY_PAGE_SIZE } from "@/lib/catalog/category-page";
+import { parseProductSort } from "@/lib/catalog/sort";
 import {
   getCategoryBySlug,
   getCategoryProductCount,
@@ -60,21 +61,34 @@ export async function generateMetadata({
   });
 }
 
-export default function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
+export default function CategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ sort?: string | string[] }>;
+}) {
   return (
     <Suspense fallback={<CategorySkeleton />}>
-      <CategoryContent params={params} />
+      <CategoryContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function CategoryContent({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
+async function CategoryContent({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ sort?: string | string[] }>;
+}) {
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
+  const sort = parseProductSort(query.sort);
   const category = await resolveCategory(slug);
   if (!category) notFound();
 
   const [products, total, store] = await Promise.all([
-    getProductsByCategorySlug(category.slug, { limit: CATEGORY_PAGE_SIZE }),
+    getProductsByCategorySlug(category.slug, { limit: CATEGORY_PAGE_SIZE, sort }),
     getCategoryProductCount(category.slug),
     getStoreIdentity(),
   ]);
@@ -137,9 +151,11 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
       ) : null}
 
       <CategoryProducts
+        key={`${category.slug}:${sort}`}
         categorySlug={category.slug}
         initialProducts={products}
         total={total}
+        sort={sort}
       />
     </div>
   );

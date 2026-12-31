@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
 import { CATEGORY_PAGE_SIZE } from "@/lib/catalog/category-page";
+import { ProductSortSelect } from "@/components/product/ProductSortSelect";
+import type { ProductSort } from "@/lib/catalog/sort";
 import type { Product } from "@/types";
 
 /**
@@ -19,11 +21,13 @@ export function CategoryProducts({
   categorySlug,
   initialProducts,
   total,
+  sort = "default",
 }: {
   categorySlug: string;
   initialProducts: Product[];
   /** Products on the shelf in total, including the ones not yet loaded. */
   total: number;
+  sort?: ProductSort;
 }) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [page, setPage] = useState(1);
@@ -39,7 +43,7 @@ export function CategoryProducts({
     try {
       const next = page + 1;
       const response = await fetch(
-        `/api/products?category=${encodeURIComponent(categorySlug)}&page=${next}&limit=${CATEGORY_PAGE_SIZE}`,
+        `/api/products?category=${encodeURIComponent(categorySlug)}&page=${next}&limit=${CATEGORY_PAGE_SIZE}&sort=${encodeURIComponent(sort)}`,
       );
       const data = await response.json();
       if (Array.isArray(data.products) && data.products.length > 0) {
@@ -53,7 +57,7 @@ export function CategoryProducts({
       setLoading(false);
       fetchingRef.current = false;
     }
-  }, [page, products.length, total, categorySlug]);
+  }, [page, products.length, total, categorySlug, sort]);
 
   // Reveal the next page when the reader reaches the end of the shelf.
   useEffect(() => {
@@ -71,13 +75,16 @@ export function CategoryProducts({
 
   return (
     <>
-      <div className="mt-7 flex items-center justify-between gap-3 sm:mt-9">
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3 sm:mt-9">
         <p className="text-[12px] text-muted">
           Showing {products.length} of {total} product{total === 1 ? "" : "s"}
         </p>
-        <Link href="/search" className="text-[12px] font-medium text-navy hover:text-brand">
-          View all products
-        </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <ProductSortSelect value={sort} path={`/category/${categorySlug}`} />
+          <Link href="/search" className="text-[12px] font-medium text-navy hover:text-brand">
+            View all products
+          </Link>
+        </div>
       </div>
 
       {products.length ? (

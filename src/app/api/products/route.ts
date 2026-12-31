@@ -4,6 +4,7 @@ import {
   getProductsByCategorySlug,
   searchProducts,
 } from "@/lib/data";
+import { parseProductSort, sortProducts } from "@/lib/catalog/sort";
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -11,15 +12,16 @@ export async function GET(request: NextRequest) {
   const category = params.get("category")?.trim() ?? "";
   const limit = clampNumber(params.get("limit"), 48, 1, 100);
   const page = clampNumber(params.get("page"), 1, 1, 1000);
+  const sort = parseProductSort(params.get("sort") ?? undefined);
 
   if (category && !query) {
     // Paged straight from the database: a category shelf can carry thousands
     // of products, and the page loads them a page at a time.
     const [items, total] = await Promise.all([
-      getProductsByCategorySlug(category, { page, limit }),
+      getProductsByCategorySlug(category, { page, limit, sort }),
       getCategoryProductCount(category),
     ]);
-    return NextResponse.json({ products: items, total, page, limit });
+    return NextResponse.json({ products: items, total, page, limit, sort });
   }
 
   let products = category
@@ -36,11 +38,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  if (sort !== "default") products = sortProducts(products, sort);
+
   const total = products.length;
   const start = (page - 1) * limit;
   const items = products.slice(start, start + limit);
 
-  return NextResponse.json({ products: items, total, page, limit });
+  return NextResponse.json({ products: items, total, page, limit, sort });
 }
 
 function clampNumber(value: string | null, fallback: number, min: number, max: number) {

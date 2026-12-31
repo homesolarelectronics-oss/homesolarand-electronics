@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { Search } from "lucide-react";
 import { ProductCard } from "@/components/product/ProductCard";
 import { SearchFilters } from "@/components/search/SearchFilters";
+import { ProductSortSelect } from "@/components/product/ProductSortSelect";
+import { parseProductSort, sortProducts } from "@/lib/catalog/sort";
 import { getAllCategories, searchProducts } from "@/lib/data";
 import {
   getProductDepartment,
@@ -50,6 +52,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
   const rawPrice = readParam(params.price);
   const price = PRICE_BUCKETS.some((bucket) => bucket.value === rawPrice) ? rawPrice : "";
   const range = parsePriceRange(price);
+  const sort = parseProductSort(params.sort);
 
   const categories = await getAllCategories();
   // The department is resolved from the category tree and pushed into the
@@ -71,7 +74,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
     categories.map((item) => [item.slug, item.parentSlug]),
   );
 
-  const products = allProducts.filter((product) => {
+  const filteredProducts = allProducts.filter((product) => {
     if (category && product.category.slug !== category) return false;
     if (department && getProductDepartment(product, superCategoryBySlug) !== department) return false;
     if (terms.length && !terms.some((term) => matchesSolarTerm(product, term))) return false;
@@ -85,11 +88,16 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
 
     return true;
   });
+  const products = sortProducts(filteredProducts, sort);
 
   const hasFilters = Boolean(
     category || department || terms.length || range.min !== null || range.max !== null,
   );
-  const clearFiltersHref = query ? `/search?q=${encodeURIComponent(query)}` : "/search";
+  const clearFiltersHref = query
+    ? `/search?q=${encodeURIComponent(query)}${sort !== "default" ? `&sort=${sort}` : ""}`
+    : sort !== "default"
+      ? `/search?sort=${sort}`
+      : "/search";
 
   return (
     <div className="container-page py-6 sm:py-10">
@@ -136,12 +144,26 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
         department={department}
         terms={terms}
         price={price}
+        sort={sort}
       />
 
-      <p className="mt-7 text-[12px] text-muted">
-        {products.length} {products.length === 1 ? "product" : "products"} found
-        {hasFilters ? " with these filters" : ""}
-      </p>
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-[12px] text-muted">
+          {products.length} {products.length === 1 ? "product" : "products"} found
+          {hasFilters ? " with these filters" : ""}
+        </p>
+        <ProductSortSelect
+          value={sort}
+          path="/search"
+          params={{
+            q: query || undefined,
+            category: category || undefined,
+            type: department || undefined,
+            term: terms,
+            price: price || undefined,
+          }}
+        />
+      </div>
 
       {products.length ? (
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-3 xl:grid-cols-4">

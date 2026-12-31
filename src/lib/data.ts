@@ -1,7 +1,7 @@
 "use cache";
 
 import { cacheLife, cacheTag, unstable_noStore } from "next/cache";
-import { isValidObjectId, Types, type QueryFilter } from "mongoose";
+import { isValidObjectId, Types, type PipelineStage, type QueryFilter } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
 import { cataloguePriceTiers } from "@/lib/price-bands";
 import { Category, type CategoryDocument } from "@/models/Category";
@@ -19,6 +19,7 @@ import { normalizeSiteContent } from "@/lib/site-defaults";
 import { PRODUCT_PLACEHOLDER_PATHS } from "@/lib/product-image";
 import { SMALL_PART_CATEGORY_SLUGS } from "@/lib/catalog/small-parts";
 import { sortNavCategories } from "@/lib/catalog/nav-order";
+import { mongoSortFor, type ProductSort } from "@/lib/catalog/sort";
 import {
   EXPLORE_CATEGORY_CAPS,
   EXPLORE_FEED_PAGE_SIZE,
@@ -1201,7 +1202,7 @@ export async function getProductReviewSummary(productId: string): Promise<Review
  */
 export async function getProductsByCategorySlug(
   slug: string,
-  options: { page?: number; limit?: number } = {},
+  options: { page?: number; limit?: number; sort?: ProductSort } = {},
 ): Promise<ProductType[]> {
   cacheLife("minutes");
   cacheTag("products", `category-${slug}`);
@@ -1220,9 +1221,35 @@ export async function getProductsByCategorySlug(
 
   const filter = { category: { $in: categoryIds }, ...PUBLIC_PRODUCT };
   const limit = options.limit && options.limit > 0 ? Math.floor(options.limit) : null;
-  const query = Product.find(filter).sort({ createdAt: 1 }).populate("category");
+  const page = Math.max(1, options.page ?? 1);
+  const sort = options.sort ?? "default";
+
+  // Price sorting must keep "Price on request" (null price) at the end in
+  // both directions, so fetch the ordered ids with a computed key first.
+  if (sort === "price-asc" || sort === "price-desc") {
+    const direction = sort === "price-asc" ? 1 : -1;
+    const pipeline: PipelineStage[] = [
+      { $match: filter },
+      { $addFields: { _sortPrice: { $ifNull: ["$price", 1e15] } } },
+      { $sort: { _sortPrice: direction, name: 1 } },
+    ];
+    if (limit) pipeline.push({ $skip: (page - 1) * limit }, { $limit: limit });
+    pipeline.push({ $project: { _id: 1 } });
+    const ordered = await Product.aggregate<{ _id: Types.ObjectId }>(pipeline).exec();
+    if (!ordered.length) return [];
+    const docs = await Product.find({ _id: { $in: ordered.map((entry) => entry._id) } })
+      .populate("category")
+      .lean();
+    const byId = new Map(docs.map((doc) => [String(doc._id), doc]));
+    return ordered
+      .map((entry) => byId.get(String(entry._id)))
+      .filter((doc): doc is NonNullable<typeof doc> => Boolean(doc))
+      .map((product) => withPricing(serializeProduct(product as never), context));
+  }
+
+  const query = Product.find(filter).sort(mongoSortFor(sort)).populate("category");
   const products = limit
-    ? await query.skip((Math.max(1, options.page ?? 1) - 1) * limit).limit(limit).lean()
+    ? await query.skip((page - 1) * limit).limit(limit).lean()
     : await query.lean();
 
   return products.map((product) => withPricing(serializeProduct(product as never), context));
