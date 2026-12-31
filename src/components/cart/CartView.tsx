@@ -236,7 +236,7 @@ export function CartView({
           </p>
           <Link
             href="/search"
-            className="mx-auto mt-6 inline-flex h-12 items-center justify-center rounded-[6px] border border-[#D97706] bg-[#F59E0B] px-8 text-[13px] font-bold tracking-[0.04em] text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)]"
+            className="mx-auto mt-6 inline-flex h-12 items-center justify-center rounded-full border border-[#e85d10] bg-[#ff6b1a] px-8 text-[13px] font-bold tracking-[0.04em] text-[#111111] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#e85d10] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)]"
           >
             Shop products
           </Link>
@@ -322,7 +322,7 @@ export function CartView({
                       <div className="flex items-start gap-3">
                         <Link
                           href={`/product/${line.product.slug}`}
-                          className="relative h-16 w-16 shrink-0 overflow-hidden rounded-[4px] bg-tile"
+                          className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full bg-tile"
                         >
                           <Image
                             src={line.product.image}
@@ -384,7 +384,7 @@ export function CartView({
                       <div
                         role="group"
                         aria-label={`Quantity for ${line.product.name}`}
-                        className="mx-auto flex h-9 w-fit items-center rounded-[4px] border border-line"
+                        className="mx-auto flex h-9 w-fit items-center rounded-full border border-line"
                       >
                         <button
                           type="button"
@@ -452,13 +452,13 @@ export function CartView({
                   value={couponCode}
                   onChange={(event) => setCouponCode(event.target.value)}
                   autoComplete="off"
-                  className="h-11 min-w-0 flex-1 rounded-[4px] border border-line bg-white px-3 text-[12px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand"
+                  className="h-11 min-w-0 flex-1 rounded-full border border-line bg-white px-3 text-[12px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand"
                   placeholder="Enter code"
                 />
                 <button
                   type="submit"
                   disabled={coupon.status === "loading" || couponCode.trim().length < 2}
-                  className="h-11 rounded-[4px] border border-navy px-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-navy transition-colors hover:bg-navy hover:text-white disabled:opacity-40"
+                  className="h-11 rounded-full border border-navy px-5 text-[11px] font-semibold uppercase tracking-[0.08em] text-navy transition-colors hover:bg-navy hover:text-white disabled:opacity-40"
                 >
                   {coupon.status === "loading" ? "Applying" : "Apply"}
                 </button>
@@ -582,7 +582,7 @@ export function CartView({
         {orderingAvailable && !blocking ? (
           <Link
             href="/checkout"
-            className="mx-auto mt-4 flex h-14 w-full max-w-[420px] items-center justify-center gap-2.5 rounded-[6px] border border-[#D97706] bg-[#F59E0B] px-8 text-[14px] font-bold tracking-[0.04em] text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0"
+            className="mx-auto mt-4 flex h-14 w-full max-w-[420px] items-center justify-center gap-2.5 rounded-full border border-[#e85d10] bg-[#ff6b1a] px-8 text-[14px] font-bold tracking-[0.04em] text-[#111111] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#e85d10] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6b1a] active:translate-y-0"
           >
             <PlaceOrderMark className="h-5 w-5" />
             Proceed to checkout
@@ -591,7 +591,7 @@ export function CartView({
           <button
             type="button"
             disabled
-            className="mx-auto mt-4 flex h-14 w-full max-w-[420px] cursor-not-allowed items-center justify-center rounded-[6px] bg-navy/40 px-8 text-[14px] font-bold tracking-[0.04em] text-white"
+            className="mx-auto mt-4 flex h-14 w-full max-w-[420px] cursor-not-allowed items-center justify-center rounded-full bg-navy/40 px-8 text-[14px] font-bold tracking-[0.04em] text-white"
           >
             {orderingAvailable ? "Resolve item notices to continue" : "Checkout unavailable"}
           </button>

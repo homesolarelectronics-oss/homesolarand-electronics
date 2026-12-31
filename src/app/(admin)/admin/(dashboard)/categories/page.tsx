@@ -129,7 +129,7 @@ export default async function CategoriesPage({
         action={
           <Link
             href="/admin/categories/new"
-            className="inline-flex h-9 items-center rounded-[6px] bg-navy px-3.5 text-[13px] font-medium text-white hover:bg-navy-deep"
+            className="inline-flex h-9 items-center rounded-full bg-navy px-3.5 text-[13px] font-medium text-white hover:bg-navy-deep"
           >
             New category
           </Link>

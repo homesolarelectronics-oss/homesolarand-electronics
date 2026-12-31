@@ -92,7 +92,7 @@ export default async function PerformancePage() {
       />
       <PageBody>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-[8px] border border-admin-line bg-white p-4">
+          <div className="rounded-full border border-admin-line bg-white p-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Samples</p>
             <p className="mt-2 text-[22px] font-semibold text-ink">{samples.length}</p>
             <p className="mt-1 text-[11px] text-admin-muted">
@@ -102,7 +102,7 @@ export default async function PerformancePage() {
             </p>
           </div>
           {overall.map((metric) => (
-            <div key={metric.name} className="rounded-[8px] border border-admin-line bg-white p-4">
+            <div key={metric.name} className="rounded-full border border-admin-line bg-white p-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">
                 {metric.name} p75 — {metric.budget.label}
               </p>
@@ -118,7 +118,7 @@ export default async function PerformancePage() {
           ))}
         </div>
 
-        <div className="mt-6 overflow-x-auto rounded-[8px] border border-admin-line bg-white">
+        <div className="mt-6 overflow-x-auto rounded-full border border-admin-line bg-white">
           <table className="w-full text-left text-[12px]">
             <thead className="border-b border-admin-line text-[10px] uppercase tracking-[0.12em] text-admin-muted">
               <tr>

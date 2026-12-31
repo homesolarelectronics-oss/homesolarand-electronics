@@ -21,7 +21,7 @@ export function LandingHero({
   return (
     <section
       aria-label="Find solar products"
-      className="relative overflow-hidden bg-[linear-gradient(180deg,#fff8f0_0%,#fffdfb_48%,#f8fafc_100%)]"
+      className="relative overflow-hidden bg-[linear-gradient(180deg,#fff8f0_0%,#fffdfb_48%,#faf8f4_100%)]"
     >
       <div
         aria-hidden="true"

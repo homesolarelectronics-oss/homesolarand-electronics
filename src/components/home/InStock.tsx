@@ -32,7 +32,7 @@ const DEPARTMENTS = [
 
 const labelClass = "block text-[12px] font-bold uppercase tracking-[0.14em] text-muted";
 const selectClass =
-  "mt-2 h-12 w-full rounded-[4px] border border-line bg-white px-4 text-[14px] font-semibold text-ink outline-none transition-colors focus:border-amber focus:ring-2 focus:ring-amber/25";
+  "mt-2 h-12 w-full rounded-full border border-line bg-white px-4 text-[14px] font-semibold text-ink outline-none transition-colors focus:border-amber focus:ring-2 focus:ring-amber/25";
 
 type InStockProps = {
   title?: string;
@@ -337,7 +337,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
       <button
         type="button"
         onClick={() => setView("grid")}
-        className={`inline-flex h-9 w-9 items-center justify-center rounded-[4px] border transition-colors ${
+        className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
           view === "grid"
             ? "border-amber bg-amber text-navy"
             : "border-line bg-white text-muted hover:border-amber hover:text-gold"
@@ -350,7 +350,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
       <button
         type="button"
         onClick={() => setView("post")}
-        className={`inline-flex h-9 w-9 items-center justify-center rounded-[4px] border transition-colors ${
+        className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
           view === "post"
             ? "border-amber bg-amber text-navy"
             : "border-line bg-white text-muted hover:border-amber hover:text-gold"
@@ -495,7 +495,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
       <div className="container-page">
         {view === "grid" ? (
           <>
-            <div className="mt-6 rounded-[10px] border border-line bg-white p-5 sm:p-6">
+            <div className="mt-6 rounded-full border border-line bg-white p-5 sm:p-6">
               {filterBody}
               <div className="mt-5 flex justify-end">{viewToggle}</div>
             </div>
@@ -520,7 +520,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
         ) : (
           <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
             <aside className="lg:sticky lg:top-[120px] lg:w-[280px] lg:shrink-0">
-              <div className="rounded-[10px] border border-line bg-white p-4">
+              <div className="rounded-full border border-line bg-white p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <p className="text-[13px] font-bold uppercase tracking-[0.16em] text-navy">Filter products</p>
                   {hasFilters ? (
@@ -594,7 +594,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
                     <Link href={`/product/${product.slug}`} aria-label={product.name} className={`relative block overflow-hidden bg-tile w-full ${imageAspect}`}>
                       <Image src={product.image} alt={product.name} fill sizes="(min-width: 1024px) 320px, 100vw" className="object-cover" />
                       {product.badge ? (
-                        <span className="absolute left-4 top-4 rounded-[4px] bg-danger px-3 py-1 text-[9px] font-semibold tracking-[0.12em] text-white shadow-[0_3px_12px_rgba(220,38,38,0.25)]">
+                        <span className="absolute left-4 top-4 rounded-full bg-danger px-3 py-1 text-[9px] font-semibold tracking-[0.12em] text-white shadow-[0_3px_12px_rgba(220,38,38,0.25)]">
                           {product.badge === "top" ? "Top" : "Sale"}
                         </span>
                       ) : null}
@@ -634,7 +634,7 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
                 }
               }}
               disabled={loadingMore}
-              className="h-12 rounded-[4px] bg-amber px-8 text-[14px] font-bold uppercase tracking-[0.16em] text-navy transition-colors hover:bg-amber-deep focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-amber disabled:opacity-60"
+              className="h-12 rounded-full bg-amber px-8 text-[14px] font-bold uppercase tracking-[0.16em] text-navy transition-colors hover:bg-amber-deep focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-amber disabled:opacity-60"
             >
               {loadingMore ? "Loading…" : "Load more"}
             </button>

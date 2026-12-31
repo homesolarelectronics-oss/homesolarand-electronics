@@ -41,7 +41,7 @@ export default async function InventoryProductPage({ params }: { params: Promise
           <div className="flex flex-wrap gap-2">
             <Link
               href={`/admin/products/${product._id}`}
-              className="inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-9 items-center rounded-full border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
             >
               Edit product
             </Link>
@@ -50,7 +50,7 @@ export default async function InventoryProductPage({ params }: { params: Promise
                 href={`/product/${product.slug}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
+                className="inline-flex h-9 items-center rounded-full border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
               >
                 View product
               </a>
@@ -60,11 +60,11 @@ export default async function InventoryProductPage({ params }: { params: Promise
       />
       <PageBody>
         <div className="mb-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-[8px] border border-admin-line bg-white px-4 py-3">
+          <div className="rounded-full border border-admin-line bg-white px-4 py-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Base stock</p>
             <p className="mt-1 text-[22px] font-semibold leading-none text-ink">{product.stock}</p>
           </div>
-          <div className="rounded-[8px] border border-admin-line bg-white px-4 py-3">
+          <div className="rounded-full border border-admin-line bg-white px-4 py-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Status</p>
             <div className="mt-2">
               <StatusBadge
@@ -79,11 +79,11 @@ export default async function InventoryProductPage({ params }: { params: Promise
               />
             </div>
           </div>
-          <div className="rounded-[8px] border border-admin-line bg-white px-4 py-3">
+          <div className="rounded-full border border-admin-line bg-white px-4 py-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Low stock alert at</p>
             <p className="mt-1 text-[22px] font-semibold leading-none text-ink">{product.lowStockThreshold ?? 5}</p>
           </div>
-          <div className="rounded-[8px] border border-admin-line bg-white px-4 py-3">
+          <div className="rounded-full border border-admin-line bg-white px-4 py-3">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Stock value</p>
             <p className="mt-1 text-[22px] font-semibold leading-none text-ink">{product.price == null ? "—" : money(product.stock * product.price)}</p>
           </div>
@@ -102,7 +102,7 @@ export default async function InventoryProductPage({ params }: { params: Promise
               }))}
             />
 
-            <section className="rounded-[8px] border border-admin-line bg-white">
+            <section className="rounded-full border border-admin-line bg-white">
               <div className="flex items-center justify-between border-b border-admin-line px-4 py-3">
                 <h2 className="text-[14px] font-semibold text-ink">Movement history</h2>
                 <Link href="/admin/inventory/movements" className="text-[12px] text-brand-deep hover:underline">
@@ -147,7 +147,7 @@ export default async function InventoryProductPage({ params }: { params: Promise
           </div>
 
           <aside className="h-fit space-y-3 xl:sticky xl:top-[84px]">
-            <div className="rounded-[8px] border border-admin-line bg-white p-4">
+            <div className="rounded-full border border-admin-line bg-white p-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Product</p>
               <p className="mt-2 text-[13px] font-medium text-ink">{product.name}</p>
               <dl className="mt-2 space-y-1.5 text-[11px]">
@@ -171,7 +171,7 @@ export default async function InventoryProductPage({ params }: { params: Promise
             </div>
 
             {product.variants.length ? (
-              <div className="rounded-[8px] border border-admin-line bg-white p-4">
+              <div className="rounded-full border border-admin-line bg-white p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Variant stock</p>
                 <ul className="mt-2 space-y-2">
                   {product.variants.map((variant) => (
@@ -198,7 +198,7 @@ export default async function InventoryProductPage({ params }: { params: Promise
 
             <Link
               href="/admin/inventory"
-              className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-9 w-full items-center justify-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               Back to inventory
             </Link>

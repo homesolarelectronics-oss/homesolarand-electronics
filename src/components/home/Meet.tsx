@@ -45,7 +45,7 @@ export function Meet({
                 ) : null}
                 <Link
                   href={promo.promoHref || "/search"}
-                  className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-[5px] bg-white px-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:bg-brand-light"
+                  className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:bg-brand-light"
                 >
                   {meet.navy.cta.label}
                   <ArrowRight className="h-3 w-3" />

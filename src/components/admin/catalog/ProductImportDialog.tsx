@@ -55,7 +55,7 @@ export function ProductImportDialog() {
       <Dialog.Trigger asChild>
         <button
           type="button"
-          className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[13px] font-medium text-ink hover:bg-tile"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[13px] font-medium text-ink hover:bg-tile"
         >
           <Upload className="h-3.5 w-3.5" />
           Import CSV
@@ -63,7 +63,7 @@ export function ProductImportDialog() {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/45" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] max-h-[calc(100vh-48px)] w-[min(620px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[8px] border border-admin-line bg-white p-5 shadow-[0_24px_60px_rgba(16,24,40,0.2)]">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] max-h-[calc(100vh-48px)] w-[min(620px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-full border border-admin-line bg-white p-5 shadow-[0_24px_60px_rgba(16,24,40,0.2)]">
           <div className="flex items-start justify-between gap-3">
             <div>
               <Dialog.Title className="text-[16px] font-semibold text-ink">Import products</Dialog.Title>
@@ -75,7 +75,7 @@ export function ProductImportDialog() {
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink"
+                className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink"
                 aria-label="Close import dialog"
               >
                 <X className="h-4 w-4" />
@@ -87,7 +87,7 @@ export function ProductImportDialog() {
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- CSV downloads must bypass client navigation */}
             <a
               href="/api/admin/products/export?template=1"
-              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               <Download className="h-3.5 w-3.5" />
               Download template
@@ -95,7 +95,7 @@ export function ProductImportDialog() {
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- CSV downloads must bypass client navigation */}
             <a
               href="/api/admin/products/export"
-              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               <Download className="h-3.5 w-3.5" />
               Export all products
@@ -111,7 +111,7 @@ export function ProductImportDialog() {
               id="product-csv-file"
               type="file"
               accept=".csv,text/csv,text/plain"
-              className="admin-field file:mr-3 file:rounded-[4px] file:border-0 file:bg-tile file:px-2 file:py-1 file:text-[12px]"
+              className="admin-field file:mr-3 file:rounded-full file:border-0 file:bg-tile file:px-2 file:py-1 file:text-[12px]"
               onChange={async (event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
@@ -141,7 +141,7 @@ export function ProductImportDialog() {
           </div>
 
           {result ? (
-            <div className="mt-4 rounded-[6px] border border-admin-line bg-tile p-3">
+            <div className="mt-4 rounded-full border border-admin-line bg-tile p-3">
               <p className="text-[12px] font-medium text-ink">
                 {result.created} created, {result.updated} updated, {result.errors.length} row
                 {result.errors.length === 1 ? "" : "s"} skipped.
@@ -160,7 +160,7 @@ export function ProductImportDialog() {
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
+                className="inline-flex h-9 items-center rounded-full border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
               >
                 Close
               </button>
@@ -169,7 +169,7 @@ export function ProductImportDialog() {
               type="button"
               onClick={runImport}
               disabled={pending}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
             >
               {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
               Import products

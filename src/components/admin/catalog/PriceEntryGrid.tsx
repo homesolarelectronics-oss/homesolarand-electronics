@@ -93,7 +93,7 @@ function EntryField({
             aria-label={`${field === "price" ? "Price" : "Quantity"} for ${productName}`}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
-            className={`h-9 w-full rounded-[5px] border bg-white px-2 pr-7 text-[13px] text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/15 ${
+            className={`h-9 w-full rounded-full border bg-white px-2 pr-7 text-[13px] text-ink outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/15 ${
               error ? "border-danger" : "border-admin-line"
             }`}
           />
@@ -297,7 +297,7 @@ function PriceEntryRow({
             type="button"
             onClick={() => onPreviewImage(product)}
             aria-label={`View image for ${product.name}`}
-            className="group relative flex h-10 w-10 shrink-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-[5px] border border-admin-line bg-white transition-colors hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="group relative flex h-10 w-10 shrink-0 cursor-zoom-in items-center justify-center overflow-hidden rounded-full border border-admin-line bg-white transition-colors hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <ProductThumb src={product.image} alt={product.name} sizes="40px" />
             <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-navy-deep/30 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -307,7 +307,7 @@ function PriceEntryRow({
           <Link
             href={`/admin/products/${product.id}`}
             title={`Edit ${product.name}`}
-            className="block min-w-0 max-w-[420px] truncate rounded-[3px] text-[13px] font-medium text-ink transition-colors hover:text-brand-deep hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="block min-w-0 max-w-[420px] truncate rounded-full text-[13px] font-medium text-ink transition-colors hover:text-brand-deep hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             {product.name}
           </Link>
@@ -350,7 +350,7 @@ function PriceEntryRow({
             <button
               type="button"
               aria-label={`Actions for ${product.name}`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[5px] text-admin-muted hover:bg-tile hover:text-ink data-[state=open]:bg-tile"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-admin-muted hover:bg-tile hover:text-ink data-[state=open]:bg-tile"
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -359,7 +359,7 @@ function PriceEntryRow({
             <DropdownMenu.Content
               align="end"
               sideOffset={4}
-              className="z-[80] min-w-[160px] rounded-[6px] border border-admin-line bg-white p-1 shadow-[0_12px_32px_rgba(16,24,40,0.12)]"
+              className="z-[80] min-w-[160px] rounded-full border border-admin-line bg-white p-1 shadow-[0_12px_32px_rgba(16,24,40,0.12)]"
               onCloseAutoFocus={(event) => {
                 if (!focusPriceAfterMenuCloseRef.current) return;
                 focusPriceAfterMenuCloseRef.current = false;
@@ -372,14 +372,14 @@ function PriceEntryRow({
                 onSelect={() => {
                   focusPriceAfterMenuCloseRef.current = true;
                 }}
-                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile"
+                className="flex cursor-pointer items-center gap-2 rounded-full px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile"
               >
                 <Pencil className="h-3.5 w-3.5 text-admin-muted" aria-hidden="true" />
                 Edit
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 onSelect={() => onDelete(product)}
-                className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2 py-1.5 text-[12px] text-danger outline-none data-[highlighted]:bg-danger-pale"
+                className="flex cursor-pointer items-center gap-2 rounded-full px-2 py-1.5 text-[12px] text-danger outline-none data-[highlighted]:bg-danger-pale"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Delete
@@ -491,7 +491,7 @@ export function PriceEntryGrid({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-[8px] border border-admin-line bg-white">
+      <div className="overflow-hidden rounded-full border border-admin-line bg-white">
         <div className="flex flex-wrap items-end gap-2.5 border-b border-admin-line px-4 py-3">
           <div className="w-[220px] max-w-full">
             <label className="admin-label" htmlFor="price-entry-search">
@@ -581,7 +581,7 @@ export function PriceEntryGrid({
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-9 items-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               Clear filters
             </button>
@@ -664,7 +664,7 @@ export function PriceEntryGrid({
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[110] bg-navy-deep/70" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[111] flex h-[min(78vh,820px)] max-h-[calc(100vh-32px)] w-[min(1080px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[10px] border border-admin-line bg-white shadow-[0_24px_60px_rgba(16,24,40,0.3)] focus:outline-none">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[111] flex h-[min(78vh,820px)] max-h-[calc(100vh-32px)] w-[min(1080px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-full border border-admin-line bg-white shadow-[0_24px_60px_rgba(16,24,40,0.3)] focus:outline-none">
             <div className="flex shrink-0 items-start justify-between gap-4 border-b border-admin-line px-5 py-3.5">
               <div className="min-w-0">
                 <Dialog.Title className="truncate text-[14px] font-semibold text-ink">
@@ -678,7 +678,7 @@ export function PriceEntryGrid({
                 <button
                   type="button"
                   aria-label="Close image view"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-admin-muted transition-colors hover:bg-tile hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-admin-muted transition-colors hover:bg-tile hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>

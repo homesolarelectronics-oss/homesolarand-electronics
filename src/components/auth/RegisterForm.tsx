@@ -8,7 +8,7 @@ import { registerAction } from "@/app/(auth)/actions/auth-actions";
 import type { ActionResult } from "@/lib/admin/action-result";
 
 const baseInput =
-  "w-full h-11 rounded-[12px] border bg-white pl-10 pr-10 text-[14px] text-ink outline-none transition-all duration-150 placeholder:text-gray-400 focus:ring-1";
+  "w-full h-11 rounded-full border bg-white pl-10 pr-10 text-[14px] text-ink outline-none transition-all duration-150 placeholder:text-[#B7B2AB] focus:ring-1";
 const labelClass = "mb-2 block text-[14px] font-bold text-ink";
 const errorClass = "mt-1 flex items-center gap-1 text-[12px] text-danger";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -18,7 +18,7 @@ type FieldState = "idle" | "valid" | "invalid";
 function fieldClass(state: FieldState) {
   if (state === "valid") return `${baseInput} border-success/60 focus:border-success focus:ring-success/30`;
   if (state === "invalid") return `${baseInput} border-danger/60 focus:border-danger focus:ring-danger/25`;
-  return `${baseInput} border-gray-300 focus:border-brand focus:ring-brand`;
+  return `${baseInput} border-[#D6D3D1] focus:border-brand focus:ring-brand`;
 }
 
 function FieldStatus({ state, pending }: { state: FieldState; pending?: boolean }) {
@@ -82,7 +82,7 @@ export function RegisterForm() {
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       {result && !result.ok && result.error && (
-        <div className="rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-[13px] text-danger" role="alert">
+        <div className="rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-[13px] text-danger" role="alert">
           {result.error}
         </div>
       )}
@@ -90,7 +90,7 @@ export function RegisterForm() {
       <div>
         <label className={labelClass} htmlFor="name">Full Name</label>
         <div className="relative">
-          <User className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" strokeWidth={1.8} />
+          <User className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#B7B2AB]" strokeWidth={1.8} />
           <input
             id="name"
             type="text"
@@ -118,7 +118,7 @@ export function RegisterForm() {
       <div>
         <label className={labelClass} htmlFor="email">Email</label>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" strokeWidth={1.8} />
+          <Mail className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#B7B2AB]" strokeWidth={1.8} />
           <input
             id="email"
             type="email"
@@ -146,7 +146,7 @@ export function RegisterForm() {
       <div>
         <label className={labelClass} htmlFor="phone">Phone Number</label>
         <div className="relative">
-          <Phone className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" strokeWidth={1.8} />
+          <Phone className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#B7B2AB]" strokeWidth={1.8} />
           <input
             id="phone"
             type="tel"
@@ -174,7 +174,7 @@ export function RegisterForm() {
       <div>
         <label className={labelClass} htmlFor="password">Password</label>
         <div className="relative">
-          <Lock className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" strokeWidth={1.8} />
+          <Lock className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#B7B2AB]" strokeWidth={1.8} />
           <input
             id="password"
             type={showPassword ? "text" : "password"}
@@ -212,14 +212,14 @@ export function RegisterForm() {
         ) : result && !result.ok && result.fieldErrors?.password ? (
           <div className={errorClass}>{result.fieldErrors.password}</div>
         ) : (
-          <div className="mt-1.5 text-[11px] text-gray-500">At least 8 characters with letters and numbers</div>
+          <div className="mt-1.5 text-[11px] text-muted">At least 8 characters with letters and numbers</div>
         )}
       </div>
 
       <div>
         <label className={labelClass} htmlFor="confirmPassword">Confirm Password</label>
         <div className="relative">
-          <Lock className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" strokeWidth={1.8} />
+          <Lock className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#B7B2AB]" strokeWidth={1.8} />
           <input
             id="confirmPassword"
             type={showConfirmPassword ? "text" : "password"}
@@ -272,9 +272,9 @@ export function RegisterForm() {
             touch("acceptTerms");
           }}
           aria-invalid={touched.acceptTerms && !acceptTerms}
-          className="mt-1 h-4 w-4 rounded border-gray-300 text-brand focus:ring-brand"
+          className="mt-1 h-4 w-4 rounded border-[#D6D3D1] text-brand focus:ring-brand"
         />
-        <label htmlFor="terms" className="text-[12px] text-gray-500">
+        <label htmlFor="terms" className="text-[12px] text-muted">
           I agree to the <Link href="/terms-and-conditions" className="text-brand hover:underline">Terms &amp; Conditions</Link> and <Link href="/privacy-policy" className="text-brand hover:underline">Privacy Policy</Link>
         </label>
       </div>
@@ -288,7 +288,7 @@ export function RegisterForm() {
       <button
         type="submit"
         disabled={pending || !formValid}
-        className="inline-flex w-full h-11 items-center justify-center gap-2 rounded-[12px] bg-ink text-[14px] font-semibold text-white transition-all duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex w-full h-11 items-center justify-center gap-2 rounded-full bg-ink text-[14px] font-semibold text-white transition-all duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
         {pending ? "Creating account…" : "Create account"}

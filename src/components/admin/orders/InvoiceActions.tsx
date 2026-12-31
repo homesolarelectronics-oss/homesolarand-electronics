@@ -57,7 +57,7 @@ export function InvoiceActions({
             href={`/invoice/${encodeURIComponent(publicToken)}/pdf`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
           >
             <Download className="h-3.5 w-3.5" />
             PDF
@@ -66,7 +66,7 @@ export function InvoiceActions({
             href={`/invoice/${encodeURIComponent(publicToken)}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
           >
             Open invoice
           </a>
@@ -82,7 +82,7 @@ export function InvoiceActions({
             invoiceNumber ? "Invoice reissued with the same number." : "Invoice issued.",
           )
         }
-        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
       >
         <RefreshCw className={`h-3.5 w-3.5 ${active === "reissue" ? "animate-spin" : ""}`} />
         {invoiceNumber ? "Reissue" : "Issue invoice"}
@@ -97,7 +97,7 @@ export function InvoiceActions({
             "Delivery code regenerated. Reprint the customer copy.",
           )
         }
-        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
       >
         <RotateCcw className={`h-3.5 w-3.5 ${active === "regenerate" ? "animate-spin" : ""}`} />
         Regenerate code
@@ -109,7 +109,7 @@ export function InvoiceActions({
           onClick={() =>
             run("unlock", () => unlockDeliveryCodeAction({ id: orderId }), "Delivery code unlocked.")
           }
-          className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
+          className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
         >
           <Unlock className="h-3.5 w-3.5" />
           Unlock
@@ -121,7 +121,7 @@ export function InvoiceActions({
         onClick={() =>
           run("email", () => resendInvoiceAction({ id: orderId }), "Invoice emailed to the customer.")
         }
-        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
       >
         <Mail className="h-3.5 w-3.5" />
         Email invoice

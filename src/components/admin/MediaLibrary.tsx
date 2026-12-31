@@ -142,7 +142,7 @@ export function MediaLibrary({
           setDragging(false);
           if (canWrite) upload(event.dataTransfer.files);
         }}
-        className={`rounded-[8px] border-2 border-dashed p-6 text-center transition-colors ${
+        className={`rounded-full border-2 border-dashed p-6 text-center transition-colors ${
           dragging ? "border-brand bg-brand-pale" : "border-admin-line bg-white"
         }`}
       >
@@ -165,7 +165,7 @@ export function MediaLibrary({
               type="button"
               onClick={() => inputRef.current?.click()}
               disabled={pending}
-              className="mt-3 inline-flex h-9 items-center rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
+              className="mt-3 inline-flex h-9 items-center rounded-full bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
             >
               {pending ? "Uploading..." : "Choose images"}
             </button>
@@ -189,7 +189,7 @@ export function MediaLibrary({
           <select
             value={folder}
             onChange={(event) => setFolder(event.target.value)}
-            className="h-9 rounded-[6px] border border-admin-line bg-white px-2 text-[12px]"
+            className="h-9 rounded-full border border-admin-line bg-white px-2 text-[12px]"
             aria-label="Filter by folder"
           >
             <option value="">All folders</option>
@@ -197,7 +197,7 @@ export function MediaLibrary({
               <option key={name} value={name}>{name}</option>
             ))}
           </select>
-          <div className="flex overflow-hidden rounded-[6px] border border-admin-line">
+          <div className="flex overflow-hidden rounded-full border border-admin-line">
             <button
               type="button"
               onClick={() => setView("grid")}
@@ -223,14 +223,14 @@ export function MediaLibrary({
       {loading ? (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {Array.from({ length: 8 }).map((_, index) => (
-            <div key={index} className="aspect-[4/3] animate-pulse rounded-[6px] bg-admin-line/60" />
+            <div key={index} className="aspect-[4/3] animate-pulse rounded-full bg-admin-line/60" />
           ))}
         </div>
       ) : items.length ? (
         view === "grid" ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {items.map((item) => (
-              <figure key={item.id} className="overflow-hidden rounded-[8px] border border-admin-line bg-white">
+              <figure key={item.id} className="overflow-hidden rounded-full border border-admin-line bg-white">
                 <div className="relative aspect-[4/3] bg-tile">
                   <Image
                     src={item.thumbUrl || item.url}
@@ -276,7 +276,7 @@ export function MediaLibrary({
             ))}
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-[8px] border border-admin-line bg-white">
+          <div className="overflow-x-auto rounded-full border border-admin-line bg-white">
             <table className="w-full min-w-[640px] text-left">
               <thead className="bg-tile">
                 <tr>
@@ -342,7 +342,7 @@ export function MediaLibrary({
       <Dialog.Root open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/45" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[8px] border border-admin-line bg-white p-5">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-full border border-admin-line bg-white p-5">
             <Dialog.Title className="text-[16px] font-semibold text-ink">Edit image details</Dialog.Title>
             <Dialog.Description className="mt-1 truncate text-[12px] text-admin-muted">{editing?.originalName}</Dialog.Description>
             <div className="mt-4 space-y-3">
@@ -380,7 +380,7 @@ export function MediaLibrary({
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="inline-flex h-9 items-center rounded-[6px] border border-admin-line px-3.5 text-[13px]"
+                className="inline-flex h-9 items-center rounded-full border border-admin-line px-3.5 text-[13px]"
               >
                 Cancel
               </button>
@@ -388,7 +388,7 @@ export function MediaLibrary({
                 type="button"
                 onClick={saveEdit}
                 disabled={pending}
-                className="inline-flex h-9 items-center rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white disabled:opacity-60"
+                className="inline-flex h-9 items-center rounded-full bg-navy px-4 text-[13px] font-medium text-white disabled:opacity-60"
               >
                 Save details
               </button>

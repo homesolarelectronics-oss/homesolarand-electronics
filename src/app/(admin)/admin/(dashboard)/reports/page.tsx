@@ -76,12 +76,12 @@ export default async function ReportsPage({
         description="WhatsApp order pipeline, confirmation rate and confirmed revenue."
         breadcrumbs={[{ label: "Reports" }]}
         action={
-          <div className="flex flex-wrap items-center gap-1 rounded-[6px] border border-admin-line bg-white p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-full border border-admin-line bg-white p-1">
             {PERIODS.map((option) => (
               <Link
                 key={option.value}
                 href={`/admin/reports?period=${option.value}`}
-                className={`rounded-[4px] px-3 py-1.5 text-[12px] font-medium ${
+                className={`rounded-full px-3 py-1.5 text-[12px] font-medium ${
                   period === option.value
                     ? "bg-navy text-white"
                     : "text-admin-muted hover:text-ink"
@@ -98,7 +98,7 @@ export default async function ReportsPage({
           {cards.map((card) => (
             <section
               key={card.label}
-              className="rounded-[8px] border border-admin-line bg-white p-4"
+              className="rounded-full border border-admin-line bg-white p-4"
             >
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">
                 {card.label}
@@ -109,7 +109,7 @@ export default async function ReportsPage({
           ))}
         </div>
 
-        <section className="mt-4 rounded-[8px] border border-admin-line bg-white">
+        <section className="mt-4 rounded-full border border-admin-line bg-white">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-admin-line px-4 py-3">
             <h2 className="text-[14px] font-semibold text-ink">Orders by status</h2>
             <span className="text-[11px] text-admin-muted">

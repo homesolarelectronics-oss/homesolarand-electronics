@@ -88,13 +88,13 @@ export default async function CouponsPage({
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/admin/discounts/campaigns"
-              className="inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-9 items-center rounded-full border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
             >
               Manage campaigns
             </Link>
             <Link
               href="/admin/discounts/coupons/new"
-              className="inline-flex h-9 items-center rounded-[6px] bg-navy px-3.5 text-[13px] font-medium text-white hover:bg-navy-deep"
+              className="inline-flex h-9 items-center rounded-full bg-navy px-3.5 text-[13px] font-medium text-white hover:bg-navy-deep"
             >
               New coupon
             </Link>

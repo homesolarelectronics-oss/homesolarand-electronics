@@ -157,7 +157,7 @@ function promoSlides(products: ShowcaseProduct[]): ShowcasePromoSlide[] {
       alt: rotating.length ? "Featured product" : "Solar panel close-up",
       ctaLabel: "Shop the range",
       ctaHref: "/category/solar-panels",
-      gradient: "linear-gradient(135deg, #071527 0%, #1d4ed8 100%)",
+      gradient: "linear-gradient(135deg, #0a0a0a 0%, #ff6b1a 100%)",
       images: rotating,
     },
     {
@@ -171,7 +171,7 @@ function promoSlides(products: ShowcaseProduct[]): ShowcasePromoSlide[] {
       alt: "Portable power station",
       ctaLabel: "Explore now",
       ctaHref: "/category/solar-batteries",
-      gradient: "linear-gradient(135deg, #0b1f3a 0%, #1743b8 55%, #1d4ed8 100%)",
+      gradient: "linear-gradient(135deg, #111111 0%, #1a1a1a 45%, #ff6b1a 100%)",
     },
     {
       id: "installer-kits",
@@ -184,7 +184,7 @@ function promoSlides(products: ShowcaseProduct[]): ShowcasePromoSlide[] {
       alt: "Solar cable and connectors",
       ctaLabel: "Browse kits",
       ctaHref: "/category/solar-accessories",
-      gradient: "linear-gradient(135deg, #071527 0%, #b45309 100%)",
+      gradient: "linear-gradient(135deg, #0a0a0a 0%, #c65310 100%)",
     },
   ];
 }

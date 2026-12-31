@@ -47,13 +47,13 @@ function serializeRow(row: StockRow) {
 }
 
 function inputClassName(invalid: boolean) {
-  return `h-8 w-full rounded-[3px] border bg-transparent px-1.5 text-[12px] text-ink outline-none transition-colors hover:border-admin-line focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15 ${
+  return `h-8 w-full rounded-full border bg-transparent px-1.5 text-[12px] text-ink outline-none transition-colors hover:border-admin-line focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/15 ${
     invalid ? "border-danger" : "border-transparent"
   }`;
 }
 
 const iconButtonClass =
-  "inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-admin-line bg-white text-admin-muted transition-colors hover:border-brand/40 hover:text-ink disabled:opacity-50";
+  "inline-flex h-7 w-7 items-center justify-center rounded-full border border-admin-line bg-white text-admin-muted transition-colors hover:border-brand/40 hover:text-ink disabled:opacity-50";
 
 const STATUS_TEXT_CLASS: Record<StockPublishStatus, string> = {
   active: "text-success",
@@ -475,7 +475,7 @@ export function StockEntryRow({
                 type="button"
                 onClick={() => void handleCreate()}
                 disabled={isSaving}
-                className="inline-flex h-7 items-center gap-1 rounded-[4px] bg-brand px-2 text-[11px] font-medium text-white transition-colors hover:bg-brand-deep disabled:opacity-60"
+                className="inline-flex h-7 items-center gap-1 rounded-full bg-brand px-2 text-[11px] font-medium text-white transition-colors hover:bg-brand-deep disabled:opacity-60"
               >
                 {isSaving ? (
                   <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />

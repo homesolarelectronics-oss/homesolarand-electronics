@@ -13,7 +13,7 @@ export function FormSection({
 }) {
   return (
     <section
-      className={`grid gap-4 rounded-[8px] border border-admin-line bg-white p-5 ${
+      className={`grid gap-4 rounded-full border border-admin-line bg-white p-5 ${
         fullWidth ? "" : "lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-6"
       }`}
     >
@@ -65,7 +65,7 @@ export function Field({
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-[6px] border border-danger/20 bg-danger-pale px-3 py-2 text-[13px] text-danger">
+    <p role="alert" className="rounded-full border border-danger/20 bg-danger-pale px-3 py-2 text-[13px] text-danger">
       {message}
     </p>
   );
@@ -74,7 +74,7 @@ export function FormError({ message }: { message?: string | null }) {
 export function FormSuccess({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <p className="rounded-[6px] border border-success/20 bg-success-pale px-3 py-2 text-[13px] text-success" role="status">
+    <p className="rounded-full border border-success/20 bg-success-pale px-3 py-2 text-[13px] text-success" role="status">
       {message}
     </p>
   );

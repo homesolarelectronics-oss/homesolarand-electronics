@@ -3,44 +3,38 @@
 @theme {
   --font-sans: var(--font-ibm-plex-sans);
 
-  /* Brand palette — white base with navy + royal blue + solar amber.
-     Navy anchors dark surfaces, royal blue drives links/borders/Add to Cart,
-     amber marks Buy Now and key highlights (always paired with navy text),
-     soft blue-gray carries image and section backgrounds, green reports
-     positive states and red reports alerts, badges and discounts. */
-  --color-navy: #0b1f3a;
-  --color-navy-deep: #071527;
-  --color-brand: #1d4ed8;
-  --color-brand-deep: #1743b8;
-  --color-brand-light: #dbe4fd;
-  --color-brand-pale: #edf2fe;
-  --color-promo-blue: #c3d2f9;
-  --color-promo-pale: #e2eafb;
-  --color-amber: #f59e0b;
-  --color-amber-deep: #d97706;
-  --color-amber-ink: #b45309;
-  --color-ink: #101828;
-  --color-muted: #5b6472;
-  --color-soft: #f1f5f9;
-  --color-tile: #f1f5f9;
-  --color-line: #e2e8f0;
-  /* `gold` stays as the amber text tone (stars, badges, labels) on white. */
-  --color-gold: #b45309;
-  --color-gold-dark: #92400e;
-  --color-success: #15803d;
-  --color-success-pale: #f0fdf4;
-  --color-warning: #b45309;
-  --color-warning-pale: #fffbeb;
-  --color-danger: #b91c1c;
-  --color-danger-pale: #fef2f2;
-  --color-canvas: #f8fafc;
-  /* Storefront page tint: a soft off-white (#FFF6FF) used behind the navbar
-     and as the body background, so cards and the header stay pure white.
-     Written as rgb() rather than the 6-digit hex because the CSS minifier
-     truncates `#fff6ff` to `#fff`, which silently drops the tint. */
-  --color-canvas-warm: rgb(255, 246, 255);
-  --color-admin-line: #dde3ec;
-  --color-admin-muted: #5b6472;
+  /* Editorial palette (60% warm white / 30% near-black / 10% accent + muted surface).
+     Product photography stays the star: orange is reserved for CTAs, badges and sale tags. */
+  --color-navy: #111111;
+  --color-navy-deep: #0a0a0a;
+  --color-brand: #ff6b1a;
+  --color-brand-deep: #e85d10;
+  --color-brand-light: #ffd7c2;
+  --color-brand-pale: #fff1ea;
+  --color-promo-blue: #f2f2f0;
+  --color-promo-pale: #f2f2f0;
+  --color-amber: #ff6b1a;
+  --color-amber-deep: #e85d10;
+  --color-amber-ink: #111111;
+  --color-ink: #1a1a1a;
+  --color-muted: #5c5c5c;
+  --color-soft: #f2f2f0;
+  --color-tile: #f2f2f0;
+  --color-line: #e6e4e1;
+  /* `gold` stays as the accent text tone (stars, badges, labels) on white. */
+  --color-gold: #c65310;
+  --color-gold-dark: #a8450d;
+  --color-success: #1a1a1a;
+  --color-success-pale: #f2f2f0;
+  --color-warning: #c65310;
+  --color-warning-pale: #fff6f1;
+  --color-danger: #e85d10;
+  --color-danger-pale: #fff4ef;
+  --color-canvas: #faf8f4;
+  /* Warm off-white page tint; cards/header stay pure white for contrast. */
+  --color-canvas-warm: #faf8f4;
+  --color-admin-line: #e6e4e1;
+  --color-admin-muted: #5c5c5c;
 
   --text-tiny: 1rem;
   --text-small: 1.125rem;
@@ -65,22 +59,22 @@
 
 :root {
   color-scheme: light;
-  
-  /* Footer design tokens */
-  --footer-bg: #0e213d;
-  --footer-bg-deep: #0a162e;
-  --footer-text: #f0f4f8;
-  --footer-muted: #88a2bd;
-  --footer-primary: #1d9bf0;
-  --footer-card: #162d4a;
-  --footer-border: #1e3a5f;
-  --footer-badge-bg: #0f2540;
-  --footer-badge-fg: #a8c0d0;
-  
-  /* Solar accent - warm amber for highlights */
-  --color-amber: #f59e0b;
-  --color-amber-deep: #d97706;
-  --color-amber-ink: #b45309;
+
+  /* Footer design tokens (dark, restrained, accent only for emphasis). */
+  --footer-bg: #111111;
+  --footer-bg-deep: #0a0a0a;
+  --footer-text: #faf8f4;
+  --footer-muted: #b7b2ab;
+  --footer-primary: #ff6b1a;
+  --footer-card: #1a1a1a;
+  --footer-border: #2d2d2d;
+  --footer-badge-bg: #1a1a1a;
+  --footer-badge-fg: #d8d4cf;
+
+  /* Accent - warm orange for highlights/CTAs. */
+  --color-amber: #ff6b1a;
+  --color-amber-deep: #e85d10;
+  --color-amber-ink: #111111;
 }
 
 html {
@@ -154,8 +148,8 @@ small {
 }
 
 ::selection {
-  background: var(--color-brand-light);
-  color: var(--color-navy);
+  background: #ffd7c2;
+  color: #111111;
 }
 
 @utility container-page {
@@ -164,6 +158,28 @@ small {
   margin-inline: auto;
   padding-inline: 40px;
 }
+
+/* No sharp edges: soften the whole system — everything fully rounded. */
+.rounded-none { border-radius: 1rem !important; }
+.rounded-sm { border-radius: 1rem !important; }
+.rounded { border-radius: 1rem !important; }
+.rounded-md { border-radius: 1rem !important; }
+.rounded-lg { border-radius: 1.25rem !important; }
+.rounded-xl { border-radius: 1.5rem !important; }
+.rounded-2xl { border-radius: 1.75rem !important; }
+.rounded-3xl { border-radius: 2rem !important; }
+[class*="rounded-[1px]"],
+[class*="rounded-[2px]"],
+[class*="rounded-[3px]"],
+[class*="rounded-[4px]"],
+[class*="rounded-[5px]"],
+[class*="rounded-[6px]"],
+[class*="rounded-[7px]"],
+[class*="rounded-[8px]"],
+[class*="rounded-[9px]"],
+[class*="rounded-[10px]"],
+[class*="rounded-[11px]"],
+[class*="rounded-[12px]"] { border-radius: 1rem !important; }
 
 @utility product-shell {
   container-type: inline-size;
@@ -246,6 +262,115 @@ small {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* --- Premium motion / interaction system --- */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes reveal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal[data-reveal-ready="true"] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.reveal[data-reveal-ready="true"].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.reveal-fade {
+  opacity: 0;
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal-fade.is-visible {
+  opacity: 1;
+}
+
+.btn-press,
+button:not(:disabled),
+a[role="button"] {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    opacity 220ms ease;
+}
+
+.btn-press:hover {
+  transform: translateY(-1px);
+}
+
+.btn-press:active,
+button:not(:disabled):active,
+a[role="button"]:active {
+  transform: scale(0.985);
+}
+
+.luxury-card {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease;
+}
+
+.luxury-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(17, 17, 17, 0.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal,
+  .reveal-fade {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .btn-press,
+  .luxury-card,
+  button,
+  a[role="button"] {
+    transition: none !important;
+  }
+
+  .btn-press:hover,
+  .btn-press:active,
+  .luxury-card:hover,
+  button:active,
+  a[role="button"]:active {
+    transform: none !important;
+  }
 }
 
 .admin-root {
@@ -489,34 +614,34 @@ small {
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-ink: #e2e8f0;
-  --color-muted: #94a3b8;
-  --color-line: #263247;
-  --color-tile: #172033;
-  --color-soft: #172033;
-  --color-canvas: #0b1220;
-  --color-canvas-warm: #0b1220;
-  --color-brand-pale: #13213f;
-  --color-brand-light: #1e3a5f;
-  --color-promo-blue: #1e3a5f;
-  --color-promo-pale: #13213f;
-  --color-admin-line: #263247;
-  --color-admin-muted: #94a3b8;
-  --color-success-pale: #0f2a1c;
-  --color-warning-pale: #2b2110;
-  --color-danger-pale: #2b1414;
-  --color-gold: #fbbf24;
-  --color-gold-dark: #f59e0b;
-  --footer-bg: #0a1220;
-  --footer-bg-deep: #070d17;
-  --footer-card: #111c2f;
-  --footer-border: #1e2d44;
+  --color-ink: #faf8f4;
+  --color-muted: #b7b2ab;
+  --color-line: #2d2d2d;
+  --color-tile: #171717;
+  --color-soft: #171717;
+  --color-canvas: #111111;
+  --color-canvas-warm: #111111;
+  --color-brand-pale: #241814;
+  --color-brand-light: #3a2418;
+  --color-promo-blue: #1f1d1a;
+  --color-promo-pale: #181716;
+  --color-admin-line: #2d2d2d;
+  --color-admin-muted: #b7b2ab;
+  --color-success-pale: #1a1a1a;
+  --color-warning-pale: #241814;
+  --color-danger-pale: #2a1711;
+  --color-gold: #ff6b1a;
+  --color-gold-dark: #e85d10;
+  --footer-bg: #0a0a0a;
+  --footer-bg-deep: #050505;
+  --footer-card: #171717;
+  --footer-border: #2d2d2d;
 }
 
 html[data-theme="dark"] .bg-white,
 html[data-theme="dark"] .admin-card,
 html[data-theme="dark"] .admin-field {
-  background-color: #111827;
+  background-color: #1a1a1a;
 }
 
 html[data-theme="dark"] [class~="bg-white/95"] {
@@ -529,23 +654,22 @@ html[data-theme="dark"] [class~="bg-white/80"] {
 }
 
 html[data-theme="dark"] .text-navy {
-  color: #e2e8f0;
+  color: #faf8f4;
 }
 
-/* Amber surfaces keep navy ink for contrast in dark mode. */
+/* Accent surfaces keep dark ink for contrast. */
 html[data-theme="dark"] .bg-amber.text-navy,
 html[data-theme="dark"] .bg-amber .text-navy,
-html[data-theme="dark"] [class*="bg-[linear-gradient(100deg,#f59e0b"] {
-  color: #0b1f3a;
+html[data-theme="dark"] [class*="bg-[linear-gradient(100deg,#ff6b1a"] {
+  color: #111111;
 }
 
-html[data-theme="dark"] [class~="bg-[#fff8f1]"],
-html[data-theme="dark"] [class*="bg-[linear-gradient(180deg,#fff8f0"] {
-  background: #0b1220;
+html[data-theme="dark"] [class~="bg-[#faf8f4]"] {
+  background: #111111;
 }
 
-html[data-theme="dark"] [class~="bg-[#eef1f5]"] {
-  background-color: #0b1220;
+html[data-theme="dark"] [class~="bg-[#f2f2f0]"] {
+  background-color: #111111;
 }
 
 html[data-theme="dark"] img {

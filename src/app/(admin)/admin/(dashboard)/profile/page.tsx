@@ -18,7 +18,7 @@ export default async function ProfilePage() {
       />
       <PageBody>
         <div className="max-w-2xl space-y-4">
-          <section className="rounded-[8px] border border-admin-line bg-white p-5">
+          <section className="rounded-full border border-admin-line bg-white p-5">
             <h2 className="text-[15px] font-semibold text-ink">Account</h2>
             <dl className="mt-3 grid gap-3 sm:grid-cols-2">
               <div>
@@ -35,7 +35,7 @@ export default async function ProfilePage() {
               </div>
             </dl>
           </section>
-          <section className="rounded-[8px] border border-admin-line bg-white p-5">
+          <section className="rounded-full border border-admin-line bg-white p-5">
             <h2 className="text-[15px] font-semibold text-ink">Security</h2>
             <p className="mt-1 text-[12px] text-admin-muted">
               Changing your password signs out other sessions. Use the button below to sign out every device immediately.
@@ -43,7 +43,7 @@ export default async function ProfilePage() {
             <div className="mt-3 flex flex-wrap gap-2">
               <Link
                 href="/admin/change-password"
-                className="inline-flex h-9 items-center rounded-[6px] bg-navy px-3.5 text-[13px] font-medium text-white hover:bg-navy-deep"
+                className="inline-flex h-9 items-center rounded-full bg-navy px-3.5 text-[13px] font-medium text-white hover:bg-navy-deep"
               >
                 Change password
               </Link>

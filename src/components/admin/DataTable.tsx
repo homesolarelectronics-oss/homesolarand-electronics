@@ -262,7 +262,7 @@ export function DataTable({
   };
 
   return (
-    <div className="rounded-[8px] border border-admin-line bg-white">
+    <div className="rounded-full border border-admin-line bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-admin-line px-4 py-2.5">
         <div className="flex flex-wrap items-center gap-2">
           {bulkOptions?.length && bulkAction && selected.length ? (
@@ -271,7 +271,7 @@ export function DataTable({
               <select
                 value={bulkIntent}
                 onChange={(event) => setBulkIntent(event.target.value)}
-                className="h-8 rounded-[5px] border border-admin-line bg-white px-2 text-[12px]"
+                className="h-8 rounded-full border border-admin-line bg-white px-2 text-[12px]"
                 aria-label="Bulk action"
               >
                 {bulkOptions.map((option) => (
@@ -284,7 +284,7 @@ export function DataTable({
                 type="button"
                 onClick={runBulk}
                 disabled={pending}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[5px] bg-navy px-3 text-[12px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-navy px-3 text-[12px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
               >
                 {pending ? <Loader2 className="h-3 w-3 animate-spin" /> : null}
                 Apply
@@ -296,7 +296,7 @@ export function DataTable({
           <button
             type="button"
             onClick={exportCsv}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[5px] border border-admin-line bg-white px-2.5 text-[12px] font-medium text-ink hover:bg-tile"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-2.5 text-[12px] font-medium text-ink hover:bg-tile"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -305,7 +305,7 @@ export function DataTable({
             <DropdownMenu.Trigger asChild>
               <button
                 type="button"
-                className="inline-flex h-8 items-center gap-1.5 rounded-[5px] border border-admin-line bg-white px-2.5 text-[12px] font-medium text-ink hover:bg-tile"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-2.5 text-[12px] font-medium text-ink hover:bg-tile"
               >
                 <Columns3 className="h-3.5 w-3.5" />
                 Columns
@@ -314,7 +314,7 @@ export function DataTable({
             <DropdownMenu.Portal>
               <DropdownMenu.Content
                 align="end"
-                className="z-[80] w-48 rounded-[6px] border border-admin-line bg-white p-1 shadow-[0_12px_32px_rgba(16,24,40,0.12)]"
+                className="z-[80] w-48 rounded-full border border-admin-line bg-white p-1 shadow-[0_12px_32px_rgba(16,24,40,0.12)]"
               >
                 {table.getAllLeafColumns().map((column) => (
                   <DropdownMenu.CheckboxItem
@@ -322,7 +322,7 @@ export function DataTable({
                     checked={column.getIsVisible()}
                     onCheckedChange={(checked) => column.toggleVisibility(checked)}
                     onSelect={(event) => event.preventDefault()}
-                    className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile"
+                    className="flex cursor-pointer items-center gap-2 rounded-full px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile"
                   >
                     <input type="checkbox" readOnly checked={column.getIsVisible()} aria-hidden="true" className="h-3.5 w-3.5" />
                     {columns.find((entry) => entry.key === column.id)?.header ?? column.id}
@@ -404,7 +404,7 @@ export function DataTable({
                       {value ? (
                         <div className={align === "right" ? "flex flex-col items-end" : ""}>
                           {value.image ? (
-                            <span className="relative mb-1.5 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-[5px] border border-admin-line bg-white">
+                            <span className="relative mb-1.5 flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-admin-line bg-white">
                               <ProductThumb src={value.image.src} alt={value.image.alt} sizes="32px" />
                             </span>
                           ) : null}
@@ -435,7 +435,7 @@ export function DataTable({
                           <button
                             type="button"
                             aria-label={`Actions for ${row.original.label ?? "row"}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-[5px] text-admin-muted hover:bg-tile hover:text-ink data-[state=open]:bg-tile"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-admin-muted hover:bg-tile hover:text-ink data-[state=open]:bg-tile"
                           >
                             <MoreHorizontal className="h-4 w-4" />
                           </button>
@@ -444,7 +444,7 @@ export function DataTable({
                           <DropdownMenu.Content
                             align="end"
                             sideOffset={4}
-                            className="z-[80] min-w-[200px] rounded-[6px] border border-admin-line bg-white p-1 shadow-[0_12px_32px_rgba(16,24,40,0.12)]"
+                            className="z-[80] min-w-[200px] rounded-full border border-admin-line bg-white p-1 shadow-[0_12px_32px_rgba(16,24,40,0.12)]"
                           >
                             {rowActions.map((action) => {
                               const Icon = action.kind === "delete" ? Trash2 : action.kind === "edit" ? Pencil : CopyIcon;
@@ -466,7 +466,7 @@ export function DataTable({
                                   ) : null}
                                 </>
                               );
-                              const itemClass = `flex cursor-pointer items-center gap-2 rounded-[4px] px-2 py-1.5 text-[12px] outline-none data-[highlighted]:bg-tile ${
+                              const itemClass = `flex cursor-pointer items-center gap-2 rounded-full px-2 py-1.5 text-[12px] outline-none data-[highlighted]:bg-tile ${
                                 action.kind === "delete" ? "text-danger" : "text-ink"
                               }`;
                               if (action.kind === "edit" && action.hrefPrefix) {
@@ -538,7 +538,7 @@ export function DataTable({
                                   void runDelete(action, row.original.id);
                                 }}
                                 disabled={deleting === row.original.id}
-                                className={`inline-flex h-8 items-center gap-1.5 rounded-[5px] px-2.5 text-[11px] font-medium text-danger hover:text-danger/90 ${deleting === row.original.id ? "bg-danger/10" : ""}`}
+                                className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium text-danger hover:text-danger/90 ${deleting === row.original.id ? "bg-danger/10" : ""}`}
                               >
                                 {deleting === row.original.id ? (
                                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -580,7 +580,7 @@ export function DataTable({
               window.localStorage.setItem("admin.pageSize", event.target.value);
               updateParam("size", event.target.value);
             }}
-            className="h-8 rounded-[5px] border border-admin-line bg-white px-2 text-[12px]"
+            className="h-8 rounded-full border border-admin-line bg-white px-2 text-[12px]"
             aria-label="Rows per page"
           >
             {[10, 20, 50, 100].map((size) => (
@@ -603,7 +603,7 @@ export function DataTable({
                 onClick={() => updateParam("page", String(entry))}
                 aria-label={`Page ${entry}`}
                 aria-current={entry === page ? "page" : undefined}
-                className={`inline-flex h-8 min-w-8 items-center justify-center rounded-[5px] border px-2 text-[12px] ${
+                className={`inline-flex h-8 min-w-8 items-center justify-center rounded-full border px-2 text-[12px] ${
                   entry === page
                     ? "border-navy bg-navy font-medium text-white"
                     : "border-admin-line text-ink hover:bg-tile"
@@ -617,7 +617,7 @@ export function DataTable({
             type="button"
             onClick={() => updateParam("page", String(page - 1))}
             disabled={page <= 1}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[5px] border border-admin-line text-ink hover:bg-tile disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-admin-line text-ink hover:bg-tile disabled:opacity-40"
             aria-label="Previous page"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -626,7 +626,7 @@ export function DataTable({
             type="button"
             onClick={() => updateParam("page", String(page + 1))}
             disabled={page >= pageCount}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-[5px] border border-admin-line text-ink hover:bg-tile disabled:opacity-40"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-admin-line text-ink hover:bg-tile disabled:opacity-40"
             aria-label="Next page"
           >
             <ChevronRight className="h-4 w-4" />

@@ -40,7 +40,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
       <PageBody>
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-4">
-            <section className="rounded-[8px] border border-admin-line bg-white p-5">
+            <section className="rounded-full border border-admin-line bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-[16px] font-semibold text-ink">Contact</h2>
@@ -72,7 +72,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             </section>
 
             {customer.addresses.length ? (
-              <section className="rounded-[8px] border border-admin-line bg-white p-5">
+              <section className="rounded-full border border-admin-line bg-white p-5">
                 <h2 className="text-[14px] font-semibold text-ink">Saved addresses</h2>
                 <ul className="mt-3 divide-y divide-admin-line">
                   {customer.addresses.map((address, index) => (
@@ -101,7 +101,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             ) : null}
 
             {customer.notes.length ? (
-              <section className="rounded-[8px] border border-admin-line bg-white p-5">
+              <section className="rounded-full border border-admin-line bg-white p-5">
                 <h2 className="text-[14px] font-semibold text-ink">Notes</h2>
                 <ul className="mt-3 divide-y divide-admin-line">
                   {customer.notes.map((note, index) => (
@@ -114,7 +114,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
               </section>
             ) : null}
 
-            <section className="rounded-[8px] border border-admin-line bg-white">
+            <section className="rounded-full border border-admin-line bg-white">
               <div className="border-b border-admin-line px-4 py-3">
                 <h2 className="text-[14px] font-semibold text-ink">Order history</h2>
               </div>
@@ -148,7 +148,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           </div>
 
           <aside className="h-fit space-y-3 xl:sticky xl:top-[84px]">
-            <div className="rounded-[8px] border border-admin-line bg-white p-4">
+            <div className="rounded-full border border-admin-line bg-white p-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Customer status</p>
               <div className="mt-2 space-y-2">
                 <div className="flex items-center gap-2 text-[13px]">
@@ -172,12 +172,12 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
               </div>
             </div>
 
-            <div className="rounded-[8px] border border-admin-line bg-white p-4">
+            <div className="rounded-full border border-admin-line bg-white p-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Quick actions</p>
               <div className="mt-2 space-y-2">
                 <button
                   type="button"
-                  className={`inline-flex w-full h-9 items-center justify-center gap-2 rounded-[6px] ${
+                  className={`inline-flex w-full h-9 items-center justify-center gap-2 rounded-full ${
                     customer.blocked
                       ? "border border-admin-line bg-white text-ink hover:bg-tile"
                       : "border border-danger/30 bg-white text-danger hover:bg-danger-pale"
@@ -187,7 +187,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                 </button>
                 <Link
                   href="#"
-                  className="inline-flex w-full h-9 items-center justify-center gap-2 rounded-[6px] border border-admin-line bg-white text-ink hover:bg-tile"
+                  className="inline-flex w-full h-9 items-center justify-center gap-2 rounded-full border border-admin-line bg-white text-ink hover:bg-tile"
                 >
                   Export orders CSV
                 </Link>
@@ -196,7 +196,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
 
             <Link
               href="/admin/customers"
-              className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-9 w-full items-center justify-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               Back to customers
             </Link>

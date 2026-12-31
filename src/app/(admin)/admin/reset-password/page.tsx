@@ -17,7 +17,7 @@ export default async function ResetPasswordPage({
           <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">Set a new password</h1>
           <p className="mt-1 text-[13px] text-admin-muted">Choose a password you have not used before.</p>
         </div>
-        <div className="rounded-[8px] border border-admin-line bg-white p-6">
+        <div className="rounded-full border border-admin-line bg-white p-6">
           <ResetPasswordForm token={params.token ?? ""} />
         </div>
       </div>

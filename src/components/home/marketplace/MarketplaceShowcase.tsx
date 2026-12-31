@@ -17,7 +17,7 @@ export function MarketplaceShowcase({ data }: { data: MarketplaceShowcaseData })
   return (
     <section aria-label="Marketplace showcase" className="container-page py-5 lg:py-6">
       {data.topBar ? (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-[8px] bg-tile px-4 py-2.5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-full bg-tile px-4 py-2.5">
           <p className="text-[13px] font-bold tracking-[-0.01em] text-ink">{data.topBar.title}</p>
           {data.topBar.links.length ? (
             <div className="hidden flex-wrap items-center gap-x-4 gap-y-1 md:flex">

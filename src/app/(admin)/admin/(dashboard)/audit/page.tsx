@@ -76,16 +76,16 @@ export default async function AuditPage({
               ))}
             </select>
           </div>
-          <button className="inline-flex h-9 items-center rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white" type="submit">
+          <button className="inline-flex h-9 items-center rounded-full bg-navy px-4 text-[13px] font-medium text-white" type="submit">
             Apply filters
           </button>
-          <Link href="/admin/audit" className="inline-flex h-9 items-center rounded-[6px] border border-admin-line px-3 text-[13px]">
+          <Link href="/admin/audit" className="inline-flex h-9 items-center rounded-full border border-admin-line px-3 text-[13px]">
             Clear
           </Link>
         </form>
 
         {entries.length ? (
-          <div className="overflow-hidden rounded-[8px] border border-admin-line bg-white">
+          <div className="overflow-hidden rounded-full border border-admin-line bg-white">
             <table className="w-full min-w-[780px] text-left">
               <thead className="bg-tile">
                 <tr>

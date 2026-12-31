@@ -27,7 +27,7 @@ export default async function WhatsAppSettingsPage() {
       />
       <PageBody>
         {!whatsappNumber ? (
-          <div className="mb-4 flex items-start gap-3 rounded-[8px] border border-warning/30 bg-warning-pale px-4 py-3 text-[13px] text-warning">
+          <div className="mb-4 flex items-start gap-3 rounded-full border border-warning/30 bg-warning-pale px-4 py-3 text-[13px] text-warning">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <p>
               WhatsApp ordering is disabled because no valid number is saved.{" "}

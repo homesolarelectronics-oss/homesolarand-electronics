@@ -46,14 +46,14 @@ export function StickySaveBar({
           <button
             type="button"
             onClick={onDiscard}
-            className="inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
+            className="inline-flex h-9 items-center rounded-full border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
           >
             Discard
           </button>
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-2 rounded-full bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
           >
             {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
             Save changes

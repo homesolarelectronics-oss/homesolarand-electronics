@@ -27,23 +27,23 @@ export default function ProfileForm({ initialName, initialPhone, initialEmail }:
   };
 
   return (
-    <div className="rounded-[12px] border border-line bg-white p-6">
+    <div className="rounded-full border border-line bg-white p-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="rounded-[8px] bg-navy/10 p-3">
+        <div className="rounded-full bg-navy/10 p-3">
           <User className="h-6 w-6 text-navy" />
         </div>
         <h2 className="text-[18px] font-semibold text-ink">Profile Information</h2>
       </div>
 
       {success && (
-        <div className="mb-4 rounded-[8px] border border-success/20 bg-success-pale px-4 py-3 text-sm text-success flex items-center gap-2">
+        <div className="mb-4 rounded-full border border-success/20 bg-success-pale px-4 py-3 text-sm text-success flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4" />
           Profile updated successfully
         </div>
       )}
 
       {error && (
-        <div className="mb-4 rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger">
+        <div className="mb-4 rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
@@ -56,7 +56,7 @@ export default function ProfileForm({ initialName, initialPhone, initialEmail }:
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="w-full rounded-full border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
               required
             />
           </div>
@@ -66,7 +66,7 @@ export default function ProfileForm({ initialName, initialPhone, initialEmail }:
             <input
               type="email"
               value={initialEmail}
-              className="w-full rounded-[6px] border border-line bg-tile px-3 py-2 text-sm text-muted"
+              className="w-full rounded-full border border-line bg-tile px-3 py-2 text-sm text-muted"
               disabled
             />
             <p className="text-xs text-muted mt-1">Email cannot be changed. Contact support if needed.</p>
@@ -79,7 +79,7 @@ export default function ProfileForm({ initialName, initialPhone, initialEmail }:
             type="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+            className="w-full rounded-full border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             placeholder="+250 7XX XXX XXX"
           />
         </div>
@@ -87,7 +87,7 @@ export default function ProfileForm({ initialName, initialPhone, initialEmail }:
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:opacity-50"
         >
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Save Changes

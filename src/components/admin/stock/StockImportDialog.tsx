@@ -130,7 +130,7 @@ export function StockImportDialog({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/45" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] max-h-[92vh] w-[min(760px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[8px] border border-admin-line bg-white p-5 shadow-[0_24px_60px_rgba(16,24,40,0.2)]">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] max-h-[92vh] w-[min(760px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-full border border-admin-line bg-white p-5 shadow-[0_24px_60px_rgba(16,24,40,0.2)]">
           <div className="flex items-start justify-between gap-3">
             <div>
               <Dialog.Title className="text-[17px] font-semibold text-ink">
@@ -146,7 +146,7 @@ export function StockImportDialog({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] text-admin-muted hover:bg-tile hover:text-ink"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-admin-muted hover:bg-tile hover:text-ink"
                 aria-label="Close import dialog"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -155,7 +155,7 @@ export function StockImportDialog({
           </div>
 
           <div className="mt-4 space-y-4">
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-[6px] border border-dashed border-admin-line bg-tile/50 px-4 py-4 text-[13px] font-medium text-ink transition-colors hover:border-brand/40 hover:bg-brand-pale/40">
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-full border border-dashed border-admin-line bg-tile/50 px-4 py-4 text-[13px] font-medium text-ink transition-colors hover:border-brand/40 hover:bg-brand-pale/40">
               {parsing ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
               ) : (
@@ -188,14 +188,14 @@ export function StockImportDialog({
                 }}
                 rows={5}
                 placeholder={"Name\tSKU\tCategory\tStock\tSelling price\nSolar panel 200W\tSP-200\tSolar panels\t12\t150000"}
-                className="w-full rounded-[6px] border border-admin-line bg-white px-3 py-2 font-mono text-[12px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+                className="w-full rounded-full border border-admin-line bg-white px-3 py-2 font-mono text-[12px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
               />
             </label>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handlePreviewPaste}
-                className="inline-flex h-8 items-center rounded-[5px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                className="inline-flex h-8 items-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
               >
                 Preview pasted rows
               </button>
@@ -207,7 +207,7 @@ export function StockImportDialog({
 
             {parseError ? (
               <p
-                className="rounded-[6px] border border-danger/20 bg-danger-pale px-3 py-2 text-[12px] text-danger"
+                className="rounded-full border border-danger/20 bg-danger-pale px-3 py-2 text-[12px] text-danger"
                 role="alert"
               >
                 {parseError}
@@ -215,7 +215,7 @@ export function StockImportDialog({
             ) : null}
 
             {parsed ? (
-              <div className="rounded-[6px] border border-admin-line">
+              <div className="rounded-full border border-admin-line">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-admin-line bg-tile px-3 py-2">
                   <p className="text-[12px] font-medium text-ink">
                     {parsed.rows.length} row{parsed.rows.length === 1 ? "" : "s"} ready to import
@@ -288,7 +288,7 @@ export function StockImportDialog({
 
             {result ? (
               <div
-                className={`rounded-[6px] border px-3 py-2.5 text-[12px] ${
+                className={`rounded-full border px-3 py-2.5 text-[12px] ${
                   result.errors.length
                     ? "border-warning/30 bg-warning-pale text-warning"
                     : "border-success/30 bg-success-pale text-success"
@@ -334,7 +334,7 @@ export function StockImportDialog({
               <button
                 type="button"
                 disabled={importing}
-                className="inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile disabled:opacity-60"
+                className="inline-flex h-9 items-center rounded-full border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile disabled:opacity-60"
               >
                 Close
               </button>
@@ -343,7 +343,7 @@ export function StockImportDialog({
               type="button"
               onClick={() => void handleImport()}
               disabled={!parsed || importing || parsed.rows.length === 0}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-brand px-4 text-[13px] font-medium text-white hover:bg-brand-deep disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-4 text-[13px] font-medium text-white hover:bg-brand-deep disabled:opacity-60"
             >
               {importing ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

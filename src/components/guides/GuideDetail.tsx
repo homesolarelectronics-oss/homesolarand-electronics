@@ -30,7 +30,7 @@ export function GuideDetail({ guide }: GuideDetailProps) {
       </header>
 
       {guide.coverImage && (
-        <div className="rounded-[12px] overflow-hidden mb-8 aspect-video sm:aspect-[16/9]">
+        <div className="rounded-full overflow-hidden mb-8 aspect-video sm:aspect-[16/9]">
           <Image
             src={guide.coverImage}
             alt={guide.title}

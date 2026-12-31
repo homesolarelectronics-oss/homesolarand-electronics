@@ -99,7 +99,7 @@ export function ExpandableProductCard({
                     role="dialog"
                     aria-modal="true"
                     aria-label={`${detail.name} quick view`}
-                    className="relative z-10 my-auto w-full max-w-[760px] overflow-hidden rounded-[10px] border border-line bg-white shadow-[0_30px_80px_rgba(11,31,58,0.32)]"
+                    className="relative z-10 my-auto w-full max-w-[760px] overflow-hidden rounded-full border border-line bg-white shadow-[0_30px_80px_rgba(11,31,58,0.32)]"
                   >
                     <button
                       type="button"

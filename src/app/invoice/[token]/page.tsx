@@ -34,7 +34,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
   const decimals = currencyDecimals(general.currency);
 
   return (
-    <div className="min-h-screen bg-[#eef1f5] py-6 sm:py-10 print:bg-white print:py-0">
+    <div className="min-h-screen bg-[#f2f2f0] py-6 sm:py-10 print:bg-white print:py-0">
       <div className="mx-auto w-full max-w-[1020px] px-4 sm:px-6 print:max-w-none print:p-0">
         <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-[11px] text-muted print:hidden">
           <Link href="/" className="transition-colors hover:text-ink">
@@ -96,7 +96,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
           <div className="mt-6 flex justify-end print:hidden">
             <a
               href={`/invoice/${token}/pdf`}
-              className="inline-flex h-11 items-center justify-center rounded-[4px] bg-navy px-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-deep"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-navy px-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-deep"
             >
               Download PDF
             </a>

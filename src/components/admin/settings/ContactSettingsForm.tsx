@@ -132,7 +132,7 @@ export function ContactSettingsForm({ initial }: { initial: ContactSettings }) {
                     socials: [...value.socials, { platform: "facebook", label: "Facebook", href: "https://" }],
                   })
                 }
-                className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add link
@@ -141,7 +141,7 @@ export function ContactSettingsForm({ initial }: { initial: ContactSettings }) {
           >
             <div className="space-y-2">
               {value.socials.map((social, index) => (
-                <div key={`${social.platform}-${index}`} className="grid gap-2 rounded-[6px] border border-admin-line p-3 md:grid-cols-[150px_1fr_1.4fr_40px]">
+                <div key={`${social.platform}-${index}`} className="grid gap-2 rounded-full border border-admin-line p-3 md:grid-cols-[150px_1fr_1.4fr_40px]">
                   <select
                     className="admin-field"
                     aria-label={`Social platform row ${index + 1}`}
@@ -177,7 +177,7 @@ export function ContactSettingsForm({ initial }: { initial: ContactSettings }) {
                     onClick={() =>
                       setValue({ ...value, socials: value.socials.filter((_, position) => position !== index) })
                     }
-                    className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
                     aria-label={`Remove social link ${index + 1}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -185,7 +185,7 @@ export function ContactSettingsForm({ initial }: { initial: ContactSettings }) {
                 </div>
               ))}
               {!value.socials.length ? (
-                <p className="rounded-[6px] border border-dashed border-admin-line px-3 py-4 text-center text-[12px] text-admin-muted">
+                <p className="rounded-full border border-dashed border-admin-line px-3 py-4 text-center text-[12px] text-admin-muted">
                   No social links yet.
                 </p>
               ) : null}
@@ -194,7 +194,7 @@ export function ContactSettingsForm({ initial }: { initial: ContactSettings }) {
           </FormSection>
         </div>
 
-        <aside className="h-fit rounded-[8px] border border-admin-line bg-navy p-5 text-white xl:sticky xl:top-[76px]">
+        <aside className="h-fit rounded-full border border-admin-line bg-navy p-5 text-white xl:sticky xl:top-[76px]">
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">Footer preview</p>
           <p className="mt-3 text-[15px] font-semibold">Contact</p>
           <ul className="mt-3 space-y-2 text-[12px] leading-5 text-white/75">
@@ -219,7 +219,7 @@ export function ContactSettingsForm({ initial }: { initial: ContactSettings }) {
               href={buildWhatsAppLink(normalizedWhatsApp, "Hello, I have a question.") ?? "#"}
               target="_blank"
               rel="noreferrer"
-              className="mt-4 inline-flex h-8 items-center rounded-[5px] bg-white px-3 text-[11px] font-semibold text-navy"
+              className="mt-4 inline-flex h-8 items-center rounded-full bg-white px-3 text-[11px] font-semibold text-navy"
             >
               WhatsApp link
             </a>

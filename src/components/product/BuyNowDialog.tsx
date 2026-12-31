@@ -121,7 +121,7 @@ export function BuyNowDialog({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-[540px] rounded-[8px] border border-line bg-white p-6 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-8"
+        className="relative w-full max-w-[540px] rounded-full border border-line bg-white p-6 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-8"
         onClick={(event) => event.stopPropagation()}
       >
         <button
@@ -147,8 +147,8 @@ export function BuyNowDialog({
           </p>
         </div>
 
-        <div className="mt-6 flex items-center gap-4 rounded-[6px] border border-line bg-tile p-4">
-          <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-[5px] border border-line bg-white">
+        <div className="mt-6 flex items-center gap-4 rounded-full border border-line bg-tile p-4">
+          <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-full border border-line bg-white">
             <Image
               src={image}
               alt={product.name}
@@ -176,7 +176,7 @@ export function BuyNowDialog({
         <div className="mt-6">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[15px]! font-medium! text-ink">Quantity</span>
-            <div className="flex items-center overflow-hidden rounded-[6px] border border-line">
+            <div className="flex items-center overflow-hidden rounded-full border border-line">
               <button
                 type="button"
                 onClick={() => void applyQuantity(quantity - 1)}
@@ -222,13 +222,13 @@ export function BuyNowDialog({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[6px] border border-line bg-white text-[15px]! font-semibold! text-ink transition-colors duration-150 hover:border-ink hover:text-brand"
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-white text-[15px]! font-semibold! text-ink transition-colors duration-150 hover:border-ink hover:text-brand"
           >
             Keep shopping
           </button>
           <Link
             href={checkoutHref}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-[6px] bg-[#D97706] px-3 text-[15px]! font-semibold! text-navy transition-colors duration-150 hover:bg-amber-deep"
+            className="btn-press flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-3 text-[15px]! font-semibold! text-white transition-colors duration-150 hover:bg-brand-deep"
           >
             Continue to address
           </Link>

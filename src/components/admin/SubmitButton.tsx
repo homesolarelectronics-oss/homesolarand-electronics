@@ -37,7 +37,7 @@ export function SubmitButton({
       value={value}
       onClick={onClick}
       disabled={disabled || pending}
-      className={`inline-flex h-9 items-center justify-center gap-2 rounded-[6px] border px-3.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${styles[variant]} ${className}`}
+      className={`inline-flex h-9 items-center justify-center gap-2 rounded-full border px-3.5 text-[13px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${styles[variant]} ${className}`}
     >
       {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
       {children}

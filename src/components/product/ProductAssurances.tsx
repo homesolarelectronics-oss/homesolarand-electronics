@@ -35,7 +35,7 @@ export function ProductAssurances({
               key={`${badge.title}-${index}`}
               className="flex items-start gap-3.5 bg-white px-0 py-5 sm:px-5 sm:first:pl-0 sm:last:pr-0"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[6px] border border-line bg-[#f7f9fb] text-navy">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-[#faf8f4] text-navy">
                 <ProductIcon name={badge.icon} className="h-[22px] w-[22px]" strokeWidth={1.65} />
               </span>
               <div className="min-w-0">

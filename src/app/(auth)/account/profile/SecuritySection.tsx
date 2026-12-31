@@ -56,23 +56,23 @@ export default function SecuritySection() {
   };
 
   return (
-    <div className="rounded-[12px] border border-line bg-white p-6">
+    <div className="rounded-full border border-line bg-white p-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="rounded-[8px] bg-purple/10 p-3">
+        <div className="rounded-full bg-purple/10 p-3">
           <Shield className="h-6 w-6 text-purple" />
         </div>
         <h2 className="text-[18px] font-semibold text-ink">Change Password</h2>
       </div>
 
       {success && (
-        <div className="mb-4 rounded-[8px] border border-success/20 bg-success-pale px-4 py-3 text-sm text-success flex items-center gap-2">
+        <div className="mb-4 rounded-full border border-success/20 bg-success-pale px-4 py-3 text-sm text-success flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4" />
           Password changed successfully. You&apos;ll need to sign in again on other devices.
         </div>
       )}
 
       {error && (
-        <div className="mb-4 rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger">
+        <div className="mb-4 rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
@@ -85,7 +85,7 @@ export default function SecuritySection() {
               type={showCurrentPassword ? "text" : "password"}
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm pr-10 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="w-full rounded-full border border-line bg-white px-3 py-2 text-sm pr-10 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
               autoComplete="current-password"
               required
             />
@@ -108,7 +108,7 @@ export default function SecuritySection() {
               type={showNewPassword ? "text" : "password"}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm pr-10 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="w-full rounded-full border border-line bg-white px-3 py-2 text-sm pr-10 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
               autoComplete="new-password"
               minLength={8}
               required
@@ -133,7 +133,7 @@ export default function SecuritySection() {
               type={showConfirmPassword ? "text" : "password"}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm pr-10 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="w-full rounded-full border border-line bg-white px-3 py-2 text-sm pr-10 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
               autoComplete="new-password"
               required
             />
@@ -152,7 +152,7 @@ export default function SecuritySection() {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:opacity-50"
         >
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Change Password
@@ -164,7 +164,7 @@ export default function SecuritySection() {
         <p className="text-muted mb-4">You&apos;re currently signed in on this device. Changing your password will sign you out everywhere else.</p>
         <button
           type="button"
-          className="inline-flex items-center gap-2 rounded-[6px] border border-danger/30 bg-danger-pale px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10 transition-colors"
+          className="inline-flex items-center gap-2 rounded-full border border-danger/30 bg-danger-pale px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10 transition-colors"
         >
           <LogOut className="h-4 w-4" />
           Sign Out Everywhere

@@ -12,6 +12,7 @@ import { RelatedProducts } from "@/components/product/RelatedProducts";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSetting } from "@/lib/admin/settings";
 import { resolveStoreCurrency } from "@/lib/calculator";
+import { Reveal } from "@/components/ui/Reveal";
 import {
   getProductBySlugOrId,
   getProductRedirect,
@@ -142,46 +143,49 @@ export default async function ProductPage({ params }: ProductPageProps) {
     .toUpperCase();
 
   return (
-    <div className="bg-[#eef1f5] pb-16 pt-5 lg:pb-20 lg:pt-8">
+    <div className="bg-[#f2f2f0] pb-16 pt-5 lg:pb-20 lg:pt-8">
       <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <JsonLd data={productSchema} />
         <JsonLd data={breadcrumb} />
 
-        <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mb-6 sm:gap-x-6">
-          <ProductBackButton fallbackHref={`/category/${product.category.slug}`} />
-          <nav
-            aria-label="Breadcrumb"
-            className="flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] leading-6 text-muted sm:text-[14px]"
-          >
-            <Link href="/" className="transition-colors hover:text-ink">
-              Home
-            </Link>
-            <span className="text-[#94a3b8]" aria-hidden="true">
-              /
-            </span>
-            <Link
-              href={`/category/${product.category.slug}`}
-              className="transition-colors hover:text-ink"
+        <Reveal key="product-header" delay={20}>
+          <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mb-6 sm:gap-x-6">
+            <ProductBackButton fallbackHref={`/category/${product.category.slug}`} />
+            <nav
+              aria-label="Breadcrumb"
+              className="flex min-h-[44px] min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] leading-6 text-muted sm:text-[14px]"
             >
-              {product.category.name}
-            </Link>
-            <span className="text-[#94a3b8]" aria-hidden="true">
-              /
-            </span>
-            <span
-              className="max-w-[220px] truncate font-medium text-ink sm:max-w-[440px]"
-              aria-current="page"
-            >
-              {product.name}
-            </span>
-          </nav>
-          <div className="ml-auto flex h-11 shrink-0 items-center rounded-[8px] border border-white/80 bg-white/55 px-4 shadow-[0_10px_28px_-18px_rgba(11,31,58,0.45),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl [&_ul]:left-auto [&_ul]:right-0">
-            <CurrencySelector codes={siteContent.header.currencies} />
+              <Link href="/" className="transition-colors hover:text-ink">
+                Home
+              </Link>
+              <span className="text-[#b7b2ab]" aria-hidden="true">
+                /
+              </span>
+              <Link
+                href={`/category/${product.category.slug}`}
+                className="transition-colors hover:text-ink"
+              >
+                {product.category.name}
+              </Link>
+              <span className="text-[#b7b2ab]" aria-hidden="true">
+                /
+              </span>
+              <span
+                className="max-w-[220px] truncate font-medium text-ink sm:max-w-[440px]"
+                aria-current="page"
+              >
+                {product.name}
+              </span>
+            </nav>
+            <div className="ml-auto flex h-11 shrink-0 items-center rounded-full border border-white/80 bg-white/55 px-4 shadow-[0_10px_28px_-18px_rgba(11,31,58,0.45),inset_0_1px_0_rgba(255,255,255,0.95)] backdrop-blur-xl [&_ul]:left-auto [&_ul]:right-0">
+              <CurrencySelector codes={siteContent.header.currencies} />
+            </div>
           </div>
-        </div>
+        </Reveal>
 
-        <article className="border border-line bg-white p-5 shadow-[0_18px_50px_-32px_rgba(11,31,58,0.35)] sm:p-8 lg:p-10">
-          <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-5">
+        <Reveal key="product-content" delay={40}>
+          <article className="border border-line bg-white p-5 shadow-[0_18px_50px_-32px_rgba(11,31,58,0.35)] sm:p-8 lg:p-10">
+            <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line pb-5">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <span className="font-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-amber-ink">
                 Product sheet
@@ -239,7 +243,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
             categorySlug={product.category.slug}
             categoryName={product.category.name}
           />
-        </article>
+          </article>
+        </Reveal>
       </div>
     </div>
   );

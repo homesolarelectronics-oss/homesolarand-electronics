@@ -41,9 +41,9 @@ export function HeroSearchBox({
   return (
     <>
       <div
-        className={`rounded-[22px] bg-[linear-gradient(100deg,#b45309_0%,#f59e0b_45%,#dc2626_100%)] p-[2px] shadow-[0_18px_50px_rgba(180,83,9,0.16)] ${className ?? ""}`}
+        className={`rounded-full bg-[linear-gradient(100deg,#c65310_0%,#ff6b1a_45%,#e85d10_100%)] p-[2px] shadow-[0_18px_50px_rgba(180,83,9,0.16)] ${className ?? ""}`}
       >
-        <div className="rounded-[20px] bg-white px-5 pb-4 pt-4 sm:px-7 sm:pb-5 sm:pt-5">
+        <div className="rounded-full bg-white px-5 pb-4 pt-4 sm:px-7 sm:pb-5 sm:pt-5">
           <button
             type="button"
             onClick={() => setOpen(true)}
@@ -87,7 +87,7 @@ export function HeroSearchBox({
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[linear-gradient(100deg,#f59e0b_0%,#fbbf24_100%)] px-7 text-[14px] font-bold text-navy shadow-[0_8px_20px_rgba(217,119,6,0.28)] transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-[0_12px_26px_rgba(217,119,6,0.38)]"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[linear-gradient(100deg,#ff6b1a_0%,#ff6b1a_100%)] px-7 text-[14px] font-bold text-navy shadow-[0_8px_20px_rgba(217,119,6,0.28)] transition-[transform,box-shadow] hover:-translate-y-px hover:shadow-[0_12px_26px_rgba(217,119,6,0.38)]"
             >
               <Search className="h-4 w-4" strokeWidth={2.3} />
               Search

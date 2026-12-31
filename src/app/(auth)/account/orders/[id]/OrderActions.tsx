@@ -53,14 +53,14 @@ export default function OrderActions({
   return (
     <div className="space-y-3">
       {error ? (
-        <div className="rounded-[8px] border border-danger/20 bg-danger-pale px-3 py-2 text-[13px] text-danger" role="alert">
+        <div className="rounded-full border border-danger/20 bg-danger-pale px-3 py-2 text-[13px] text-danger" role="alert">
           {error}
         </div>
       ) : null}
       {hasInvoice ? (
         <Link
           href={`/account/orders/${orderId}/invoice`}
-          className="flex items-center justify-center gap-2 rounded-[6px] border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-tile"
+          className="flex items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-tile"
         >
           <Download className="h-4 w-4" />
           View invoice
@@ -72,7 +72,7 @@ export default function OrderActions({
             <button
               type="button"
               disabled={pendingAction !== null}
-              className="flex w-full items-center justify-center gap-2 rounded-[6px] border border-danger/30 bg-danger-pale px-4 py-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-danger/30 bg-danger-pale px-4 py-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
             >
               <X className="h-4 w-4" />
               Cancel order
@@ -89,7 +89,7 @@ export default function OrderActions({
         type="button"
         onClick={() => void handleReorder()}
         disabled={pendingAction !== null}
-        className="flex w-full items-center justify-center gap-2 rounded-[6px] border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-tile disabled:opacity-50"
+        className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-tile disabled:opacity-50"
       >
         {pendingAction === "reorder" ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
         Buy again

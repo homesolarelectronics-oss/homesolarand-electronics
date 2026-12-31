@@ -26,7 +26,7 @@ export function SignOutEverywhereButton() {
           }
         })
       }
-      className="inline-flex h-9 items-center gap-2 rounded-[6px] border border-danger/30 bg-white px-3.5 text-[13px] font-medium text-danger hover:bg-danger-pale disabled:opacity-60"
+      className="inline-flex h-9 items-center gap-2 rounded-full border border-danger/30 bg-white px-3.5 text-[13px] font-medium text-danger hover:bg-danger-pale disabled:opacity-60"
     >
       <LogOut className="h-4 w-4" />
       Sign out everywhere

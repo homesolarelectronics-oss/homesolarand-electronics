@@ -96,7 +96,7 @@ export function ProductQA({ productId, customerId, customerName, autoPublish }: 
           <div className="h-5 w-full animate-pulse rounded bg-tile" />
           <div className="h-5 w-2/3 animate-pulse rounded bg-tile" />
         </div>
-        <div className="h-44 animate-pulse border border-line bg-[#f8fafc]" />
+        <div className="h-44 animate-pulse border border-line bg-[#faf8f4]" />
       </div>
     );
   }
@@ -106,7 +106,7 @@ export function ProductQA({ productId, customerId, customerName, autoPublish }: 
       <div className="min-w-0">
         {questions.length === 0 ? (
           <div className="border-b border-line py-8">
-            <span className="flex h-12 w-12 items-center justify-center rounded-[6px] border border-line bg-[#f7f9fb] text-muted">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-[#faf8f4] text-muted">
               <QueryMarkGlyph className="h-6 w-6" strokeWidth={1.65} />
             </span>
             <p className="mt-4 text-[16px]! font-semibold! text-ink">No questions yet</p>
@@ -140,7 +140,7 @@ export function ProductQA({ productId, customerId, customerName, autoPublish }: 
                       </time>
                     </span>
                     {q.status === "pending" ? (
-                      <span className="rounded-[3px] border border-warning/25 bg-warning-pale px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-warning">
+                      <span className="rounded-full border border-warning/25 bg-warning-pale px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-warning">
                         Pending
                       </span>
                     ) : null}
@@ -174,7 +174,7 @@ export function ProductQA({ productId, customerId, customerName, autoPublish }: 
                 <button
                   type="button"
                   onClick={() => setPage((p) => p + 1)}
-                  className="h-11 rounded-[5px] border border-line px-5 text-[14px] font-semibold text-navy transition-colors hover:border-ink"
+                  className="h-11 rounded-full border border-line px-5 text-[14px] font-semibold text-navy transition-colors hover:border-ink"
                 >
                   Load more questions
                 </button>
@@ -184,7 +184,7 @@ export function ProductQA({ productId, customerId, customerName, autoPublish }: 
         )}
       </div>
 
-      <div className="border border-line bg-[#f8fafc] p-6">
+      <div className="border border-line bg-[#faf8f4] p-6">
         {customerId ? (
           <form onSubmit={handleSubmit}>
             <h3 className="text-[18px]! font-semibold! leading-snug! text-navy">Ask a question</h3>
@@ -198,7 +198,7 @@ export function ProductQA({ productId, customerId, customerName, autoPublish }: 
                 onChange={(e) => setNewQuestion(e.target.value)}
                 rows={4}
                 placeholder="What would you like to know about this product?"
-                className="mt-2 w-full resize-none rounded-[5px] border border-line bg-white px-3.5 py-3 text-[15px] font-normal normal-case tracking-normal leading-6 text-ink outline-none placeholder:text-muted focus:border-navy"
+                className="mt-2 w-full resize-none rounded-full border border-line bg-white px-3.5 py-3 text-[15px] font-normal normal-case tracking-normal leading-6 text-ink outline-none placeholder:text-muted focus:border-navy"
                 disabled={submitting}
               />
             </label>
@@ -210,7 +210,7 @@ export function ProductQA({ productId, customerId, customerName, autoPublish }: 
             <button
               type="submit"
               disabled={submitting || !newQuestion.trim() || newQuestion.trim().length < 10}
-              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[5px] bg-navy px-4 text-[14px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy px-4 text-[14px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? (
                 <>
@@ -233,7 +233,7 @@ export function ProductQA({ productId, customerId, customerName, autoPublish }: 
             </p>
             <Link
               href="/login"
-              className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-[5px] border border-line bg-white px-5 text-[14px] font-semibold uppercase tracking-[0.08em] text-navy transition-colors hover:border-ink"
+              className="mt-5 inline-flex h-11 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 text-[14px] font-semibold uppercase tracking-[0.08em] text-navy transition-colors hover:border-ink"
             >
               Log in to ask
             </Link>

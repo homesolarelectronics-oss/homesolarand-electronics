@@ -33,7 +33,7 @@ export function OpenWhatsAppButton({
     <button
       type="button"
       onClick={openChat}
-      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-[4px] bg-navy px-7 text-[10px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy sm:w-auto"
+      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy px-7 text-[10px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy sm:w-auto"
     >
       <MessageCircle className="h-4 w-4" strokeWidth={1.8} />
       Open WhatsApp

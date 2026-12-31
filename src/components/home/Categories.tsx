@@ -98,7 +98,7 @@ export function Categories({ categories }: { categories: Category[] }) {
           {visible.map((category) => (
             <article
               key={category.id}
-              className="group relative h-[280px] overflow-hidden rounded-[5px] bg-white sm:h-[300px]"
+              className="group relative h-[280px] overflow-hidden rounded-full bg-white sm:h-[300px]"
             >
               <Link
                 href={`/category/${category.slug}`}

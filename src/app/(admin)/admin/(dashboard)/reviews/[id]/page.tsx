@@ -32,7 +32,7 @@ export default async function ReviewDetailPage({ params }: { params: Promise<{ i
       <PageBody>
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-4">
-            <section className="rounded-[8px] border border-admin-line bg-white p-5">
+            <section className="rounded-full border border-admin-line bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-0.5 text-amber-deep" aria-label={`Rated ${review.rating} out of 5`}>
@@ -55,7 +55,7 @@ export default async function ReviewDetailPage({ params }: { params: Promise<{ i
             </section>
 
             {review.reply ? (
-              <section className="rounded-[8px] border border-admin-line bg-tile p-5">
+              <section className="rounded-full border border-admin-line bg-tile p-5">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Current reply</p>
                 <p className="mt-2 whitespace-pre-line text-[13px] leading-6 text-ink">{review.reply}</p>
                 <p className="mt-2 text-[11px] text-admin-muted">
@@ -65,7 +65,7 @@ export default async function ReviewDetailPage({ params }: { params: Promise<{ i
               </section>
             ) : null}
 
-            <section className="rounded-[8px] border border-admin-line bg-white p-4">
+            <section className="rounded-full border border-admin-line bg-white p-4">
               <h2 className="text-[12px] font-semibold text-ink">Moderation record</h2>
               <dl className="mt-2 space-y-1.5 text-[12px]">
                 <div className="flex justify-between gap-2">
@@ -87,7 +87,7 @@ export default async function ReviewDetailPage({ params }: { params: Promise<{ i
           </div>
 
           <aside className="h-fit space-y-3 xl:sticky xl:top-[84px]">
-            <div className="rounded-[8px] border border-admin-line bg-white p-4">
+            <div className="rounded-full border border-admin-line bg-white p-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Product</p>
               <p className="mt-2 text-[13px] font-medium text-ink">{product?.name ?? "Deleted product"}</p>
               {product ? (
@@ -111,7 +111,7 @@ export default async function ReviewDetailPage({ params }: { params: Promise<{ i
 
             <Link
               href="/admin/reviews"
-              className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-9 w-full items-center justify-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               Back to reviews
             </Link>

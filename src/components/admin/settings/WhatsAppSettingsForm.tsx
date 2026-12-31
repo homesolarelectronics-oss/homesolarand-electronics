@@ -96,13 +96,13 @@ export function WhatsAppSettingsForm({
         aside={
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Order reference</p>
-            <p className="rounded-[6px] bg-tile px-3 py-2 font-mono text-[13px] text-ink">
+            <p className="rounded-full bg-tile px-3 py-2 font-mono text-[13px] text-ink">
               {(settings.orderPrefix || "SH")}-000123
             </p>
             {normalized ? (
               <p className="text-[11px] text-admin-muted">Sending to {normalized}</p>
             ) : (
-              <p className="rounded-[6px] border border-warning/30 bg-warning-pale px-3 py-2 text-[11px] text-warning">
+              <p className="rounded-full border border-warning/30 bg-warning-pale px-3 py-2 text-[11px] text-warning">
                 No WhatsApp number is configured. Checkout stays disabled until you add one under Contact and social.
               </p>
             )}
@@ -201,7 +201,7 @@ export function WhatsAppSettingsForm({
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Variables</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {VARIABLES.map((name) => (
-                  <code key={name} className="rounded-[4px] bg-tile px-1.5 py-0.5 text-[10px] text-ink">
+                  <code key={name} className="rounded-full bg-tile px-1.5 py-0.5 text-[10px] text-ink">
                     {`{{${name}}}`}
                   </code>
                 ))}
@@ -224,7 +224,7 @@ export function WhatsAppSettingsForm({
           <button
             type="button"
             onClick={() => update({ messageTemplate: DEFAULT_ORDER_MESSAGE_TEMPLATE })}
-            className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+            className="mt-2 inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Restore default message
@@ -232,7 +232,7 @@ export function WhatsAppSettingsForm({
         </FormSection>
 
         <FormSection title="Preview" description="Rendered with sample order SH-000123.">
-          <pre className="max-h-[360px] overflow-auto whitespace-pre-wrap rounded-[6px] border border-admin-line bg-tile p-3 text-[12px] leading-5 text-ink">
+          <pre className="max-h-[360px] overflow-auto whitespace-pre-wrap rounded-full border border-admin-line bg-tile p-3 text-[12px] leading-5 text-ink">
             {preview}
           </pre>
           <p className="mt-2 text-[11px] text-admin-muted">
@@ -262,7 +262,7 @@ export function WhatsAppSettingsForm({
           <button
             type="button"
             onClick={() => update({ staffReplyTemplate: DEFAULT_STAFF_REPLY_TEMPLATE })}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Restore default reply
@@ -273,7 +273,7 @@ export function WhatsAppSettingsForm({
               target="_blank"
               rel="noreferrer"
               onClick={() => setTestOpen(true)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] bg-navy px-3 text-[12px] font-medium text-white hover:bg-navy-deep"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-navy px-3 text-[12px] font-medium text-white hover:bg-navy-deep"
             >
               <ExternalLink className="h-3.5 w-3.5" />
               Send test
@@ -287,7 +287,7 @@ export function WhatsAppSettingsForm({
             The test link opens WhatsApp with the reply above.
           </p>
         ) : null}
-        <p className="mt-4 whitespace-pre-line rounded-[6px] border border-admin-line bg-tile px-3 py-2 text-[12px] text-ink">
+        <p className="mt-4 whitespace-pre-line rounded-full border border-admin-line bg-tile px-3 py-2 text-[12px] text-ink">
           {staffPreview}
         </p>
       </FormSection>

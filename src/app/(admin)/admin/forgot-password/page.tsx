@@ -11,7 +11,7 @@ export default function ForgotPasswordPage() {
           <h1 className="text-[24px] font-semibold tracking-[-0.02em] text-ink">Reset your password</h1>
           <p className="mt-1 text-[13px] text-admin-muted">We will email a reset link if the account exists.</p>
         </div>
-        <div className="rounded-[8px] border border-admin-line bg-white p-6">
+        <div className="rounded-full border border-admin-line bg-white p-6">
           <ForgotPasswordForm />
         </div>
         <p className="mt-4 text-center text-[12px] text-admin-muted">

@@ -197,7 +197,7 @@ export function ImagePicker({
     <div>
       <span className="admin-label">{label}</span>
       <div className="flex items-start gap-3">
-        <div className="relative h-[72px] w-[104px] shrink-0 overflow-hidden rounded-[6px] border border-admin-line bg-tile">
+        <div className="relative h-[72px] w-[104px] shrink-0 overflow-hidden rounded-full border border-admin-line bg-tile">
           {value ? (
             <Image src={value} alt="" fill sizes="104px" className="object-cover" />
           ) : (
@@ -237,7 +237,7 @@ export function ImagePicker({
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
               title="Upload from your device"
-              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-50"
             >
               {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
               {uploading ? "Uploading..." : "Upload"}
@@ -247,7 +247,7 @@ export function ImagePicker({
               onClick={openCamera}
               disabled={uploading}
               title="Take a photo with your camera"
-              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-50"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-50"
             >
               <Camera className="h-3.5 w-3.5" />
               Take photo
@@ -258,7 +258,7 @@ export function ImagePicker({
                   type="button"
                   disabled={uploading}
                   title="Choose from the media library"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-50"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-50"
                 >
                   <ImageIcon className="h-3.5 w-3.5" />
                   Library
@@ -266,14 +266,14 @@ export function ImagePicker({
               </Dialog.Trigger>
               <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/45" />
-                <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] flex h-[min(620px,calc(100vh-40px))] w-[min(860px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[8px] border border-admin-line bg-white">
+                <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] flex h-[min(620px,calc(100vh-40px))] w-[min(860px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-full border border-admin-line bg-white">
                   <div className="flex items-center justify-between border-b border-admin-line px-5 py-4">
                     <Dialog.Title className="text-[15px] font-semibold text-ink">Media library</Dialog.Title>
                     <Dialog.Close asChild>
                       <button
                         type="button"
                         aria-label="Close"
-                        className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink"
+                        className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -304,7 +304,7 @@ export function ImagePicker({
                               onChange(item.url);
                               setOpen(false);
                             }}
-                            className="group overflow-hidden rounded-[6px] border border-admin-line text-left hover:border-brand"
+                            className="group overflow-hidden rounded-full border border-admin-line text-left hover:border-brand"
                           >
                             <span className="relative block aspect-[4/3] bg-tile">
                               <Image
@@ -348,7 +348,7 @@ export function ImagePicker({
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/60" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(680px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[8px] border border-admin-line bg-white">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(680px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-admin-line bg-white">
             <div className="flex items-center justify-between border-b border-admin-line px-5 py-4">
               <div>
                 <Dialog.Title className="text-[15px] font-semibold text-ink">Take a photo</Dialog.Title>
@@ -360,14 +360,14 @@ export function ImagePicker({
                 <button
                   type="button"
                   aria-label="Close camera"
-                  className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink"
+                  className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </Dialog.Close>
             </div>
             <div className="bg-navy-deep p-3">
-              <div className="relative aspect-video overflow-hidden rounded-[6px] bg-black">
+              <div className="relative aspect-video overflow-hidden rounded-full bg-black">
                 <video
                   ref={videoRef}
                   autoPlay
@@ -416,7 +416,7 @@ export function ImagePicker({
                     setCameraOpen(false);
                     fileInputRef.current?.click();
                   }}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-4 text-[13px] font-medium text-ink hover:bg-tile"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-4 text-[13px] font-medium text-ink hover:bg-tile"
                 >
                   <Upload className="h-4 w-4" />
                   Upload instead
@@ -425,7 +425,7 @@ export function ImagePicker({
               <button
                 type="button"
                 onClick={() => setCameraOpen(false)}
-                className="inline-flex h-9 items-center rounded-[6px] border border-admin-line px-4 text-[13px] font-medium text-ink hover:bg-tile"
+                className="inline-flex h-9 items-center rounded-full border border-admin-line px-4 text-[13px] font-medium text-ink hover:bg-tile"
               >
                 Cancel
               </button>
@@ -433,7 +433,7 @@ export function ImagePicker({
                 type="button"
                 onClick={() => void takePhoto()}
                 disabled={!cameraReady || capturing}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-50"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-50"
               >
                 {capturing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
                 {capturing ? "Capturing..." : "Take photo"}

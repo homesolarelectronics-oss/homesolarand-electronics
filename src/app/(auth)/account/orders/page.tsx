@@ -11,7 +11,7 @@ export default function OrdersPage() {
     <AccountLayout>
       <Suspense
         fallback={
-          <div className="h-64 animate-pulse rounded-[8px] bg-tile" aria-hidden="true" />
+          <div className="h-64 animate-pulse rounded-full bg-tile" aria-hidden="true" />
         }
       >
         <OrdersClient />

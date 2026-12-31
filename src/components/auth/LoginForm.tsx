@@ -8,7 +8,7 @@ import { loginAction } from "@/app/(auth)/actions/auth-actions";
 import type { ActionResult } from "@/lib/admin/action-result";
 
 const baseInput =
-  "w-full h-11 rounded-[12px] border bg-white pl-10 pr-10 text-[14px] text-ink outline-none transition-all duration-150 placeholder:text-gray-400 focus:ring-1";
+  "w-full h-11 rounded-full border bg-white pl-10 pr-10 text-[14px] text-ink outline-none transition-all duration-150 placeholder:text-[#B7B2AB] focus:ring-1";
 const labelClass = "mb-2 block text-[14px] font-bold text-ink";
 const errorClass = "mt-1 flex items-center gap-1 text-[12px] text-danger";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -16,7 +16,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function fieldClass(state: "idle" | "valid" | "invalid") {
   if (state === "valid") return `${baseInput} border-success/60 focus:border-success focus:ring-success/30`;
   if (state === "invalid") return `${baseInput} border-danger/60 focus:border-danger focus:ring-danger/25`;
-  return `${baseInput} border-gray-300 focus:border-brand focus:ring-brand`;
+  return `${baseInput} border-[#D6D3D1] focus:border-brand focus:ring-brand`;
 }
 
 export function LoginForm() {
@@ -54,7 +54,7 @@ export function LoginForm() {
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
       {result && !result.ok && (
-        <div className="rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-[13px] text-danger" role="alert">
+        <div className="rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-[13px] text-danger" role="alert">
           {result.error}
         </div>
       )}
@@ -62,7 +62,7 @@ export function LoginForm() {
       <div>
         <label className={labelClass} htmlFor="email">Email</label>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" strokeWidth={1.8} />
+          <Mail className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#B7B2AB]" strokeWidth={1.8} />
           <input
             id="email"
             type="email"
@@ -106,7 +106,7 @@ export function LoginForm() {
           </Link>
         </div>
         <div className="relative">
-          <Lock className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" strokeWidth={1.8} />
+          <Lock className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-[#B7B2AB]" strokeWidth={1.8} />
           <input
             id="password"
             type={showPassword ? "text" : "password"}
@@ -144,7 +144,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending || !formValid}
-        className="inline-flex w-full h-11 items-center justify-center gap-2 rounded-[12px] bg-ink text-[14px] font-semibold text-white transition-all duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex w-full h-11 items-center justify-center gap-2 rounded-full bg-ink text-[14px] font-semibold text-white transition-all duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : null}
         {pending ? "Signing in…" : "Sign in"}
@@ -152,8 +152,8 @@ export function LoginForm() {
 
       <div className="flex items-center justify-between">
         <label className="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" className="h-4 w-4 rounded border-gray-300 text-brand focus:ring-brand" />
-          <span className="text-[13px] text-gray-500">Remember me</span>
+          <input type="checkbox" className="h-4 w-4 rounded border-[#D6D3D1] text-brand focus:ring-brand" />
+          <span className="text-[13px] text-muted">Remember me</span>
         </label>
       </div>
     </form>

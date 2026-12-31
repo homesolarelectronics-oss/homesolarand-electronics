@@ -48,7 +48,7 @@ function CopyUrl({ label, path }: { label: string; path: string }) {
       <button
         type="button"
         onClick={copy}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-[5px] border border-admin-line px-2.5 py-1 text-[11px] text-ink hover:bg-canvas"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-admin-line px-2.5 py-1 text-[11px] text-ink hover:bg-canvas"
       >
         {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
         {copied ? "Copied" : "Copy"}
@@ -235,7 +235,7 @@ export function SeoSettingsForm({ initial }: { initial: SeoSettings }) {
           {SEARCH_CRAWLERS.map((crawler) => (
             <label
               key={crawler.key}
-              className="flex items-start gap-2 rounded-[6px] border border-admin-line px-3 py-2.5 text-[13px] text-ink"
+              className="flex items-start gap-2 rounded-full border border-admin-line px-3 py-2.5 text-[13px] text-ink"
             >
               <input
                 type="checkbox"
@@ -261,7 +261,7 @@ export function SeoSettingsForm({ initial }: { initial: SeoSettings }) {
           {TRAINING_CRAWLERS.map((crawler) => (
             <label
               key={crawler.key}
-              className="flex items-start gap-2 rounded-[6px] border border-admin-line px-3 py-2.5 text-[13px] text-ink"
+              className="flex items-start gap-2 rounded-full border border-admin-line px-3 py-2.5 text-[13px] text-ink"
             >
               <input
                 type="checkbox"

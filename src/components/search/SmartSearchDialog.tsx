@@ -71,8 +71,8 @@ export function SmartSearchTrigger({
         aria-label={placeholder}
         className={
           compact
-            ? "flex h-11 w-full items-center gap-2.5 rounded-[6px] border border-line bg-white pl-3.5 pr-12 text-left outline-none transition-colors hover:border-navy/60 focus:border-brand"
-            : "flex h-[52px] w-full items-center gap-3 rounded-[6px] border-2 border-navy/40 bg-white pl-4 pr-[56px] text-left shadow-[0_3px_14px_rgba(11,31,58,0.09)] outline-none transition-all hover:border-navy/60 focus:border-brand focus:shadow-[0_8px_24px_rgba(29,78,216,0.14)] focus:ring-4 focus:ring-brand/10 xl:pr-[104px]"
+            ? "flex h-11 w-full items-center gap-2.5 rounded-full border border-line bg-white pl-3.5 pr-12 text-left outline-none transition-colors hover:border-navy/60 focus:border-brand"
+            : "flex h-[52px] w-full items-center gap-3 rounded-full border-2 border-navy/40 bg-white pl-4 pr-[56px] text-left shadow-[0_3px_14px_rgba(11,31,58,0.09)] outline-none transition-all hover:border-navy/60 focus:border-brand focus:shadow-[0_8px_24px_rgba(29,78,216,0.14)] focus:ring-4 focus:ring-brand/10 xl:pr-[104px]"
         }
       >
         <Search
@@ -99,14 +99,14 @@ export function SmartSearchTrigger({
         <Link
           href="/search"
           aria-label="Filter products"
-          className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-[6px] text-navy transition-colors hover:bg-tile"
+          className="absolute right-1.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-navy transition-colors hover:bg-tile"
         >
           <SlidersHorizontal className="h-[18px] w-[18px]" strokeWidth={1.8} />
         </Link>
       ) : (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-[5px] top-1/2 flex h-[42px] -translate-y-1/2 items-center rounded-[4px] bg-navy px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-white xl:px-4"
+          className="pointer-events-none absolute right-[5px] top-1/2 flex h-[42px] -translate-y-1/2 items-center rounded-full bg-navy px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-white xl:px-4"
         >
           <ArrowRight className="h-[18px] w-[18px] xl:hidden" strokeWidth={2.2} />
           <span className="hidden xl:inline">Search</span>
@@ -326,7 +326,7 @@ export function SmartSearchDialog({
         role="dialog"
         aria-modal="true"
         aria-label={placeholder}
-        className="relative z-10 w-[min(720px,calc(100vw-2rem))] overflow-hidden rounded-[10px] border border-line bg-white shadow-[0_24px_70px_rgba(11,31,58,0.28)]"
+        className="relative z-10 w-[min(720px,calc(100vw-2rem))] overflow-hidden rounded-full border border-line bg-white shadow-[0_24px_70px_rgba(11,31,58,0.28)]"
       >
         {/* Search field */}
         <div className="flex items-center gap-3 border-b border-line px-4 py-3.5 sm:px-5">
@@ -350,7 +350,7 @@ export function SmartSearchDialog({
             type="button"
             onClick={close}
             aria-label="Close search"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] text-navy transition-colors hover:bg-tile"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-navy transition-colors hover:bg-tile"
           >
             <X className="h-5 w-5" strokeWidth={1.9} />
           </button>
@@ -393,7 +393,7 @@ export function SmartSearchDialog({
               <button
                 type="button"
                 onClick={() => runSearch(suggestions.correctedQuery!)}
-                className="mb-3 flex w-full items-center gap-3 rounded-[8px] border border-brand/30 bg-brand-pale/60 px-4 py-3 text-left transition-colors hover:border-brand"
+                className="mb-3 flex w-full items-center gap-3 rounded-full border border-brand/30 bg-brand-pale/60 px-4 py-3 text-left transition-colors hover:border-brand"
               >
                 <Sparkles className="h-5 w-5 shrink-0 text-brand" strokeWidth={2} />
                 <span>
@@ -439,7 +439,7 @@ export function SmartSearchDialog({
                   from what other shoppers look for.
                 </p>
                 {fallbacks.length > 0 ? (
-                  <ul className="divide-y divide-line/70 overflow-hidden rounded-[8px] border border-line">
+                  <ul className="divide-y divide-line/70 overflow-hidden rounded-full border border-line">
                     {fallbacks.map((product) => (
                       <li key={product.id}>
                         <ResultRow
@@ -455,7 +455,7 @@ export function SmartSearchDialog({
                 <Link
                   href="/search"
                   onClick={close}
-                  className="inline-flex h-11 items-center rounded-[6px] bg-navy px-5 text-[13px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-brand"
+                  className="inline-flex h-11 items-center rounded-full bg-navy px-5 text-[13px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-brand"
                 >
                   Browse all products
                 </Link>
@@ -478,7 +478,7 @@ export function SmartSearchDialog({
             <Link
               href="/search"
               onClick={close}
-              className="mt-3 inline-flex h-11 items-center rounded-[6px] border border-line px-5 text-[13px] font-bold uppercase tracking-[0.12em] text-navy transition-colors hover:border-brand hover:text-brand"
+              className="mt-3 inline-flex h-11 items-center rounded-full border border-line px-5 text-[13px] font-bold uppercase tracking-[0.12em] text-navy transition-colors hover:border-brand hover:text-brand"
             >
               Browse all products
             </Link>
@@ -491,7 +491,7 @@ export function SmartSearchDialog({
             <button
               type="button"
               onClick={() => runSearch(trimmed)}
-              className="flex w-full items-center justify-between rounded-[6px] px-1 py-1 text-left text-[13px] font-semibold text-navy transition-colors hover:text-brand"
+              className="flex w-full items-center justify-between rounded-full px-1 py-1 text-left text-[13px] font-semibold text-navy transition-colors hover:text-brand"
             >
               See all results for &ldquo;{trimmed}&rdquo;
               <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
@@ -524,7 +524,7 @@ function ResultRow({
         active ? "bg-brand-pale/70" : "hover:bg-tile"
       }`}
     >
-      <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-[6px] border border-line bg-white">
+      <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-full border border-line bg-white">
         <ProductThumb src={product.image} alt="" sizes="48px" className="object-contain" />
       </span>
       <span className="min-w-0 flex-1">

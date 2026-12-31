@@ -71,7 +71,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 
 function StatCard({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
   return (
-    <div className="rounded-[6px] border border-line p-4">
+    <div className="rounded-full border border-line p-4">
       <div className="flex items-center gap-2 text-muted mb-1">
         {icon}
         <span className="text-[12px] font-medium">{label}</span>
@@ -94,31 +94,31 @@ function ApplianceItemRow({
 }) {
   const Icon = ICONS[appliance.icon] ?? Sun;
   return (
-    <div key={item.applianceId} className="flex items-center gap-4 rounded-[6px] border border-line p-3">
+    <div key={item.applianceId} className="flex items-center gap-4 rounded-full border border-line p-3">
       <div className="flex items-center gap-3">
         <Icon className="h-6 w-6 text-brand" />
         <div>
           <p className="font-medium text-ink">{appliance.name}</p>
-          <p className="text-[12px] text-muted">{appliance.category} &#8226; {appliance.powerWatts}W \u00D7 {item.dailyHours}h/day</p>
+          <p className="text-[12px] text-muted">{appliance.category} &#111111; {appliance.powerWatts}W \u00D7 {item.dailyHours}h/day</p>
         </div>
       </div>
       <div className="flex items-center gap-2 ml-auto">
         <button
           onClick={() => onUpdateQuantity(item.applianceId, -1)}
-          className="h-8 w-8 rounded-[4px] border border-line flex items-center justify-center text-ink hover:bg-tile"
+          className="h-8 w-8 rounded-full border border-line flex items-center justify-center text-ink hover:bg-tile"
         >
           <Minus className="h-4 w-4" />
         </button>
         <span className="w-12 text-center font-medium text-ink">{item.quantity}</span>
         <button
           onClick={() => onUpdateQuantity(item.applianceId, 1)}
-          className="h-8 w-8 rounded-[4px] border border-line flex items-center justify-center text-ink hover:bg-tile"
+          className="h-8 w-8 rounded-full border border-line flex items-center justify-center text-ink hover:bg-tile"
         >
           <Plus className="h-4 w-4" />
         </button>
         <button
           onClick={() => onRemove(item.applianceId)}
-          className="h-8 w-8 rounded-[4px] border border-line flex items-center justify-center text-muted hover:text-danger hover:border-danger transition-colors"
+          className="h-8 w-8 rounded-full border border-line flex items-center justify-center text-muted hover:text-danger hover:border-danger transition-colors"
           aria-label={"Remove " + appliance.name}
         >
           <Trash2 className="h-4 w-4" />
@@ -135,7 +135,7 @@ function AddApplianceButton({ appliance, onAdd, alreadyAdded }: { appliance: App
       key={appliance.id}
       onClick={onAdd}
       disabled={alreadyAdded}
-      className={`px-3 py-2 rounded-[4px] text-[12px] font-medium transition-colors flex items-center gap-1.5 ${
+      className={`px-3 py-2 rounded-full text-[12px] font-medium transition-colors flex items-center gap-1.5 ${
         alreadyAdded
           ? "bg-tile text-muted cursor-not-allowed"
           : "border border-line text-ink hover:bg-brand-pale hover:border-brand"
@@ -230,7 +230,7 @@ function SystemParameters({
   setTargetMonthlyBill: (v: number | "") => void;
 }) {
   return (
-    <div className="rounded-[8px] border border-line bg-white p-6 space-y-4">
+    <div className="rounded-full border border-line bg-white p-6 space-y-4">
       <h2 className="text-[16px] font-semibold text-ink">System parameters</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
@@ -242,7 +242,7 @@ function SystemParameters({
             step="1"
             value={roofAreaSqm}
             onChange={(e) => setRoofAreaSqm(e.target.value === "" ? "" : Number(e.target.value))}
-            className="w-full h-10 rounded-[4px] border border-line bg-white px-4 text-ink outline-none placeholder:text-muted focus:border-brand"
+            className="w-full h-10 rounded-full border border-line bg-white px-4 text-ink outline-none placeholder:text-muted focus:border-brand"
             placeholder="Optional"
           />
         </div>
@@ -251,7 +251,7 @@ function SystemParameters({
           <select
             value={roofOrientation}
             onChange={(e) => setRoofOrientation(e.target.value)}
-            className="w-full h-10 rounded-[4px] border border-line bg-white px-4 text-ink outline-none focus:border-brand"
+            className="w-full h-10 rounded-full border border-line bg-white px-4 text-ink outline-none focus:border-brand"
           >
             <option value="south">South (optimal)</option>
             <option value="east">East</option>
@@ -269,7 +269,7 @@ function SystemParameters({
             step="1"
             value={backupHours}
             onChange={(e) => setBackupHours(Number(e.target.value))}
-            className="w-full h-10 rounded-[4px] border border-line bg-white px-4 text-ink outline-none focus:border-brand"
+            className="w-full h-10 rounded-full border border-line bg-white px-4 text-ink outline-none focus:border-brand"
           />
         </div>
         <div>
@@ -281,7 +281,7 @@ function SystemParameters({
             step="1"
             value={tariffPerKwh}
             onChange={(e) => setTariffPerKwh(Number(e.target.value))}
-            className="w-full h-10 rounded-[4px] border border-line bg-white px-4 text-ink outline-none focus:border-brand"
+            className="w-full h-10 rounded-full border border-line bg-white px-4 text-ink outline-none focus:border-brand"
           />
         </div>
         <div>
@@ -293,7 +293,7 @@ function SystemParameters({
             step="1000"
             value={targetMonthlyBill}
             onChange={(e) => setTargetMonthlyBill(e.target.value === "" ? "" : Number(e.target.value))}
-            className="w-full h-10 rounded-[4px] border border-line bg-white px-4 text-ink outline-none placeholder:text-muted focus:border-brand"
+            className="w-full h-10 rounded-full border border-line bg-white px-4 text-ink outline-none placeholder:text-muted focus:border-brand"
             placeholder="Optional"
           />
         </div>
@@ -308,7 +308,7 @@ interface ResultsPanelProps {
 
 function ResultsPanel({ result }: ResultsPanelProps) {
   return (
-    <div className="rounded-[8px] border border-line bg-white p-6 sticky top-24">
+    <div className="rounded-full border border-line bg-white p-6 sticky top-24">
       <h2 className="text-[18px] font-semibold text-ink flex items-center gap-2">
         <CheckCircle className="h-5 w-5 text-success" />
         Recommended system
@@ -341,8 +341,8 @@ function ResultsPanel({ result }: ResultsPanelProps) {
         <h3 className="text-[16px] font-semibold text-ink mb-3">Recommended products</h3>
         <div className="space-y-3">
           {result.recommendedProducts.map((item, index) => (
-            <div key={item.productId + "-" + index} className="flex items-center gap-4 rounded-[6px] border border-line p-3">
-              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[4px] bg-tile">
+            <div key={item.productId + "-" + index} className="flex items-center gap-4 rounded-full border border-line p-3">
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-tile">
                 <ProductThumb src={item.image} alt={item.name} sizes="56px" className="object-cover" />
               </div>
               <div className="flex-1 min-w-0">
@@ -356,7 +356,7 @@ function ResultsPanel({ result }: ResultsPanelProps) {
       </div>
 
       <div className="mt-6 pt-6 border-t border-line">
-        <button className="w-full h-12 rounded-[6px] bg-brand text-white font-semibold text-[14px] hover:bg-brand-deep flex items-center justify-center gap-2">
+        <button className="w-full h-12 rounded-full bg-brand text-white font-semibold text-[14px] hover:bg-brand-deep flex items-center justify-center gap-2">
           Get quote via WhatsApp
           <ArrowRight className="h-5 w-5" />
         </button>
@@ -368,7 +368,7 @@ function ResultsPanel({ result }: ResultsPanelProps) {
 
 function EmptyState() {
   return (
-    <div className="rounded-[8px] border border-dashed border-line bg-tile p-8 text-center sticky top-24">
+    <div className="rounded-full border border-dashed border-line bg-tile p-8 text-center sticky top-24">
       <Zap className="h-12 w-12 mx-auto text-muted" />
       <h3 className="mt-4 text-[16px] font-semibold text-ink">Your system recommendation will appear here</h3>
       <p className="mt-2 text-muted">Add appliances and click Calculate system to get started.</p>
@@ -451,7 +451,7 @@ export function SolarCalculator() {
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_420px]">
       <section className="space-y-6">
-        <div className="rounded-[8px] border border-line bg-white p-6">
+        <div className="rounded-full border border-line bg-white p-6">
           <h2 className="text-[16px] font-semibold text-ink flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-brand" />
             Your appliances
@@ -479,11 +479,11 @@ export function SolarCalculator() {
           setTargetMonthlyBill={setTargetMonthlyBill}
         />
 
-        <div className="rounded-[8px] border border-line bg-white p-6">
+        <div className="rounded-full border border-line bg-white p-6">
           <button
             onClick={calculate}
             disabled={loading || appliances.length === 0}
-            className="w-full h-12 rounded-[6px] bg-brand text-white font-semibold text-[14px] hover:bg-brand-deep disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="w-full h-12 rounded-full bg-brand text-white font-semibold text-[14px] hover:bg-brand-deep disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             {loading ? "Calculating..." : "Calculate system"}
             <Zap className="h-5 w-5" />

@@ -119,7 +119,7 @@ export function PageEditor({ initial }: { initial: PageFormValues }) {
                         setValue({ ...value, slug: slugify(value.title) });
                         setSlugTouched(true);
                       }}
-                      className="inline-flex h-9 shrink-0 items-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                      className="inline-flex h-9 shrink-0 items-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                     >
                       From title
                     </button>
@@ -174,7 +174,7 @@ export function PageEditor({ initial }: { initial: PageFormValues }) {
                   </p>
                 </Field>
               </FieldGrid>
-              <div className="rounded-[6px] border border-admin-line bg-white p-4">
+              <div className="rounded-full border border-admin-line bg-white p-4">
                 <p className="text-[12px] text-admin-muted">
                   {process.env.NEXT_PUBLIC_SITE_URL || "https://your-store.example"}/{value.slug || "page"}
                 </p>
@@ -209,7 +209,7 @@ export function PageEditor({ initial }: { initial: PageFormValues }) {
           >
             <div className="space-y-4">
               {value.faqs.map((faq, index) => (
-                <div key={index} className="rounded-[6px] border border-admin-line bg-white p-4">
+                <div key={index} className="rounded-full border border-admin-line bg-white p-4">
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-[12px] font-semibold text-ink">Question {index + 1}</p>
                     <button
@@ -220,7 +220,7 @@ export function PageEditor({ initial }: { initial: PageFormValues }) {
                           faqs: value.faqs.filter((_, position) => position !== index),
                         })
                       }
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
                       aria-label={`Remove question ${index + 1}`}
                     >
                       <Trash2 className="h-3 w-3" />
@@ -272,7 +272,7 @@ export function PageEditor({ initial }: { initial: PageFormValues }) {
                 <button
                   type="button"
                   onClick={() => setValue({ ...value, faqs: [...value.faqs, { question: "", answer: "" }] })}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add question
@@ -325,7 +325,7 @@ export function PageEditor({ initial }: { initial: PageFormValues }) {
       </div>
 
       <aside className="h-fit space-y-3 xl:sticky xl:top-[84px]">
-        <div className="rounded-[8px] border border-admin-line bg-white p-4">
+        <div className="rounded-full border border-admin-line bg-white p-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Page status</p>
           <p className="mt-2 text-[13px] font-medium text-ink">
             {value.status === "published" ? "Published" : value.status === "draft" ? "Draft" : "Archived"}
@@ -340,7 +340,7 @@ export function PageEditor({ initial }: { initial: PageFormValues }) {
               href={`/${value.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line px-3 text-[11px] font-medium text-ink hover:bg-tile"
+              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line px-3 text-[11px] font-medium text-ink hover:bg-tile"
             >
               View page
               <ExternalLink className="h-3 w-3" />
@@ -350,14 +350,14 @@ export function PageEditor({ initial }: { initial: PageFormValues }) {
 
         <Link
           href="/admin/storefront/pages"
-          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+          className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
         >
           <Plus className="h-3.5 w-3.5 rotate-45" />
           Back to pages
         </Link>
 
         {!isNew && value.status !== "archived" ? (
-          <div className="rounded-[8px] border border-danger/25 bg-white p-4">
+          <div className="rounded-full border border-danger/25 bg-white p-4">
             <p className="text-[12px] font-semibold text-ink">Archive page</p>
             <p className="mt-1 text-[11px] leading-5 text-admin-muted">
               Archived pages return a not-found response on the storefront. The content stays available here.
@@ -367,7 +367,7 @@ export function PageEditor({ initial }: { initial: PageFormValues }) {
                 trigger={
                   <button
                     type="button"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-danger/30 bg-white px-3 text-[11px] font-medium text-danger hover:bg-danger-pale"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-danger/30 bg-white px-3 text-[11px] font-medium text-danger hover:bg-danger-pale"
                   >
                     <Trash2 className="h-3 w-3" />
                     Archive page

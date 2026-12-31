@@ -50,7 +50,7 @@ export function HomepageManager({
               </li>
             ))}
           </ul>
-          <p className="mt-4 rounded-[6px] border border-admin-line bg-white p-3 text-[11px] leading-5 text-admin-muted">
+          <p className="mt-4 rounded-full border border-admin-line bg-white p-3 text-[11px] leading-5 text-admin-muted">
             Changes publish to the storefront as soon as each block is saved. Use Preview to check the live page.
           </p>
         </div>

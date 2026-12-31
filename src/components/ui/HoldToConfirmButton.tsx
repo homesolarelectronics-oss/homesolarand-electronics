@@ -109,7 +109,7 @@ export function HoldToConfirmButton({
       }}
       onContextMenu={prevent}
       aria-label={`${holdLabel}: ${label}`}
-      className={`relative inline-flex h-9 select-none items-center justify-center gap-1.5 overflow-hidden rounded-[6px] px-4 text-[13px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
+      className={`relative inline-flex h-9 select-none items-center justify-center gap-1.5 overflow-hidden rounded-full px-4 text-[13px] font-medium text-white disabled:cursor-not-allowed disabled:opacity-60 ${className}`}
     >
       <span
         aria-hidden="true"

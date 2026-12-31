@@ -129,7 +129,7 @@ function revealTheme(next: Theme, origin?: { x: number; y: number }) {
   const overlay = document.createElement("div");
   overlay.setAttribute("aria-hidden", "true");
   overlay.style.cssText = `position:fixed;inset:0;z-index:99999;pointer-events:none;background:${
-    next === "dark" ? "#0b1220" : "#fff8f1"
+    next === "dark" ? "#111111" : "#faf8f4"
   };clip-path:circle(0px at ${x}px ${y}px);`;
   document.body.appendChild(overlay);
   const animation = overlay.animate(

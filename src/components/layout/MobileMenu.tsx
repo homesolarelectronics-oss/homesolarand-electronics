@@ -63,7 +63,7 @@ export function MobileMenu({
         aria-label="Open menu"
         aria-expanded={open}
         aria-controls="mobile-menu"
-        className="relative z-[70] flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-[4px] border border-line text-navy transition-colors hover:border-navy"
+        className="relative z-[70] flex h-10 w-10 shrink-0 touch-manipulation items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-navy"
       >
         <MenuToggleIcon open={open} />
       </button>
@@ -100,7 +100,7 @@ export function MobileMenu({
                         type="button"
                         onClick={() => setOpen(false)}
                         aria-label="Close menu"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[4px] text-navy transition-colors hover:bg-tile"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-navy transition-colors hover:bg-tile"
                       >
                         <MenuToggleIcon open />
                       </button>
@@ -114,11 +114,11 @@ export function MobileMenu({
                           name="q"
                           aria-label={header.searchPlaceholder}
                           placeholder={header.searchPlaceholder}
-                          className="h-11 w-full rounded-[4px] border border-line bg-white pl-9 pr-4 text-[14px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand"
+                          className="h-11 w-full rounded-full border border-line bg-white pl-9 pr-4 text-[14px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand"
                         />
                       </form>
 
-                      <div className="mx-5 mt-4 flex shrink-0 items-center justify-between rounded-[4px] bg-tile px-4 py-2.5">
+                      <div className="mx-5 mt-4 flex shrink-0 items-center justify-between rounded-full bg-tile px-4 py-2.5">
                         <CurrencySelector />
                         <div className="flex items-center gap-3">
                           <ThemeToggle />
@@ -157,7 +157,7 @@ export function MobileMenu({
                                       key={child.label}
                                       href={child.href}
                                       onClick={() => setOpen(false)}
-                                      className="block truncate rounded-[3px] px-3 py-2 text-[13.5px] font-medium text-muted transition-colors hover:bg-brand-pale hover:text-navy"
+                                      className="block truncate rounded-full px-3 py-2 text-[13.5px] font-medium text-muted transition-colors hover:bg-brand-pale hover:text-navy"
                                     >
                                       {child.label}
                                     </Link>

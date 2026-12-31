@@ -24,7 +24,7 @@ function FieldError({ message }: { message?: string }) {
 function FormMessage({ result }: { result: ActionResult<unknown> | null }) {
   if (!result || result.ok) return null;
   return (
-    <p className="rounded-[6px] border border-danger/20 bg-danger-pale px-3 py-2 text-[13px] text-danger" role="alert">
+    <p className="rounded-full border border-danger/20 bg-danger-pale px-3 py-2 text-[13px] text-danger" role="alert">
       {result.error}
     </p>
   );
@@ -140,7 +140,7 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
       <button
         type="submit"
         disabled={pending || !formValid}
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-50"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
         {pending ? "Signing in…" : "Sign in"}
@@ -167,7 +167,7 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="space-y-4">
-        <p className="rounded-[6px] border border-success/20 bg-success-pale px-3 py-3 text-[13px] text-success">
+        <p className="rounded-full border border-success/20 bg-success-pale px-3 py-3 text-[13px] text-success">
           If that email belongs to an account, a reset link has been sent. The link expires in one hour.
         </p>
         <Link href="/admin/login" className="text-[13px] font-medium text-brand-deep hover:underline">
@@ -196,7 +196,7 @@ export function ForgotPasswordForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep disabled:opacity-60"
+        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep disabled:opacity-60"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Send reset link
@@ -234,7 +234,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   if (!token) {
     return (
-      <p className="rounded-[6px] border border-danger/20 bg-danger-pale px-3 py-3 text-[13px] text-danger">
+      <p className="rounded-full border border-danger/20 bg-danger-pale px-3 py-3 text-[13px] text-danger">
         This reset link is incomplete. Request a new one.
       </p>
     );
@@ -273,7 +273,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep disabled:opacity-60"
+        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep disabled:opacity-60"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Set new password
@@ -311,7 +311,7 @@ export function ChangePasswordForm({ forced }: { forced: boolean }) {
   return (
     <form onSubmit={submit} className="space-y-4">
       {forced ? (
-        <p className="rounded-[6px] border border-warning/20 bg-warning-pale px-3 py-2 text-[13px] text-warning">
+        <p className="rounded-full border border-warning/20 bg-warning-pale px-3 py-2 text-[13px] text-warning">
           Set a new password before continuing.
         </p>
       ) : null}
@@ -358,7 +358,7 @@ export function ChangePasswordForm({ forced }: { forced: boolean }) {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-[6px] bg-navy px-5 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep disabled:opacity-60"
+        className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-navy px-5 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep disabled:opacity-60"
       >
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
         Update password

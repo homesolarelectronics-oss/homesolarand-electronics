@@ -20,7 +20,7 @@ export default async function ResetPasswordPage() {
       tagline={hero.sideSubtitle || "Power your home with clean, reliable solar energy."}
     >
       <Suspense
-        fallback={<div className="h-44 animate-pulse rounded-[8px] bg-tile" aria-hidden="true" />}
+        fallback={<div className="h-44 animate-pulse rounded-full bg-tile" aria-hidden="true" />}
       >
         <ResetPasswordForm />
       </Suspense>

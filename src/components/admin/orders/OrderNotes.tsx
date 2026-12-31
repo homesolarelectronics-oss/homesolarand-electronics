@@ -33,7 +33,7 @@ export function OrderNotes({
   const sortedNotes = [...initialNotes].sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 
   return (
-    <section className="rounded-[8px] border border-admin-line bg-white p-5">
+    <section className="rounded-full border border-admin-line bg-white p-5">
       <h2 className="text-[14px] font-semibold text-ink">Internal notes</h2>
       {sortedNotes.length ? (
         <ul className="mt-3 divide-y divide-admin-line">
@@ -73,7 +73,7 @@ export function OrderNotes({
           type="button"
           onClick={handleAddNote}
           disabled={adding || !newNote.trim()}
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[6px] bg-navy px-4 text-[12px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full bg-navy px-4 text-[12px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
         >
           {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
           Add note

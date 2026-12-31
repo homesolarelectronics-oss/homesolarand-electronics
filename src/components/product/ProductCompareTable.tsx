@@ -36,7 +36,7 @@ export function ProductCompareTable({ products, currencySymbol }: CompareTablePr
   }
 
   return (
-    <div className="mt-8 overflow-x-auto rounded-[8px] border border-line bg-white">
+    <div className="mt-8 overflow-x-auto rounded-full border border-line bg-white">
       <table className="w-full text-[13px]">
         <thead>
           <tr className="bg-tile text-left">
@@ -64,7 +64,7 @@ export function ProductCompareTable({ products, currencySymbol }: CompareTablePr
                     alt={product.name}
                     width={300}
                     height={300}
-                    className="w-full aspect-square object-cover rounded-[6px]"
+                    className="w-full aspect-square object-cover rounded-full"
                     sizes="150px"
                   />
                 </div>

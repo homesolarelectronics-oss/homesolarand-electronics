@@ -231,7 +231,7 @@ export function ProductBuyBox({
     <div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span
-          className={`inline-flex h-8 items-center gap-2 rounded-[4px] border px-3 text-[12px]! font-semibold! uppercase tracking-[0.1em]! ${statusTone}`}
+          className={`inline-flex h-8 items-center gap-2 rounded-full border px-3 text-[12px]! font-semibold! uppercase tracking-[0.1em]! ${statusTone}`}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
           {status}
@@ -307,7 +307,7 @@ export function ProductBuyBox({
             </div>
           </div>
           {compareAtPrice && discount && !priceUnavailable ? (
-            <span className="inline-flex h-7 shrink-0 items-center rounded-[4px] bg-danger-pale px-2.5 text-[12px]! font-semibold! uppercase tracking-[0.08em]! text-danger">
+            <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-danger-pale px-2.5 text-[12px]! font-semibold! uppercase tracking-[0.08em]! text-danger">
               {discount}% off
             </span>
           ) : null}
@@ -397,7 +397,7 @@ export function ProductBuyBox({
                       onClick={() => selectSize(size.value)}
                       disabled={!enabled}
                       aria-pressed={selected}
-                      className={`flex h-11 min-w-[64px] items-center justify-center rounded-[5px] border px-4 text-[14px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
+                      className={`flex h-11 min-w-[64px] items-center justify-center rounded-full border px-4 text-[14px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand ${
                         selected
                           ? "border-ink bg-ink text-white"
                           : enabled
@@ -421,7 +421,7 @@ export function ProductBuyBox({
             <a
               href={quoteHref}
               {...(quoteIsExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-              className="flex h-14 flex-1 items-center justify-center gap-2.5 rounded-[8px] border border-[#D97706] bg-[#F59E0B] px-4 text-[15px]! font-bold! tracking-[0.01em]! text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0"
+              className="flex h-14 flex-1 items-center justify-center gap-2.5 rounded-full border border-[#e85d10] bg-[#ff6b1a] px-4 text-[15px]! font-bold! tracking-[0.01em]! text-[#111111] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#e85d10] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6b1a] active:translate-y-0"
             >
               <SignalGlyph className="h-[20px] w-[20px] shrink-0" strokeWidth={1.8} />
               {priceUnavailable ? "Request price & availability" : "Ask about restock"}
@@ -430,7 +430,7 @@ export function ProductBuyBox({
               productId={product.id}
               productName={product.name}
               glyph="orbit"
-              className="flex h-14 shrink-0 items-center justify-center gap-2 rounded-[8px] border border-line bg-white px-4 text-[14px]! font-semibold! text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+              className="flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-[14px]! font-semibold! text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
               iconClassName="h-[21px] w-[21px]"
               labelClassName="hidden sm:inline"
             />
@@ -475,7 +475,7 @@ export function ProductBuyBox({
               type="button"
               onClick={() => void addToCart()}
               disabled={cartState === "loading"}
-              className="flex h-14 items-center justify-center gap-2.5 rounded-[8px] bg-navy px-4 text-[15px]! font-semibold! text-white transition-colors duration-150 hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-wait disabled:opacity-70"
+              className="btn-press flex h-14 items-center justify-center gap-2.5 rounded-full bg-brand px-4 text-[15px]! font-semibold! text-white shadow-[0_10px_24px_rgba(255,107,26,0.18)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-brand-deep hover:shadow-[0_14px_30px_rgba(255,107,26,0.24)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-0 disabled:cursor-wait disabled:opacity-70"
             >
               {cartState === "added" ? (
                 <FacetMarkGlyph className="h-[20px] w-[20px]" strokeWidth={1.9} />
@@ -489,7 +489,7 @@ export function ProductBuyBox({
               type="button"
               onClick={() => void buyNow()}
               disabled={cartState === "loading"}
-              className="col-span-2 row-start-2 flex h-14 items-center justify-center gap-2.5 rounded-[8px] border border-[#D97706] bg-[#F59E0B] px-4 text-[15px]! font-bold! tracking-[0.01em]! text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0 disabled:cursor-wait disabled:opacity-70 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+              className="btn-press col-span-2 row-start-2 flex h-14 items-center justify-center gap-2.5 rounded-full border border-navy bg-navy px-4 text-[15px]! font-semibold! tracking-[0.01em]! text-white transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy active:translate-y-0 disabled:cursor-wait disabled:opacity-70 sm:col-span-1 sm:col-start-2 sm:row-start-1"
             >
               <ImpulseGlyph className="h-[20px] w-[20px]" strokeWidth={1.8} />
               Buy Now
@@ -499,7 +499,7 @@ export function ProductBuyBox({
               productId={product.id}
               productName={product.name}
               glyph="orbit"
-              className="col-start-2 row-start-1 flex h-14 w-14 shrink-0 items-center justify-center rounded-[8px] border border-line bg-white text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:col-start-3"
+              className="col-start-2 row-start-1 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:col-start-3"
               iconClassName="h-[22px] w-[22px]"
             />
           </div>
@@ -518,7 +518,7 @@ export function ProductBuyBox({
           onClick={() => setSizeGuideOpen(false)}
         >
           <div
-            className="relative w-full max-w-[500px] rounded-[8px] border border-line bg-white p-6 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-7"
+            className="relative w-full max-w-[500px] rounded-full border border-line bg-white p-6 shadow-[0_24px_60px_rgba(16,24,40,0.18)] sm:p-7"
             onClick={(event) => event.stopPropagation()}
           >
             <button

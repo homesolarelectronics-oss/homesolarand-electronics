@@ -34,7 +34,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <p className="mb-6 text-muted">{orderResponse.error}</p>
           <Link
             href="/account/orders"
-            className="inline-flex items-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-deep"
+            className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-deep"
           >
             Back to orders
           </Link>
@@ -59,7 +59,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <PrintInvoiceButton />
         </div>
 
-        <div className="rounded-[12px] border border-line bg-white p-8 print:border-0 print:shadow-none">
+        <div className="rounded-full border border-line bg-white p-8 print:border-0 print:shadow-none">
           <div className="mb-8 flex items-center justify-between">
             <div>
               <h1 className="text-[28px] font-bold text-ink">INVOICE</h1>
@@ -93,7 +93,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             </div>
           </div>
 
-          <div className="mb-8 overflow-hidden rounded-[8px] border border-line">
+          <div className="mb-8 overflow-hidden rounded-full border border-line">
             <table className="w-full">
               <thead>
                 <tr className="bg-tile">
@@ -108,7 +108,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                   <tr key={`${item.productId}-${item.variantSku ?? item.id}`}>
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[6px] bg-tile">
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-tile">
                           <ProductThumb src={item.image} alt={item.name} sizes="48px" className="object-cover" />
                         </div>
                         <div>

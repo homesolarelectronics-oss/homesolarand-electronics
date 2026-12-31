@@ -56,7 +56,7 @@ export function SaleStrip({
               <Link
                 key={`${button.label}-${button.href}`}
                 href={button.href}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-[5px] bg-[#D97706] px-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:bg-amber-deep"
+                className="btn-press inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand px-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-deep hover:-translate-y-px hover:shadow-[0_8px_16px_rgba(255,107,26,0.25)]"
               >
                 {button.label}
                 <ArrowRight className="h-3 w-3" />

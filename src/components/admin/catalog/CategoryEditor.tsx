@@ -248,7 +248,7 @@ export function CategoryEditor({
                   }
                 />
               </Field>
-              <div className="rounded-[6px] border border-admin-line bg-white p-4">
+              <div className="rounded-full border border-admin-line bg-white p-4">
                 <p className="text-[12px] text-admin-muted">
                   {process.env.NEXT_PUBLIC_SITE_URL || "https://your-store.example"}/category/
                   {value.slug || "category"}
@@ -280,7 +280,7 @@ export function CategoryEditor({
       </div>
 
       <aside className="h-fit space-y-3 xl:sticky xl:top-[84px]">
-        <div className="rounded-[8px] border border-admin-line bg-white p-4">
+        <div className="rounded-full border border-admin-line bg-white p-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Category</p>
           <p className="mt-2 text-[13px] font-medium text-ink">{value.name || "Untitled category"}</p>
           <p className="mt-1 text-[11px] leading-5 text-admin-muted">
@@ -296,7 +296,7 @@ export function CategoryEditor({
               href={`/category/${value.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line px-3 text-[11px] font-medium text-ink hover:bg-tile"
+              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line px-3 text-[11px] font-medium text-ink hover:bg-tile"
             >
               View category
               <ExternalLink className="h-3 w-3" />
@@ -306,13 +306,13 @@ export function CategoryEditor({
 
         <Link
           href="/admin/categories"
-          className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+          className="inline-flex h-9 w-full items-center justify-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
         >
           Back to categories
         </Link>
 
         {!isNew ? (
-          <div className="rounded-[8px] border border-danger/25 bg-white p-4">
+          <div className="rounded-full border border-danger/25 bg-white p-4">
             <p className="text-[12px] font-semibold text-ink">Delete category</p>
             <p className="mt-1 text-[11px] leading-5 text-admin-muted">
               Categories with products cannot be deleted. Move or archive those products first.
@@ -322,7 +322,7 @@ export function CategoryEditor({
                 trigger={
                   <button
                     type="button"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-danger/30 bg-white px-3 text-[11px] font-medium text-danger hover:bg-danger-pale"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-danger/30 bg-white px-3 text-[11px] font-medium text-danger hover:bg-danger-pale"
                   >
                     <Trash2 className="h-3 w-3" />
                     Delete category

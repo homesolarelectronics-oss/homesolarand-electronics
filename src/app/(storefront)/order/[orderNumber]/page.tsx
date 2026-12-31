@@ -31,7 +31,7 @@ const STATUS_TONE: Record<OrderStatus, string> = {
   processing: "border-brand/30 bg-brand-pale text-brand-deep",
   out_for_delivery: "border-info/30 bg-info/10 text-info",
   delivered: "border-success/30 bg-success/10 text-success",
-  cancelled: "border-red-200 bg-red-50 text-red-700",
+  cancelled: "border-danger/20 bg-danger-pale text-danger",
 };
 
 function formatPlaced(date: Date | undefined, timezone: string) {
@@ -81,7 +81,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
           </p>
         </div>
         <span
-          className={`inline-flex items-center rounded-[4px] border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${STATUS_TONE[status]}`}
+          className={`inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] ${STATUS_TONE[status]}`}
         >
           {ORDER_STATUS_LABELS[status]}
         </span>
@@ -125,7 +125,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
             <ul className="divide-y divide-line">
               {order.items.map((item, index) => (
                 <li key={`${item.slug}-${item.variantSku ?? index}`} className="flex gap-4 px-5 py-4">
-                  <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[4px] bg-tile">
+                  <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-full bg-tile">
                     <Image
                       src={item.image}
                       alt={item.name}
@@ -246,7 +246,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
             </p>
             <a
               href={`/invoice/${order.token}`}
-              className="mt-4 inline-flex h-12 items-center justify-center rounded-[4px] bg-navy px-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-deep"
+              className="mt-4 inline-flex h-12 items-center justify-center rounded-full bg-navy px-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-deep"
             >
               Download invoice
             </a>

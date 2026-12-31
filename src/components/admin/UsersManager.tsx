@@ -77,7 +77,7 @@ export function UsersManager({ users, currentUserId }: { users: AdminUserRow[]; 
   return (
     <div className="space-y-4">
       {credentials ? (
-        <div className="rounded-[8px] border border-warning/25 bg-warning-pale p-4">
+        <div className="rounded-full border border-warning/25 bg-warning-pale p-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-[13px] font-semibold text-warning">Temporary password</h2>
@@ -107,14 +107,14 @@ export function UsersManager({ users, currentUserId }: { users: AdminUserRow[]; 
             setInviteResult(null);
             setInviteOpen(true);
           }}
-          className="inline-flex h-9 items-center gap-2 rounded-[6px] bg-navy px-3.5 text-[13px] font-medium text-white hover:bg-navy-deep"
+          className="inline-flex h-9 items-center gap-2 rounded-full bg-navy px-3.5 text-[13px] font-medium text-white hover:bg-navy-deep"
         >
           <Plus className="h-4 w-4" />
           Invite user
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-[8px] border border-admin-line bg-white">
+      <div className="overflow-x-auto rounded-full border border-admin-line bg-white">
         <table className="w-full min-w-[720px] text-left">
           <thead className="bg-tile">
             <tr>
@@ -179,7 +179,7 @@ export function UsersManager({ users, currentUserId }: { users: AdminUserRow[]; 
       <Dialog.Root open={inviteOpen} onOpenChange={setInviteOpen}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/45" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[8px] border border-admin-line bg-white p-5">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-full border border-admin-line bg-white p-5">
             <Dialog.Title className="text-[16px] font-semibold text-ink">Invite a user</Dialog.Title>
             <Dialog.Description className="mt-1 text-[12px] text-admin-muted">
               A temporary password is generated. The user must change it at first sign-in.
@@ -224,7 +224,7 @@ export function UsersManager({ users, currentUserId }: { users: AdminUserRow[]; 
             </div>
             <div className="mt-5 flex justify-end gap-2">
               <Dialog.Close asChild>
-                <button type="button" className="inline-flex h-9 items-center rounded-[6px] border border-admin-line px-3.5 text-[13px]">
+                <button type="button" className="inline-flex h-9 items-center rounded-full border border-admin-line px-3.5 text-[13px]">
                   Cancel
                 </button>
               </Dialog.Close>
@@ -232,7 +232,7 @@ export function UsersManager({ users, currentUserId }: { users: AdminUserRow[]; 
                 type="button"
                 disabled={pending}
                 onClick={submitInvite}
-                className="inline-flex h-9 items-center rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white disabled:opacity-60"
+                className="inline-flex h-9 items-center rounded-full bg-navy px-4 text-[13px] font-medium text-white disabled:opacity-60"
               >
                 Send invite
               </button>
@@ -244,7 +244,7 @@ export function UsersManager({ users, currentUserId }: { users: AdminUserRow[]; 
       <Dialog.Root open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/45" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-[8px] border border-admin-line bg-white p-5">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(480px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-full border border-admin-line bg-white p-5">
             <Dialog.Title className="text-[16px] font-semibold text-ink">Edit account</Dialog.Title>
             <Dialog.Description className="mt-1 text-[12px] text-admin-muted">{editing?.email}</Dialog.Description>
             <div className="mt-4 space-y-3">
@@ -286,7 +286,7 @@ export function UsersManager({ users, currentUserId }: { users: AdminUserRow[]; 
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="inline-flex h-9 items-center rounded-[6px] border border-admin-line px-3.5 text-[13px]"
+                className="inline-flex h-9 items-center rounded-full border border-admin-line px-3.5 text-[13px]"
               >
                 Cancel
               </button>
@@ -294,7 +294,7 @@ export function UsersManager({ users, currentUserId }: { users: AdminUserRow[]; 
                 type="button"
                 disabled={pending}
                 onClick={submitEdit}
-                className="inline-flex h-9 items-center rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white disabled:opacity-60"
+                className="inline-flex h-9 items-center rounded-full bg-navy px-4 text-[13px] font-medium text-white disabled:opacity-60"
               >
                 Save account
               </button>

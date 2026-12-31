@@ -22,7 +22,7 @@ function getStatusBadge(status: string) {
   };
   const label = status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <span className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-medium ${styles[status] || styles.new}`}>
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${styles[status] || styles.new}`}>
       {label}
     </span>
   );
@@ -53,7 +53,7 @@ export default function SupportMessage({ message }: { message: SupportMessageDat
         </div>
         <button
           onClick={() => setExpanded(!expanded)}
-          className="p-2 rounded-[6px] text-muted hover:bg-tile hover:text-ink transition-colors flex-shrink-0"
+          className="p-2 rounded-full text-muted hover:bg-tile hover:text-ink transition-colors flex-shrink-0"
           aria-label={expanded ? "Collapse" : "Expand"}
         >
           {expanded ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
@@ -63,7 +63,7 @@ export default function SupportMessage({ message }: { message: SupportMessageDat
       {expanded && (
         <div className="pt-4 border-t border-line space-y-4">
           {message.replyBody && (
-            <div className="rounded-[8px] bg-brand/5 p-4 border border-brand/20">
+            <div className="rounded-full bg-brand/5 p-4 border border-brand/20">
               <div className="flex items-center gap-2 text-sm text-brand-deep mb-2">
                 <MessageSquare className="h-4 w-4" />
                 <span className="font-medium">Solar Home Team replied</span>

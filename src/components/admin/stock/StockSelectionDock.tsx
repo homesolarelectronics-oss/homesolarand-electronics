@@ -11,7 +11,7 @@ import type { StockRow } from "@/lib/admin/stock";
 const MAX_THUMBS = 4;
 
 const actionButton =
-  "inline-flex h-8 items-center gap-1.5 rounded-[5px] border border-white/15 bg-white/10 px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-white/20 disabled:opacity-50";
+  "inline-flex h-8 items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-white/20 disabled:opacity-50";
 
 /**
  * Floating batch-action dock shown when one or more stock rows are selected.
@@ -55,7 +55,7 @@ export function StockSelectionDock({
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: 70, opacity: 0 }}
           transition={SPRING_SOFT}
-          className="fixed inset-x-3 bottom-4 z-[70] mx-auto flex max-w-[860px] flex-wrap items-center gap-2 rounded-[10px] border border-white/10 bg-navy px-3 py-2.5 text-white shadow-[0_20px_50px_rgba(7,21,39,0.38)] sm:inset-x-auto sm:left-1/2 sm:w-max sm:-translate-x-1/2"
+          className="fixed inset-x-3 bottom-4 z-[70] mx-auto flex max-w-[860px] flex-wrap items-center gap-2 rounded-full border border-white/10 bg-navy px-3 py-2.5 text-white shadow-[0_20px_50px_rgba(7,21,39,0.38)] sm:inset-x-auto sm:left-1/2 sm:w-max sm:-translate-x-1/2"
           role="region"
           aria-label="Selected stock batch actions"
         >
@@ -71,7 +71,7 @@ export function StockSelectionDock({
                     exit={{ scale: 0.6, opacity: 0, x: -8 }}
                     transition={SPRING_SNAPPY}
                     title={row.name}
-                    className={`relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-[6px] border-2 border-navy text-[11px] font-semibold text-white shadow-sm ${
+                    className={`relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border-2 border-navy text-[11px] font-semibold text-white shadow-sm ${
                       row.publishStatus === "active"
                         ? "bg-success"
                         : row.publishStatus === "draft"
@@ -133,7 +133,7 @@ export function StockSelectionDock({
               type="button"
               onClick={onDelete}
               disabled={pending}
-              className={`${actionButton} border-danger/40 bg-danger/20 text-red-100 hover:bg-danger/35`}
+              className={`${actionButton} border-danger/40 bg-danger/20 text-danger hover:bg-danger/35`}
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               Delete
@@ -143,7 +143,7 @@ export function StockSelectionDock({
               type="button"
               onClick={onClear}
               aria-label="Clear selection"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[5px] text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

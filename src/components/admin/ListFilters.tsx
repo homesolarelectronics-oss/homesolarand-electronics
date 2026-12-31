@@ -108,7 +108,7 @@ export function ListFilters({
                 router.push(buildHref({ [search.param ?? "q"]: value.trim() || null }));
               }, 250);
             }}
-            className="h-9 w-[240px] rounded-[6px] border border-admin-line bg-white pl-8 pr-3 text-[12px] text-ink placeholder:text-admin-muted focus:border-brand/50 focus:outline-none"
+            className="h-9 w-[240px] rounded-full border border-admin-line bg-white pl-8 pr-3 text-[12px] text-ink placeholder:text-admin-muted focus:border-brand/50 focus:outline-none"
           />
         </div>
       ) : null}
@@ -119,7 +119,7 @@ export function ListFilters({
           aria-label={select.ariaLabel}
           value={select.value ?? ""}
           onChange={(event) => router.push(buildHref({ [select.param]: event.target.value || null }))}
-          className="h-9 rounded-[6px] border border-admin-line bg-white px-2.5 text-[12px] text-ink focus:outline-none"
+          className="h-9 rounded-full border border-admin-line bg-white px-2.5 text-[12px] text-ink focus:outline-none"
         >
           {select.options.map((option) => (
             <option key={option.value} value={option.value}>
@@ -136,7 +136,7 @@ export function ListFilters({
           aria-label={date.ariaLabel}
           defaultValue={date.value ?? ""}
           onChange={(event) => router.push(buildHref({ [date.param]: event.target.value || null }))}
-          className="h-9 rounded-[6px] border border-admin-line bg-white px-2.5 text-[12px] text-ink focus:outline-none"
+          className="h-9 rounded-full border border-admin-line bg-white px-2.5 text-[12px] text-ink focus:outline-none"
         />
       ))}
 
@@ -149,7 +149,7 @@ export function ListFilters({
           step={number.step}
           defaultValue={number.value ?? ""}
           onChange={(event) => router.push(buildHref({ [number.param]: event.target.value || null }))}
-          className="h-9 w-[110px] rounded-[6px] border border-admin-line bg-white px-2.5 text-[12px] text-ink placeholder:text-admin-muted focus:outline-none"
+          className="h-9 w-[110px] rounded-full border border-admin-line bg-white px-2.5 text-[12px] text-ink placeholder:text-admin-muted focus:outline-none"
         />
       ))}
 

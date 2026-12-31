@@ -88,7 +88,7 @@ const ERROR_KEYS: Record<keyof CheckoutValues, string> = {
 };
 
 const inputClass = (invalid: boolean) =>
-  `h-11 w-full rounded-[4px] border bg-white px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand ${
+  `h-11 w-full rounded-full border bg-white px-3 text-[13px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand ${
     invalid ? "border-danger" : "border-line"
   }`;
 
@@ -504,7 +504,7 @@ export function CheckoutView({
               const isBought = isBoughtItem(item);
               return (
                 <li key={item.key} className="flex items-start gap-3">
-                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[4px] bg-tile">
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full bg-tile">
                     <ProductThumb src={item.product.image} alt={item.product.name} sizes="48px" className="object-contain" />
                   </div>
                   <div className="min-w-0 flex-1 text-[12px]">
@@ -541,7 +541,7 @@ export function CheckoutView({
             type="button"
             onClick={() => void resolveCartGate(true)}
             disabled={gateBusy}
-            className="flex h-12 flex-1 items-center justify-center rounded-[5px] bg-brand px-6 text-[13px] font-semibold text-white transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-12 flex-1 items-center justify-center rounded-full bg-brand px-6 text-[13px] font-semibold text-white transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
           >
             Yes, add them to this order
           </button>
@@ -549,7 +549,7 @@ export function CheckoutView({
             type="button"
             onClick={() => void resolveCartGate(false)}
             disabled={gateBusy}
-            className="flex h-12 flex-1 items-center justify-center rounded-[5px] border border-line bg-white px-6 text-[13px] font-semibold text-ink transition-colors hover:border-ink hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-12 flex-1 items-center justify-center rounded-full border border-line bg-white px-6 text-[13px] font-semibold text-ink transition-colors hover:border-ink hover:text-brand disabled:cursor-not-allowed disabled:opacity-50"
           >
             {gateBusy ? "Updating…" : "No, just this item"}
           </button>
@@ -760,7 +760,7 @@ export function CheckoutView({
                   placeholder="Street, house number, or plot"
                   aria-invalid={addressInvalid}
                   aria-describedby={addressInvalid ? "delivery.address-error" : undefined}
-                  className={`mt-1.5 w-full resize-y rounded-[4px] border bg-white px-3 py-2.5 text-[13px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand ${
+                  className={`mt-1.5 w-full resize-y rounded-full border bg-white px-3 py-2.5 text-[13px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand ${
                     addressInvalid ? "border-danger" : "border-line"
                   }`}
                 />
@@ -823,7 +823,7 @@ export function CheckoutView({
                   <tr key={item.key} className="align-top">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[4px] bg-tile">
+                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full bg-tile">
                           <ProductThumb src={item.product.image} alt={item.product.name} sizes="44px" className="object-contain" />
                         </div>
                         <div className="min-w-0">
@@ -873,14 +873,14 @@ export function CheckoutView({
                 placeholder="Delivery instructions or anything the team should know."
                 aria-invalid={Boolean(errors.notes)}
                 aria-describedby={errors.notes ? "notes-error" : undefined}
-                className={`mt-1.5 w-full resize-y rounded-[4px] border bg-white px-3 py-2.5 text-[13px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand ${
+                className={`mt-1.5 w-full resize-y rounded-full border bg-white px-3 py-2.5 text-[13px] text-ink outline-none transition-colors placeholder:text-muted focus:border-brand ${
                   errors.notes ? "border-danger" : "border-line"
                 }`}
               />
               <FieldError id="notes-error" message={errors.notes} />
             </section>
 
-            <label className="flex items-start gap-3 rounded-[6px] border border-brand/25 bg-brand-pale/50 p-4 text-[12px] leading-5 text-ink">
+            <label className="flex items-start gap-3 rounded-full border border-brand/25 bg-brand-pale/50 p-4 text-[12px] leading-5 text-ink">
               <input
                 type="checkbox"
                 checked={ebm}
@@ -1002,7 +1002,7 @@ export function CheckoutView({
           <button
             type="submit"
             disabled={submitting || !orderingAvailable}
-            className="mx-auto mt-4 flex h-14 w-full max-w-[420px] items-center justify-center gap-2.5 rounded-[6px] border border-[#D97706] bg-[#F59E0B] px-8 text-[14px] font-bold tracking-[0.04em] text-[#0B1F3A] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#D97706] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F59E0B] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
+            className="mx-auto mt-4 flex h-14 w-full max-w-[420px] items-center justify-center gap-2.5 rounded-full border border-[#e85d10] bg-[#ff6b1a] px-8 text-[14px] font-bold tracking-[0.04em] text-[#111111] shadow-[0_10px_28px_rgba(245,158,11,0.35)] transition-[transform,box-shadow,background-color] hover:-translate-y-px hover:bg-[#e85d10] hover:shadow-[0_14px_32px_rgba(217,119,6,0.4)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff6b1a] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none"
           >
             {submitting ? (
               <Loader2 className="h-5 w-5 animate-spin" strokeWidth={2} />

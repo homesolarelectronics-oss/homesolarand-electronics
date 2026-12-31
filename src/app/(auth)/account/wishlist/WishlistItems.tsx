@@ -52,17 +52,17 @@ export default function WishlistItems({
   return (
     <div className="space-y-4">
       {error ? (
-        <div className="rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger" role="alert">
+        <div className="rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger" role="alert">
           {error}
         </div>
       ) : null}
-      <div className="rounded-[12px] border border-line bg-white overflow-hidden">
+      <div className="rounded-full border border-line bg-white overflow-hidden">
       {items.length === 0 ? (
         <div className="p-12 text-center">
           <Heart className="h-12 w-12 mx-auto text-muted mb-4" />
           <h3 className="text-[18px] font-semibold text-ink mb-2">Your wishlist is empty</h3>
           <p className="text-muted mb-6">Save products you love for later</p>
-          <Link href="/search" className="inline-flex items-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep">
+          <Link href="/search" className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep">
             <ShoppingBag className="h-4 w-4" />
             Continue Shopping
           </Link>
@@ -71,7 +71,7 @@ export default function WishlistItems({
         <div className="divide-y divide-line">
           {items.map((item) => (
             <div key={item.id} className="p-4 flex gap-4 hover:bg-tile/50 transition-colors">
-              <Link href={`/product/${item.slug}`} className="relative block w-20 h-20 rounded-[8px] bg-tile flex-shrink-0 overflow-hidden">
+              <Link href={`/product/${item.slug}`} className="relative block w-20 h-20 rounded-full bg-tile flex-shrink-0 overflow-hidden">
                 <ProductThumb src={item.image} alt={item.name} sizes="80px" className="object-cover" />
               </Link>
               <div className="flex-1 min-w-0">
@@ -83,7 +83,7 @@ export default function WishlistItems({
                   <p className="text-sm line-through text-muted mt-0.5">{formatMoney(item.originalPrice)}</p>
                 )}
                 <div className="flex items-center gap-2 mt-2">
-                  <span className={`text-xs rounded-[4px] px-1.5 py-0.5 ${
+                  <span className={`text-xs rounded-full px-1.5 py-0.5 ${
                     item.status === "in_stock" ? "bg-success/10 text-success" :
                     item.status === "low_stock" ? "bg-warning/10 text-warning" :
                     "bg-danger/10 text-danger"
@@ -97,7 +97,7 @@ export default function WishlistItems({
               <div className="flex items-start gap-2">
                 <Link
                   href={`/product/${item.slug}`}
-                  className="p-2 rounded-[6px] border border-line bg-white text-muted hover:bg-tile hover:text-ink transition-colors"
+                  className="p-2 rounded-full border border-line bg-white text-muted hover:bg-tile hover:text-ink transition-colors"
                   aria-label="View product"
                 >
                   <Plus className="h-4 w-4" />
@@ -105,7 +105,7 @@ export default function WishlistItems({
                 <button
                   onClick={() => handleRemove(item.productId)}
                   disabled={pending || removing === item.productId}
-                  className="p-2 rounded-[6px] border border-danger/30 bg-danger-pale text-danger hover:bg-danger/10 transition-colors disabled:opacity-50"
+                  className="p-2 rounded-full border border-danger/30 bg-danger-pale text-danger hover:bg-danger/10 transition-colors disabled:opacity-50"
                   aria-label="Remove from wishlist"
                 >
                   {removing === item.productId ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}

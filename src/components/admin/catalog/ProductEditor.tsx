@@ -246,14 +246,14 @@ export function ProductEditor({
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
-        <div className="mb-4 flex gap-1 overflow-x-auto rounded-[8px] border border-admin-line bg-white p-1">
+        <div className="mb-4 flex gap-1 overflow-x-auto rounded-full border border-admin-line bg-white p-1">
           {TABS.map((entry) => (
             <button
               key={entry.id}
               type="button"
               onClick={() => setTab(entry.id)}
               aria-current={tab === entry.id ? "page" : undefined}
-              className={`shrink-0 rounded-[5px] px-3 py-1.5 text-[12px] font-medium ${
+              className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-medium ${
                 tab === entry.id ? "bg-navy text-white" : "text-admin-muted hover:bg-tile hover:text-ink"
               }`}
             >
@@ -494,7 +494,7 @@ export function ProductEditor({
               >
                 <div className="space-y-3">
                   {value.images.map((image, index) => (
-                    <div key={index} className="rounded-[6px] border border-admin-line p-3">
+                    <div key={index} className="rounded-full border border-admin-line p-3">
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-[12px] font-semibold text-ink">
                           {index === 0 ? "Primary image" : `Image ${index + 1}`}
@@ -504,7 +504,7 @@ export function ProductEditor({
                             type="button"
                             onClick={() => moveImage(index, -1)}
                             disabled={index === 0}
-                            className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
+                            className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
                             aria-label={`Move image ${index + 1} up`}
                           >
                             <ArrowUp className="h-3.5 w-3.5" />
@@ -513,7 +513,7 @@ export function ProductEditor({
                             type="button"
                             onClick={() => moveImage(index, 1)}
                             disabled={index === value.images.length - 1}
-                            className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
+                            className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
                             aria-label={`Move image ${index + 1} down`}
                           >
                             <ArrowDown className="h-3.5 w-3.5" />
@@ -524,7 +524,7 @@ export function ProductEditor({
                               setValue({ ...value, images: value.images.filter((_, position) => position !== index) })
                             }
                             disabled={value.images.length === 1}
-                            className="rounded-[4px] p-1 text-admin-muted hover:bg-danger-pale hover:text-danger disabled:opacity-30"
+                            className="rounded-full p-1 text-admin-muted hover:bg-danger-pale hover:text-danger disabled:opacity-30"
                             aria-label={`Remove image ${index + 1}`}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -574,7 +574,7 @@ export function ProductEditor({
                       onClick={() =>
                         setValue({ ...value, images: [...value.images, { src: "", thumbSrc: null, alt: "" }] })
                       }
-                      className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add another image
@@ -661,7 +661,7 @@ export function ProductEditor({
                       onClick={() =>
                         setValue({ ...value, features: [...value.features, { icon: "shield", label: "" }] })
                       }
-                      className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add feature
@@ -705,7 +705,7 @@ export function ProductEditor({
                         onClick={() =>
                           setValue({ ...value, features: value.features.filter((_, position) => position !== index) })
                         }
-                        className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
                         aria-label={`Remove feature ${index + 1}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -723,7 +723,7 @@ export function ProductEditor({
                     <button
                       type="button"
                       onClick={() => setValue({ ...value, specs: [...value.specs, { label: "", value: "" }] })}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add row
@@ -767,7 +767,7 @@ export function ProductEditor({
                         onClick={() =>
                           setValue({ ...value, specs: value.specs.filter((_, position) => position !== index) })
                         }
-                        className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
                         aria-label={`Remove specification ${index + 1}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -929,7 +929,7 @@ export function ProductEditor({
                                 },
                               })
                             }
-                            className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+                            className="flex h-9 w-9 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
                             aria-label={`Remove size guide row ${index + 1}`}
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -947,7 +947,7 @@ export function ProductEditor({
                             },
                           })
                         }
-                        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         Add row
@@ -990,7 +990,7 @@ export function ProductEditor({
                           },
                         })
                       }
-                      className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add colour
@@ -1063,7 +1063,7 @@ export function ProductEditor({
                             },
                           })
                         }
-                        className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
                         aria-label={`Remove colour ${index + 1}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1086,7 +1086,7 @@ export function ProductEditor({
                           options: { ...value.options, sizes: [...value.options.sizes, { value: "", label: "" }] },
                         })
                       }
-                      className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add size
@@ -1142,7 +1142,7 @@ export function ProductEditor({
                             },
                           })
                         }
-                        className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
                         aria-label={`Remove size ${index + 1}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1176,7 +1176,7 @@ export function ProductEditor({
                           ],
                         })
                       }
-                      className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       Add variant
@@ -1186,7 +1186,7 @@ export function ProductEditor({
               >
                 <div className="space-y-2">
                   {value.variants.map((variant, index) => (
-                    <div key={index} className="grid gap-2 rounded-[6px] border border-admin-line p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_110px_110px_90px_70px_36px]">
+                    <div key={index} className="grid gap-2 rounded-full border border-admin-line p-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_110px_110px_90px_70px_36px]">
                       <input
                         className="admin-field"
                         aria-label={`Variant ${index + 1} SKU`}
@@ -1308,7 +1308,7 @@ export function ProductEditor({
                             variants: value.variants.filter((_, position) => position !== index),
                           })
                         }
-                        className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
                         aria-label={`Remove variant ${index + 1}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1316,7 +1316,7 @@ export function ProductEditor({
                     </div>
                   ))}
                   {!value.variants.length ? (
-                    <p className="rounded-[6px] border border-dashed border-admin-line px-3 py-4 text-center text-[12px] text-admin-muted">
+                    <p className="rounded-full border border-dashed border-admin-line px-3 py-4 text-center text-[12px] text-admin-muted">
                       No variants. Shoppers buy the base product using the price and stock above.
                     </p>
                   ) : null}
@@ -1351,7 +1351,7 @@ export function ProductEditor({
                       {value.seoDescription.length}/160 characters
                     </p>
                   </Field>
-                  <div className="rounded-[6px] border border-admin-line bg-white p-4">
+                  <div className="rounded-full border border-admin-line bg-white p-4">
                     <p className="text-[12px] text-admin-muted">
                       {process.env.NEXT_PUBLIC_SITE_URL || "https://your-store.example"}/product/
                       {value.slug || "product"}
@@ -1424,7 +1424,7 @@ export function ProductEditor({
                 title="Structured data preview"
                 description="List prices from this form. Live markup also applies campaign prices, shipping, ratings and approved reviews."
               >
-                <pre className="max-h-[420px] overflow-auto rounded-[6px] border border-admin-line bg-canvas p-3 text-[11px] leading-5 text-ink">
+                <pre className="max-h-[420px] overflow-auto rounded-full border border-admin-line bg-canvas p-3 text-[11px] leading-5 text-ink">
                   {JSON.stringify(schemaPreview, null, 2)}
                 </pre>
               </FormSection>
@@ -1434,7 +1434,7 @@ export function ProductEditor({
       </div>
 
       <aside className="h-fit space-y-3 xl:sticky xl:top-[84px]">
-        <div className="rounded-[8px] border border-admin-line bg-white p-4">
+        <div className="rounded-full border border-admin-line bg-white p-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Product status</p>
           <p className="mt-2 text-[13px] font-medium text-ink">
             {value.publishStatus === "active" ? "Active" : value.publishStatus === "draft" ? "Draft" : "Archived"}
@@ -1465,7 +1465,7 @@ export function ProductEditor({
               href={`/product/${value.slug}`}
               target="_blank"
               rel="noreferrer"
-              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line px-3 text-[11px] font-medium text-ink hover:bg-tile"
+              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line px-3 text-[11px] font-medium text-ink hover:bg-tile"
             >
               View product
               <ExternalLink className="h-3 w-3" />
@@ -1474,7 +1474,7 @@ export function ProductEditor({
         </div>
         <Link
           href={backHref}
-          className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+          className="inline-flex h-9 w-full items-center justify-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
         >
           {backLabel}
         </Link>

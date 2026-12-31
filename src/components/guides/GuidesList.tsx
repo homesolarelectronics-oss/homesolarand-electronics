@@ -35,8 +35,8 @@ export function GuidesList() {
     return (
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="rounded-[8px] border border-line bg-white p-6 animate-pulse">
-            <div className="h-40 w-full rounded-[6px] bg-tile" />
+          <div key={i} className="rounded-full border border-line bg-white p-6 animate-pulse">
+            <div className="h-40 w-full rounded-full bg-tile" />
             <div className="mt-4 h-6 w-3/4 bg-tile rounded" />
             <div className="mt-2 h-4 w-1/2 bg-tile rounded" />
             <div className="mt-4 h-4 w-1/3 bg-tile rounded" />
@@ -63,9 +63,9 @@ export function GuidesList() {
   return (
     <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {guides.map((guide) => (
-        <Link key={guide.slug} href={`/guides/${guide.slug}`} className="group rounded-[8px] border border-line bg-white p-6 hover:border-brand hover:shadow-lg transition-all">
+        <Link key={guide.slug} href={`/guides/${guide.slug}`} className="group rounded-full border border-line bg-white p-6 hover:border-brand hover:shadow-lg transition-all">
           {guide.coverImage && (
-            <div className="relative aspect-video rounded-[6px] overflow-hidden mb-4">
+            <div className="relative aspect-video rounded-full overflow-hidden mb-4">
               <Image
                 src={guide.coverImage}
                 alt=""

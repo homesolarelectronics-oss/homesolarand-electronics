@@ -25,22 +25,22 @@ export default function PreferencesForm() {
   return (
     <div className="space-y-6">
       {success && (
-        <div className="rounded-[8px] border border-success/20 bg-success-pale px-4 py-3 text-sm text-success flex items-center gap-2">
+        <div className="rounded-full border border-success/20 bg-success-pale px-4 py-3 text-sm text-success flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4" />
           Preferences saved successfully
         </div>
       )}
 
-      <div className="rounded-[12px] border border-line bg-white p-6">
+      <div className="rounded-full border border-line bg-white p-6">
         <div className="flex items-center gap-3 mb-6">
-          <div className="rounded-[8px] bg-brand/10 p-3">
+          <div className="rounded-full bg-brand/10 p-3">
             <Mail className="h-6 w-6 text-brand" />
           </div>
           <h2 className="text-[18px] font-semibold text-ink">Email Notifications</h2>
         </div>
 
         <form onSubmit={handleSave} className="space-y-4">
-          <div className="rounded-[8px] border border-line p-4">
+          <div className="rounded-full border border-line p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Bell className="h-5 w-5 text-muted" />
@@ -61,7 +61,7 @@ export default function PreferencesForm() {
             </div>
           </div>
 
-          <div className="rounded-[8px] border border-line p-4">
+          <div className="rounded-full border border-line p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Bell className="h-5 w-5 text-muted" />
@@ -84,16 +84,16 @@ export default function PreferencesForm() {
         </form>
       </div>
 
-      <div className="rounded-[12px] border border-line bg-white p-6">
+      <div className="rounded-full border border-line bg-white p-6">
         <div className="flex items-center gap-3 mb-6">
-          <div className="rounded-[8px] bg-purple/10 p-3">
+          <div className="rounded-full bg-purple/10 p-3">
             <Mail className="h-6 w-6 text-purple" />
           </div>
           <h2 className="text-[18px] font-semibold text-ink">Newsletter</h2>
         </div>
 
         <form onSubmit={handleSave} className="space-y-4">
-          <div className="rounded-[8px] border border-line p-4">
+          <div className="rounded-full border border-line p-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <Mail className="h-5 w-5 text-muted" />
@@ -117,7 +117,7 @@ export default function PreferencesForm() {
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex items-center justify-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:opacity-50"
           >
             {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Save Preferences
@@ -125,9 +125,9 @@ export default function PreferencesForm() {
         </form>
       </div>
 
-      <div className="rounded-[12px] border border-line bg-white p-6">
+      <div className="rounded-full border border-line bg-white p-6">
         <div className="flex items-center gap-3 mb-6">
-          <div className="rounded-[8px] bg-brand/10 p-3">
+          <div className="rounded-full bg-brand/10 p-3">
             <Shield className="h-6 w-6 text-brand" />
           </div>
           <h2 className="text-[18px] font-semibold text-ink">Data & Privacy</h2>
@@ -138,10 +138,10 @@ export default function PreferencesForm() {
             We respect your privacy. Your personal data is used only to process orders, improve our services, and communicate with you according to your preferences above.
           </p>
           <div className="flex flex-wrap gap-3">
-            <button type="button" className="inline-flex items-center gap-2 rounded-[6px] border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-tile transition-colors">
+            <button type="button" className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-tile transition-colors">
               Download My Data
             </button>
-            <button type="button" className="inline-flex items-center gap-2 rounded-[6px] border border-danger/30 bg-danger-pale px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10 transition-colors">
+            <button type="button" className="inline-flex items-center gap-2 rounded-full border border-danger/30 bg-danger-pale px-4 py-2 text-sm font-medium text-danger hover:bg-danger/10 transition-colors">
               Delete My Account
             </button>
           </div>

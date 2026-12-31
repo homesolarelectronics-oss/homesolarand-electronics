@@ -81,7 +81,7 @@ export default async function CategoriesPage() {
                     {children.map((category) => (
                       <article
                         key={category.id}
-                        className="flex items-center justify-between gap-3 rounded-[6px] border border-line bg-white px-4 py-3.5"
+                        className="flex items-center justify-between gap-3 rounded-full border border-line bg-white px-4 py-3.5"
                       >
                         <div className="min-w-0">
                           <h3 className="text-[15px] font-semibold leading-snug text-ink">

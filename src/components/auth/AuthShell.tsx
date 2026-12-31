@@ -52,7 +52,7 @@ export function AuthShell({
         <div className="mx-auto w-full max-w-[420px]">
           <Link
             href="/"
-            className="inline-flex w-fit items-center rounded-[12px] bg-white px-5 py-3.5"
+            className="inline-flex w-fit items-center rounded-full bg-white px-5 py-3.5"
             aria-label={brandName}
           >
             <Image
@@ -81,7 +81,7 @@ export function AuthShell({
           </div>
 
           {tagline ? (
-            <div className="mt-9 text-[11px] font-semibold uppercase tracking-[0.18em] text-gray-300">
+            <div className="mt-9 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#B7B2AB]">
               {tagline}
             </div>
           ) : null}
@@ -93,7 +93,7 @@ export function AuthShell({
         id="main-content"
         className="relative flex w-full flex-1 items-center justify-center bg-canvas px-6 py-14 lg:w-1/2 lg:flex-none lg:px-12 lg:py-20"
       >
-        <div className="w-full max-w-[440px] rounded-[20px] border border-gray-200 bg-white p-8 shadow-2xl lg:p-10">
+        <div className="w-full max-w-[440px] rounded-full border border-line bg-white p-8 shadow-2xl lg:p-10">
           {children}
         </div>
       </main>

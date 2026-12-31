@@ -103,7 +103,7 @@ export function PromoCarousel({
       onBlur={() => setPaused(false)}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
-      className="relative h-full overflow-hidden rounded-[12px] lg:h-[380px]"
+      className="relative h-full overflow-hidden rounded-full lg:h-[380px]"
       style={{ background: slide.gradient }}
     >
       <div className="flex h-full flex-col p-5 pr-14 lg:p-6 lg:pr-20">
@@ -136,7 +136,7 @@ export function PromoCarousel({
 
         <Link
           href={slide.ctaHref}
-          className="mt-4 inline-flex h-10 w-fit items-center gap-2 rounded-[8px] bg-white px-5 text-[11px] font-bold uppercase tracking-[0.14em] text-navy transition-colors hover:bg-amber hover:text-navy"
+          className="mt-4 inline-flex h-10 w-fit items-center gap-2 rounded-full bg-white px-5 text-[11px] font-bold uppercase tracking-[0.14em] text-navy transition-colors hover:bg-amber hover:text-navy"
         >
           {slide.ctaLabel}
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

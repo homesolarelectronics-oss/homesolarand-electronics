@@ -48,7 +48,7 @@ function formatDate(dateString: string) {
 function StatusBadge({ status }: { status: OrderStatus }) {
   return (
     <span
-      className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-medium ${STATUS_TONE[status]}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${STATUS_TONE[status]}`}
     >
       {STATUS_LABELS[status]}
     </span>
@@ -58,7 +58,7 @@ function StatusBadge({ status }: { status: OrderStatus }) {
 function PaymentBadge({ status }: { status: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-medium capitalize ${
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize ${
         PAYMENT_TONE[status] ?? PAYMENT_TONE.unpaid
       }`}
     >
@@ -80,7 +80,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <p className="mb-6 text-muted">{orderResponse.error}</p>
           <Link
             href="/account/orders"
-            className="inline-flex items-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-deep"
+            className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-deep"
           >
             Back to orders
           </Link>
@@ -116,7 +116,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <div className="rounded-[12px] border border-line bg-white p-6">
+            <div className="rounded-full border border-line bg-white p-6">
               <h2 className="mb-4 text-[18px] font-semibold text-ink">Order timeline</h2>
               <OrderTimeline
                 status={status}
@@ -129,12 +129,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               />
             </div>
 
-            <div className="rounded-[12px] border border-line bg-white p-6">
+            <div className="rounded-full border border-line bg-white p-6">
               <h2 className="mb-4 text-[18px] font-semibold text-ink">Items</h2>
               <div className="space-y-4">
                 {order.items.map((item) => (
                   <div key={`${item.productId}-${item.variantSku ?? item.id}`} className="flex gap-4">
-                    <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-[8px] bg-tile">
+                    <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-full bg-tile">
                       <ProductThumb src={item.image} alt={item.name} sizes="80px" className="object-cover" />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -166,7 +166,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </div>
             </div>
 
-            <div className="rounded-[12px] border border-line bg-white p-6">
+            <div className="rounded-full border border-line bg-white p-6">
               <h2 className="mb-4 text-[18px] font-semibold text-ink">Delivery address</h2>
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-5 w-5 text-muted" />
@@ -185,7 +185,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             </div>
 
             {order.trackingNumber ? (
-              <div className="rounded-[12px] border border-line bg-white p-6">
+              <div className="rounded-full border border-line bg-white p-6">
                 <h2 className="mb-4 text-[18px] font-semibold text-ink">Tracking</h2>
                 <div className="flex items-center gap-3">
                   <Truck className="h-5 w-5 text-muted" />
@@ -203,7 +203,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           </div>
 
           <div className="space-y-6">
-            <div className="rounded-[12px] border border-line bg-white p-6">
+            <div className="rounded-full border border-line bg-white p-6">
               <h2 className="mb-4 text-[18px] font-semibold text-ink">Order summary</h2>
               <dl className="space-y-3 text-sm">
                 <div className="flex justify-between">
@@ -260,7 +260,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </div>
             </div>
 
-            <div className="rounded-[12px] border border-line bg-white p-6">
+            <div className="rounded-full border border-line bg-white p-6">
               <h2 className="mb-4 text-[18px] font-semibold text-ink">Actions</h2>
               <OrderActions
                 orderId={order.id}

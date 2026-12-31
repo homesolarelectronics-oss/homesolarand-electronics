@@ -62,7 +62,7 @@ export function SortableProductGrid({ products }: { products: Product[] }) {
           id="search-sort"
           value={sort}
           onChange={(event) => setSort(event.target.value as SortKey)}
-          className="h-9 rounded-[6px] border border-line bg-white px-2.5 text-[12px] font-medium text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+          className="h-9 rounded-full border border-line bg-white px-2.5 text-[12px] font-medium text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
         >
           <option value="relevance">Relevance</option>
           <option value="price-asc">Price: low to high</option>

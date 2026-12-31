@@ -358,7 +358,7 @@ export default function ProductPhotoBoard({
   return (
     <div className="space-y-4">
       {/* How to shoot: white board, at least two angles. */}
-      <section className="rounded-[8px] border border-brand/25 bg-brand/5 px-4 py-3">
+      <section className="rounded-full border border-brand/25 bg-brand/5 px-4 py-3">
         <h2 className="text-[13px] font-bold text-ink">Shooting guide</h2>
         <p className="mt-1 text-[12px] leading-5 text-admin-muted">
           Place each product on a <span className="font-semibold text-ink">white board</span> (plain white background, no
@@ -443,7 +443,7 @@ export default function ProductPhotoBoard({
               setNoPrice("");
               syncUrl({ q: "", category: "", noImage: "", noPrice: "" });
             }}
-            className="inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3 text-[13px] text-ink hover:bg-tile"
+            className="inline-flex h-9 items-center rounded-full border border-admin-line bg-white px-3 text-[13px] text-ink hover:bg-tile"
           >
             Clear
           </button>
@@ -454,14 +454,14 @@ export default function ProductPhotoBoard({
       </div>
 
       {saved ? (
-        <p className="flex items-center gap-2 rounded-[8px] border border-success/30 bg-success/5 px-4 py-2.5 text-[13px] text-success" role="status">
+        <p className="flex items-center gap-2 rounded-full border border-success/30 bg-success/5 px-4 py-2.5 text-[13px] text-success" role="status">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           {saved.message}
         </p>
       ) : null}
 
       {/* One row per product: name, quick spec, upload/camera on the right. */}
-      <div className="overflow-hidden rounded-[8px] border border-admin-line bg-white">
+      <div className="overflow-hidden rounded-full border border-admin-line bg-white">
         {visible.length ? (
           <ul className="divide-y divide-admin-line">
             {visible.map((product) => {
@@ -472,7 +472,7 @@ export default function ProductPhotoBoard({
                   className="flex flex-wrap items-center gap-3 px-4 py-3 sm:flex-nowrap"
                   data-product={product.id}
                 >
-                  <span className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-[6px] border border-admin-line bg-tile">
+                  <span className="relative h-[52px] w-[52px] shrink-0 overflow-hidden rounded-full border border-admin-line bg-tile">
                     {product.imageUrl ? (
                       // A plain tag keeps legacy local/external image URLs
                       // out of the Cloudinary next/image loader's way.
@@ -508,7 +508,7 @@ export default function ProductPhotoBoard({
                             setEditingPriceValue(product.price == null ? "" : String(product.price));
                           }}
                           title="Edit price"
-                          className="p-1 rounded-[4px] text-admin-muted hover:text-ink hover:bg-tile disabled:opacity-50"
+                          className="p-1 rounded-full text-admin-muted hover:text-ink hover:bg-tile disabled:opacity-50"
                           aria-label={`Edit price for ${product.name}`}
                         >
                           <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
@@ -534,7 +534,7 @@ export default function ProductPhotoBoard({
                       type="button"
                       onClick={() => setViewingId(product.id)}
                       title={product.photoCount ? `View the ${product.photoCount} photo${product.photoCount === 1 ? "" : "s"}` : "No photos yet"}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                     >
                       <Eye className="h-3.5 w-3.5" />
                       View images{product.photoCount ? ` (${product.photoCount})` : ""}
@@ -559,7 +559,7 @@ export default function ProductPhotoBoard({
                       type="button"
                       disabled={busy}
                       onClick={() => fileInputs.current.get(product.id)?.click()}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-50"
                     >
                       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                       {busy ? "Uploading..." : "Upload image"}
@@ -568,7 +568,7 @@ export default function ProductPhotoBoard({
                       type="button"
                       disabled={busy || attaching}
                       onClick={() => openCamera(product)}
-                      className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-navy px-3 text-[12px] font-medium text-white hover:bg-navy-deep disabled:opacity-50"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-full bg-navy px-3 text-[12px] font-medium text-white hover:bg-navy-deep disabled:opacity-50"
                     >
                       <Camera className="h-3.5 w-3.5" />
                       Take a photo
@@ -600,7 +600,7 @@ export default function ProductPhotoBoard({
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/60" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(760px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[8px] border border-admin-line bg-white">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(760px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-admin-line bg-white">
             <div className="flex items-start justify-between gap-3 border-b border-admin-line px-5 py-4">
               <div>
                 <Dialog.Title className="text-[15px] font-semibold text-ink">
@@ -616,7 +616,7 @@ export default function ProductPhotoBoard({
                 <button
                   type="button"
                   aria-label="Close photos"
-                  className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink"
+                  className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -631,7 +631,7 @@ export default function ProductPhotoBoard({
                     return (
                       <li
                         key={photo.src}
-                        className="group relative overflow-hidden rounded-[6px] border border-admin-line bg-tile"
+                        className="group relative overflow-hidden rounded-full border border-admin-line bg-tile"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -659,7 +659,7 @@ export default function ProductPhotoBoard({
                               <button
                                 type="button"
                                 disabled={deletingUrl === photo.src}
-                                className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-danger/30 bg-white px-2.5 text-[12px] font-medium text-danger hover:bg-danger-pale disabled:opacity-50"
+                                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-danger/30 bg-white px-2.5 text-[12px] font-medium text-danger hover:bg-danger-pale disabled:opacity-50"
                               >
                                 {deletingUrl === photo.src ? (
                                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -693,7 +693,7 @@ export default function ProductPhotoBoard({
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/60" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(720px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[8px] border border-admin-line bg-white">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(720px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-admin-line bg-white">
             <div className="flex items-start justify-between gap-3 border-b border-admin-line px-5 py-4">
               <div>
                 <Dialog.Title className="text-[15px] font-semibold text-ink">
@@ -709,7 +709,7 @@ export default function ProductPhotoBoard({
                   type="button"
                   aria-label="Close camera"
                   onClick={closeCamera}
-                  className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink"
+                  className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -717,7 +717,7 @@ export default function ProductPhotoBoard({
             </div>
 
             <div className="bg-navy-deep p-3">
-              <div className="relative aspect-video overflow-hidden rounded-[6px] bg-black">
+              <div className="relative aspect-video overflow-hidden rounded-full bg-black">
                 <video
                   ref={videoRef}
                   autoPlay
@@ -765,7 +765,7 @@ export default function ProductPhotoBoard({
                   type="button"
                   onClick={() => void captureShot()}
                   disabled={!cameraReady || capturing || attaching || shots.length >= MAX_BATCH}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-50"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-50"
                 >
                   {capturing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
                   {capturing ? "Capturing..." : `Capture angle ${shots.length + 1}`}
@@ -778,7 +778,7 @@ export default function ProductPhotoBoard({
                     window.setTimeout(() => fileInputs.current.get(id)?.click(), 60);
                   }}
                   disabled={attaching}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-4 text-[13px] font-medium text-ink hover:bg-tile disabled:opacity-50"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-4 text-[13px] font-medium text-ink hover:bg-tile disabled:opacity-50"
                 >
                   <Upload className="h-4 w-4" />
                   Upload instead
@@ -787,7 +787,7 @@ export default function ProductPhotoBoard({
                   type="button"
                   onClick={() => void attachShots()}
                   disabled={!shots.length || attaching || capturing}
-                  className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-brand/40 bg-brand/10 px-4 text-[13px] font-semibold text-brand-deep hover:bg-brand/15 disabled:opacity-50"
+                  className="ml-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 px-4 text-[13px] font-semibold text-brand-deep hover:bg-brand/15 disabled:opacity-50"
                 >
                   {attaching ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   {attaching ? "Saving..." : shots.length ? `Save ${shots.length} photo${shots.length === 1 ? "" : "s"}` : "Capture a photo first"}
@@ -797,14 +797,14 @@ export default function ProductPhotoBoard({
               {shots.length ? (
                 <ul className="flex flex-wrap gap-2">
                   {shots.map((shot, index) => (
-                    <li key={shot.preview} className="relative h-[64px] w-[80px] overflow-hidden rounded-[6px] border border-admin-line">
+                    <li key={shot.preview} className="relative h-[64px] w-[80px] overflow-hidden rounded-full border border-admin-line">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={shot.preview} alt={`Angle ${index + 1}`} className="h-full w-full object-cover" />
                       <button
                         type="button"
                         aria-label={`Remove angle ${index + 1}`}
                         onClick={() => removeShot(shot)}
-                        className="absolute right-0.5 top-0.5 rounded-[4px] bg-navy-deep/70 p-0.5 text-white hover:bg-navy-deep"
+                        className="absolute right-0.5 top-0.5 rounded-full bg-navy-deep/70 p-0.5 text-white hover:bg-navy-deep"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -834,7 +834,7 @@ export default function ProductPhotoBoard({
       >
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/60" />
-          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(400px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[8px] border border-admin-line bg-white">
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-[101] w-[min(400px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border border-admin-line bg-white">
             <div className="flex items-start justify-between gap-3 border-b border-admin-line px-5 py-4">
               <div>
                 <Dialog.Title className="text-[15px] font-semibold text-ink">Edit Price</Dialog.Title>
@@ -843,7 +843,7 @@ export default function ProductPhotoBoard({
                 </Dialog.Description>
               </div>
               <Dialog.Close asChild>
-                <button type="button" aria-label="Close" className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink">
+                <button type="button" aria-label="Close" className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink">
                   <X className="h-4 w-4" />
                 </button>
               </Dialog.Close>
@@ -870,7 +870,7 @@ export default function ProductPhotoBoard({
                 <Dialog.Close asChild>
                   <button
                     type="button"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-4 text-[13px] font-medium text-ink hover:bg-tile"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-4 text-[13px] font-medium text-ink hover:bg-tile"
                   >
                     Cancel
                   </button>
@@ -912,7 +912,7 @@ export default function ProductPhotoBoard({
                       setSavingPrice(false);
                     }
                   }}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-brand/40 bg-brand/10 px-4 text-[13px] font-semibold text-brand-deep hover:bg-brand/15 disabled:opacity-50"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 px-4 text-[13px] font-semibold text-brand-deep hover:bg-brand/15 disabled:opacity-50"
                 >
                   {savingPrice ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                   {savingPrice ? "Saving..." : "Save Price"}

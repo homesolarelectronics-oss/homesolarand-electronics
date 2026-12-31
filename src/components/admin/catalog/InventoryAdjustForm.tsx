@@ -144,7 +144,7 @@ export function InventoryAdjustForm({
         </Field>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[6px] bg-tile px-3 py-2.5">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-full bg-tile px-3 py-2.5">
         <div className="text-[12px] text-admin-muted">
           <span className="font-medium text-ink">{productName}</span>
           {selected ? ` · ${selected.label}` : ""} · current stock {current}
@@ -167,7 +167,7 @@ export function InventoryAdjustForm({
           type="button"
           onClick={submit}
           disabled={pending || projected < 0 || delta === 0}
-          className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-50"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-50"
         >
           {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
           Apply adjustment

@@ -35,7 +35,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
             title="Contact details"
             description="The address, phone, email and social icons shown in the footer come from Contact and social settings."
           >
-            <div className="rounded-[6px] border border-admin-line bg-tile px-3 py-2 text-[12px] leading-6 text-admin-muted">
+            <div className="rounded-full border border-admin-line bg-tile px-3 py-2 text-[12px] leading-6 text-admin-muted">
               <p>{value.address || "No address set"}</p>
               <p>{value.phone || "No phone set"}</p>
               <p>{value.email || "No email set"}</p>
@@ -45,7 +45,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
             </div>
             <Link
               href="/admin/settings/contact"
-              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               Edit contact and social details
               <ExternalLink className="h-3 w-3" />
@@ -60,7 +60,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
                 <button
                   type="button"
                   onClick={() => setValue({ ...value, columns: [...value.columns, { title: "", links: [] }] })}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Add column
@@ -70,7 +70,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
           >
             <div className="space-y-3">
               {value.columns.map((column, index) => (
-                <div key={index} className="rounded-[6px] border border-admin-line p-3">
+                <div key={index} className="rounded-full border border-admin-line p-3">
                   <div className="flex items-end gap-2">
                     <Field
                       label={`Column ${index + 1} title`}
@@ -95,7 +95,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
                           setValue({ ...value, columns: next });
                         }}
                         disabled={index === 0}
-                        className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
+                        className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
                         aria-label={`Move column ${index + 1} up`}
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
@@ -109,7 +109,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
                           setValue({ ...value, columns: next });
                         }}
                         disabled={index === value.columns.length - 1}
-                        className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
+                        className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
                         aria-label={`Move column ${index + 1} down`}
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
@@ -117,7 +117,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
                       <button
                         type="button"
                         onClick={() => setValue({ ...value, columns: value.columns.filter((_, position) => position !== index) })}
-                        className="rounded-[4px] p-1 text-admin-muted hover:bg-danger-pale hover:text-danger"
+                        className="rounded-full p-1 text-admin-muted hover:bg-danger-pale hover:text-danger"
                         aria-label={`Remove column ${index + 1}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -149,7 +149,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
                               links: column.links.filter((_, position) => position !== linkIndex),
                             })
                           }
-                          className="flex h-8 w-8 items-center justify-center rounded-[4px] text-admin-muted hover:bg-danger-pale hover:text-danger"
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-admin-muted hover:bg-danger-pale hover:text-danger"
                           aria-label={`Remove column ${index + 1} link ${linkIndex + 1}`}
                         >
                           <Trash2 className="h-3 w-3" />
@@ -160,7 +160,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
                       <button
                         type="button"
                         onClick={() => updateColumn(index, { links: [...column.links, { label: "", href: "/" }] })}
-                        className="inline-flex h-7 items-center gap-1 rounded-[4px] px-2 text-[11px] font-medium text-brand-deep hover:bg-brand-pale"
+                        className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-[11px] font-medium text-brand-deep hover:bg-brand-pale"
                       >
                         <Plus className="h-3 w-3" />
                         Add link
@@ -170,7 +170,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
                 </div>
               ))}
               {!value.columns.length ? (
-                <p className="rounded-[6px] border border-dashed border-admin-line px-3 py-4 text-center text-[12px] text-admin-muted">
+                <p className="rounded-full border border-dashed border-admin-line px-3 py-4 text-center text-[12px] text-admin-muted">
                   No link columns. Only the contact block, Instagram card and copyright will show.
                 </p>
               ) : null}
@@ -223,7 +223,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
         </div>
 
         <aside className="h-fit space-y-3 xl:sticky xl:top-[84px]">
-          <div className="rounded-[8px] bg-navy p-5 text-white">
+          <div className="rounded-full bg-navy p-5 text-white">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">Footer preview</p>
             <p className="mt-3 text-[12px] leading-5 text-white/75">{value.address}</p>
             <p className="text-[12px] text-white/75">{value.phone}</p>
@@ -246,7 +246,7 @@ export function FooterManager({ initial }: { initial: SiteContentData["footer"] 
             href="/"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+            className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
           >
             Preview footer on site
             <ExternalLink className="h-3 w-3" />

@@ -28,7 +28,7 @@ export function NotificationSettingsForm({ initial }: { initial: NotificationSet
       >
         <div className="space-y-4">
           {events.map((event) => (
-            <div key={event.key} className="rounded-[6px] border border-admin-line p-4">
+            <div key={event.key} className="rounded-full border border-admin-line p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h3 className="text-[13px] font-semibold text-ink">{event.title}</h3>

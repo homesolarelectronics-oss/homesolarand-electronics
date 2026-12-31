@@ -56,13 +56,13 @@ type SummaryCard = {
 };
 
 const selectClass =
-  "h-9 rounded-[6px] border border-admin-line bg-white px-2 text-[12px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15";
+  "h-9 rounded-full border border-admin-line bg-white px-2 text-[12px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15";
 
 const secondaryButtonClass =
-  "inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[13px] font-medium text-ink transition-colors hover:bg-tile disabled:opacity-60";
+  "inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[13px] font-medium text-ink transition-colors hover:bg-tile disabled:opacity-60";
 
 const bulkButtonClass =
-  "inline-flex h-8 items-center gap-1 rounded-[5px] border border-admin-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-tile disabled:opacity-50";
+  "inline-flex h-8 items-center gap-1 rounded-full border border-admin-line bg-white px-2.5 text-[12px] font-medium text-ink transition-colors hover:bg-tile disabled:opacity-50";
 
 const thClass =
   "border-b border-r border-admin-line bg-tile px-2 py-2 font-semibold last:border-r-0";
@@ -386,7 +386,7 @@ export function StockRegister({
     <div className="space-y-5">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {summaryCards.map((card) => (
-          <div key={card.label} className="rounded-[8px] border border-admin-line bg-white p-4">
+          <div key={card.label} className="rounded-full border border-admin-line bg-white p-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-admin-muted">
               {card.label}
             </p>
@@ -406,12 +406,12 @@ export function StockRegister({
         ))}
       </div>
 
-      <section className="overflow-hidden rounded-[8px] border border-admin-line bg-white">
+      <section className="overflow-hidden rounded-full border border-admin-line bg-white">
         <div className="flex flex-wrap items-center gap-2 border-b border-admin-line p-3">
           <button
             type="button"
             onClick={addNewRow}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-brand px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-brand-deep"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-3.5 text-[13px] font-medium text-white transition-colors hover:bg-brand-deep"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Add item
@@ -465,7 +465,7 @@ export function StockRegister({
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search name, SKU, supplier, location…"
               aria-label="Search stock items"
-              className="h-9 w-full rounded-[6px] border border-admin-line bg-white pl-8 pr-2 text-[12px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+              className="h-9 w-full rounded-full border border-admin-line bg-white pl-8 pr-2 text-[12px] text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
             />
           </div>
           <select
@@ -507,7 +507,7 @@ export function StockRegister({
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex h-9 items-center gap-1 rounded-[6px] px-2 text-[12px] font-medium text-brand-deep hover:bg-brand-pale"
+              className="inline-flex h-9 items-center gap-1 rounded-full px-2 text-[12px] font-medium text-brand-deep hover:bg-brand-pale"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
               Clear filters
@@ -704,7 +704,7 @@ export function StockRegister({
                         <button
                           type="button"
                           onClick={addNewRow}
-                          className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-brand px-3.5 text-[13px] font-medium text-white hover:bg-brand-deep"
+                          className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-brand px-3.5 text-[13px] font-medium text-white hover:bg-brand-deep"
                         >
                           <Plus className="h-4 w-4" aria-hidden="true" />
                           Add item
@@ -721,7 +721,7 @@ export function StockRegister({
                         <button
                           type="button"
                           onClick={clearFilters}
-                          className="mt-3 inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
+                          className="mt-3 inline-flex h-9 items-center rounded-full border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
                         >
                           Clear filters
                         </button>
@@ -743,7 +743,7 @@ export function StockRegister({
         </div>
       </section>
 
-      <section className="overflow-hidden rounded-[8px] border border-admin-line bg-white">
+      <section className="overflow-hidden rounded-full border border-admin-line bg-white">
         <button
           type="button"
           onClick={() => setReportOpen((value) => !value)}

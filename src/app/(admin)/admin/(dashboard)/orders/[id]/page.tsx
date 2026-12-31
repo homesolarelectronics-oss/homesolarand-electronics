@@ -127,7 +127,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               href={`/admin/orders/${order._id}/print?document=invoice`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               <Printer className="h-3.5 w-3.5" />
               Invoice
@@ -136,7 +136,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               href={`/admin/orders/${order._id}/print?document=packing-slip`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               <Package className="h-3.5 w-3.5" />
               Packing slip
@@ -148,12 +148,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
           <div className="min-w-0 space-y-4">
             {followUp ? (
-              <div className="rounded-[8px] border border-warning/30 bg-warning-pale px-4 py-3 text-[12px] text-warning">
+              <div className="rounded-full border border-warning/30 bg-warning-pale px-4 py-3 text-[12px] text-warning">
                 This order is still waiting for first contact. Open the customer chat below.
               </div>
             ) : null}
 
-            <section className="rounded-[8px] border border-admin-line bg-white p-5">
+            <section className="rounded-full border border-admin-line bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-[16px] font-semibold text-ink">Customer</h2>
@@ -191,7 +191,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </dl>
             </section>
 
-            <section className="rounded-[8px] border border-admin-line bg-white">
+            <section className="rounded-full border border-admin-line bg-white">
               <div className="flex items-center justify-between border-b border-admin-line px-4 py-3">
                 <h2 className="text-[14px] font-semibold text-ink">Order items</h2>
                 <span className="text-[11px] text-admin-muted">
@@ -247,7 +247,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </ul>
             </section>
 
-            <section className="rounded-[8px] border border-admin-line bg-white p-5">
+            <section className="rounded-full border border-admin-line bg-white p-5">
               <h2 className="text-[14px] font-semibold text-ink">Pricing breakdown</h2>
               <dl className="mt-4 space-y-2 text-[13px]">
                 <div className="flex justify-between gap-4">
@@ -301,7 +301,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               ) : null}
             </section>
 
-            <section className="rounded-[8px] border border-admin-line bg-white p-5">
+            <section className="rounded-full border border-admin-line bg-white p-5">
               <h2 className="text-[14px] font-semibold text-ink">Delivery address</h2>
               <address className="mt-3 flex items-start gap-2 not-italic text-[13px] leading-6 text-ink">
                 <Truck className="mt-0.5 h-4 w-4 shrink-0 text-admin-muted" />
@@ -326,7 +326,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </address>
             </section>
 
-            <section className="rounded-[8px] border border-admin-line bg-white p-5">
+            <section className="rounded-full border border-admin-line bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-[14px] font-semibold text-ink">WhatsApp handoff</h2>
@@ -344,19 +344,19 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                     href={confirmationHref}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     Open sent message
                   </a>
                 ) : null}
               </div>
-              <pre className="mt-3 max-h-[260px] overflow-auto whitespace-pre-wrap rounded-[6px] bg-tile p-3 text-[12px] leading-5 text-ink">
+              <pre className="mt-3 max-h-[260px] overflow-auto whitespace-pre-wrap rounded-full bg-tile p-3 text-[12px] leading-5 text-ink">
                 {order.whatsapp.message || "No message saved."}
               </pre>
             </section>
 
-            <section className="rounded-[8px] border border-admin-line bg-white p-5">
+            <section className="rounded-full border border-admin-line bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-[14px] font-semibold text-ink">Invoice and delivery code</h2>
@@ -379,7 +379,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                 />
               </div>
               {order.deliveryMismatch ? (
-                <p className="mt-3 rounded-[6px] border border-warning/30 bg-warning-pale px-3 py-2 text-[12px] text-warning">
+                <p className="mt-3 rounded-full border border-warning/30 bg-warning-pale px-3 py-2 text-[12px] text-warning">
                   The amount collected at delivery does not match the order total. Review the proof below.
                 </p>
               ) : null}
@@ -400,7 +400,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             </section>
 
             {order.status === "delivered" || order.deliveryProof ? (
-              <section className="rounded-[8px] border border-admin-line bg-white p-5">
+              <section className="rounded-full border border-admin-line bg-white p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h2 className="text-[14px] font-semibold text-ink">Delivery proof</h2>
@@ -455,7 +455,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </section>
             ) : null}
 
-            <section className="rounded-[8px] border border-admin-line bg-white p-5">
+            <section className="rounded-full border border-admin-line bg-white p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-[14px] font-semibold text-ink">WhatsApp messages</h2>
@@ -513,7 +513,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               )}
             </section>
 
-            <section className="rounded-[8px] border border-admin-line bg-white p-5">
+            <section className="rounded-full border border-admin-line bg-white p-5">
               <h2 className="text-[14px] font-semibold text-ink">Status timeline</h2>
               <div className="mt-4">
                 <OrderTimeline
@@ -539,7 +539,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             />
 
             {order.courier || order.trackingNumber ? (
-              <div className="rounded-[8px] border border-admin-line bg-white p-4">
+              <div className="rounded-full border border-admin-line bg-white p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">
                   Tracking
                 </p>
@@ -557,7 +557,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             ) : null}
 
             {customer && customerOrders.length ? (
-              <div className="rounded-[8px] border border-admin-line bg-white p-4">
+              <div className="rounded-full border border-admin-line bg-white p-4">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">
                   Customer history
                 </p>
@@ -587,7 +587,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               </div>
             ) : null}
 
-            <div className="rounded-[8px] border border-admin-line bg-white p-4">
+            <div className="rounded-full border border-admin-line bg-white p-4">
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">
                 Customer confirmation
               </p>
@@ -604,7 +604,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
             <Link
               href="/admin/orders"
-              className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-9 w-full items-center justify-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               Back to orders
             </Link>

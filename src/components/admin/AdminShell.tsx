@@ -216,7 +216,7 @@ export function AdminShell({
                         href={item.href}
                         title={collapsed ? item.label : undefined}
                         aria-current={active ? "page" : undefined}
-                        className={`flex items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-[13px] transition-colors ${
+                        className={`flex items-center gap-2.5 rounded-full px-2.5 py-2 text-[13px] transition-colors ${
                           active ? "bg-white/12 font-medium text-white" : "text-white/70 hover:bg-white/8 hover:text-white"
                         }`}
                       >
@@ -264,7 +264,7 @@ export function AdminShell({
           <button
             type="button"
             onClick={() => setCollapsed((current) => !current)}
-            className="flex w-full items-center justify-center gap-2 rounded-[6px] px-2 py-2 text-[12px] text-white/60 hover:bg-white/8 hover:text-white"
+            className="flex w-full items-center justify-center gap-2 rounded-full px-2 py-2 text-[12px] text-white/60 hover:bg-white/8 hover:text-white"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
@@ -298,7 +298,7 @@ export function AdminShell({
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className="rounded-[5px] p-1.5 text-ink hover:bg-tile lg:hidden"
+            className="rounded-full p-1.5 text-ink hover:bg-tile lg:hidden"
             aria-label="Open navigation"
           >
             <MenuToggleIcon open={drawerOpen} />
@@ -307,7 +307,7 @@ export function AdminShell({
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="flex h-9 min-w-0 flex-1 max-w-[420px] items-center gap-2 rounded-[6px] border border-admin-line bg-tile px-3 text-left text-[12px] text-admin-muted hover:border-brand/40"
+              className="flex h-9 min-w-0 flex-1 max-w-[420px] items-center gap-2 rounded-full border border-admin-line bg-tile px-3 text-left text-[12px] text-admin-muted hover:border-brand/40"
             >
               <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">Search orders, products, customers</span>
@@ -323,7 +323,7 @@ export function AdminShell({
                 href="/"
                 target="_blank"
                 rel="noreferrer"
-                className="hidden h-9 items-center gap-1.5 rounded-[6px] border border-admin-line px-3 text-[12px] font-medium text-ink hover:bg-tile sm:inline-flex"
+                className="hidden h-9 items-center gap-1.5 rounded-full border border-admin-line px-3 text-[12px] font-medium text-ink hover:bg-tile sm:inline-flex"
               >
                 <Store className="h-3.5 w-3.5" />
                 View site
@@ -334,7 +334,7 @@ export function AdminShell({
                 <button
                   type="button"
                   onClick={() => (notificationOpen ? setNotificationOpen(false) : loadNotifications())}
-                  className="relative flex h-9 w-9 items-center justify-center rounded-[6px] text-ink hover:bg-tile"
+                  className="relative flex h-9 w-9 items-center justify-center rounded-full text-ink hover:bg-tile"
                   aria-label="Notifications"
                   aria-expanded={notificationOpen}
                 >
@@ -346,7 +346,7 @@ export function AdminShell({
                   ) : null}
                 </button>
                 {notificationOpen ? (
-                  <div className="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-32px))] rounded-[8px] border border-admin-line bg-white shadow-[0_16px_40px_rgba(16,24,40,0.14)]">
+                  <div className="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-32px))] rounded-full border border-admin-line bg-white shadow-[0_16px_40px_rgba(16,24,40,0.14)]">
                     <div className="flex items-center justify-between border-b border-admin-line px-3 py-2.5">
                       <span className="text-[13px] font-semibold text-ink">Notifications</span>
                       <button
@@ -383,7 +383,7 @@ export function AdminShell({
               <DropdownMenu.Trigger asChild>
                 <button
                   type="button"
-                  className="flex h-9 items-center gap-2 rounded-[6px] px-1.5 text-left hover:bg-tile"
+                  className="flex h-9 items-center gap-2 rounded-full px-1.5 text-left hover:bg-tile"
                   aria-label="User menu"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-navy text-[11px] font-semibold text-white">
@@ -399,7 +399,7 @@ export function AdminShell({
                 <DropdownMenu.Content
                   align="end"
                   sideOffset={6}
-                  className="z-[80] w-56 rounded-[6px] border border-admin-line bg-white p-1 shadow-[0_12px_32px_rgba(16,24,40,0.12)]"
+                  className="z-[80] w-56 rounded-full border border-admin-line bg-white p-1 shadow-[0_12px_32px_rgba(16,24,40,0.12)]"
                 >
                   <div className="px-2 py-2">
                     <p className="truncate text-[12px] font-medium text-ink">{session.email}</p>
@@ -408,13 +408,13 @@ export function AdminShell({
                   <DropdownMenu.Separator className="my-1 h-px bg-admin-line" />
                   {!restricted ? (
                     <DropdownMenu.Item asChild>
-                      <Link href="/admin/profile" className="block rounded-[4px] px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile">
+                      <Link href="/admin/profile" className="block rounded-full px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile">
                         Profile
                       </Link>
                     </DropdownMenu.Item>
                   ) : null}
                   <DropdownMenu.Item asChild>
-                    <Link href="/admin/change-password" className="block rounded-[4px] px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile">
+                    <Link href="/admin/change-password" className="block rounded-full px-2 py-1.5 text-[12px] text-ink outline-none data-[highlighted]:bg-tile">
                       Security
                     </Link>
                   </DropdownMenu.Item>
@@ -426,7 +426,7 @@ export function AdminShell({
                         router.refresh();
                       });
                     }}
-                    className="flex cursor-pointer items-center gap-2 rounded-[4px] px-2 py-1.5 text-[12px] text-danger outline-none data-[highlighted]:bg-danger-pale"
+                    className="flex cursor-pointer items-center gap-2 rounded-full px-2 py-1.5 text-[12px] text-danger outline-none data-[highlighted]:bg-danger-pale"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Sign out
@@ -444,7 +444,7 @@ export function AdminShell({
         <Dialog.Root open={paletteOpen} onOpenChange={setPaletteOpen}>
           <Dialog.Portal>
             <Dialog.Overlay className="fixed inset-0 z-[100] bg-navy-deep/45" />
-            <Dialog.Content className="fixed left-1/2 top-[12vh] z-[101] w-[min(620px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-[8px] border border-admin-line bg-white shadow-[0_24px_60px_rgba(16,24,40,0.2)]">
+            <Dialog.Content className="fixed left-1/2 top-[12vh] z-[101] w-[min(620px,calc(100vw-32px))] -translate-x-1/2 overflow-hidden rounded-full border border-admin-line bg-white shadow-[0_24px_60px_rgba(16,24,40,0.2)]">
               <Dialog.Title className="sr-only">Global search</Dialog.Title>
               <div className="flex items-center gap-2 border-b border-admin-line px-4">
                 <Search className="h-4 w-4 text-admin-muted" aria-hidden="true" />
@@ -477,7 +477,7 @@ export function AdminShell({
                           key={item.id}
                           href={item.href}
                           onClick={() => setPaletteOpen(false)}
-                          className="block rounded-[5px] px-2 py-2 hover:bg-tile"
+                          className="block rounded-full px-2 py-2 hover:bg-tile"
                         >
                           <span className="block text-[13px] font-medium text-ink">{item.label}</span>
                           <span className="block text-[11px] text-admin-muted">{item.sub}</span>

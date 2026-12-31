@@ -20,7 +20,7 @@ export function PromoStrip({
         collapsed ? "h-0 opacity-0" : "h-8 opacity-100 lg:h-9"
       }`}
     >
-      <div className="relative h-8 overflow-hidden bg-[linear-gradient(90deg,#0b1f3a_0%,#1d4ed8_58%,#0b1f3a_100%)] text-white lg:h-9">
+      <div className="relative h-8 overflow-hidden bg-[#111111] text-[#faf8f4] lg:h-9">
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 right-0 hidden w-[22%] bg-[linear-gradient(115deg,transparent_0%,rgba(245,158,11,0.42)_48%,rgba(245,158,11,0.16)_100%)] lg:block"

@@ -44,7 +44,7 @@ export function TrustSection({
 
         {items.length > 0 ? (
           <div
-            className={`mt-9 grid grid-cols-1 gap-6 sm:mt-11 sm:gap-7 lg:mt-12 lg:gap-0 lg:divide-x lg:divide-[#e1e1e1] xl:mt-14 ${gridClass}`}
+            className={`mt-9 grid grid-cols-1 gap-6 sm:mt-11 sm:gap-7 lg:mt-12 lg:gap-0 lg:divide-x lg:divide-[#e6e4e1] xl:mt-14 ${gridClass}`}
           >
             {items.map((badge, index) => (
               <div
@@ -57,10 +57,10 @@ export function TrustSection({
                   <TrustBadgeIcon name={badge.icon} />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-[17px]! font-bold! leading-[1.2]! tracking-[-0.01em]! text-[#111827] sm:text-[18px]! lg:text-[20px]! xl:text-[22px]!">
+                  <h3 className="text-[17px]! font-bold! leading-[1.2]! tracking-[-0.01em]! text-[#1a1a1a] sm:text-[18px]! lg:text-[20px]! xl:text-[22px]!">
                     {badge.title}
                   </h3>
-                  <p className="mt-1 text-[13.5px]! leading-[1.4]! text-[#4b5563] sm:text-[14px]! lg:text-[14px]! lg:mt-1.5 xl:text-[15px]! 2xl:text-[15.5px]!">
+                  <p className="mt-1 text-[13.5px]! leading-[1.4]! text-[#5c5c5c] sm:text-[14px]! lg:text-[14px]! lg:mt-1.5 xl:text-[15px]! 2xl:text-[15.5px]!">
                     {badge.subtitle}
                   </p>
                 </div>
@@ -84,15 +84,15 @@ function VerifiedCheckIcon() {
     <svg viewBox="0 0 64 64" className="h-full w-full overflow-visible" aria-hidden="true">
       <defs>
         <linearGradient id="trust-check-fill" x1="10" y1="20" x2="48" y2="52" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ff9a55" />
-          <stop offset="0.48" stopColor="#ff6737" />
-          <stop offset="1" stopColor="#ff3f2c" />
+          <stop offset="0" stopColor="#ff6b1a" />
+          <stop offset="0.48" stopColor="#ff6b1a" />
+          <stop offset="1" stopColor="#e85d10" />
         </linearGradient>
       </defs>
       <path
         d="M10 25.5 20.5 17l9.5 12L49 4l9.5 8.5L30 52.5 20.5 42.5Z"
         transform="translate(3.5 3)"
-        fill="#ffd9ce"
+        fill="#fff1ea"
       />
       <path
         d="M10 25.5 20.5 17l9.5 12L49 4l9.5 8.5L30 52.5 20.5 42.5Z"
@@ -107,13 +107,13 @@ function ProtectionIcon() {
     <svg viewBox="0 0 64 64" className="h-full w-full overflow-visible" aria-hidden="true">
       <defs>
         <linearGradient id="trust-shield-fill" x1="18" y1="8" x2="43" y2="56" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffe27a" />
-          <stop offset="0.48" stopColor="#fac23b" />
-          <stop offset="1" stopColor="#e89c14" />
+          <stop offset="0" stopColor="#ffd7c2" />
+          <stop offset="0.48" stopColor="#ff6b1a" />
+          <stop offset="1" stopColor="#e85d10" />
         </linearGradient>
         <linearGradient id="trust-shield-side" x1="30" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f2b024" />
-          <stop offset="1" stopColor="#cf860b" />
+          <stop offset="0" stopColor="#ff6b1a" />
+          <stop offset="1" stopColor="#c65310" />
         </linearGradient>
       </defs>
       <path
@@ -150,40 +150,40 @@ function GiftBoxIcon() {
     <svg viewBox="0 0 64 64" className="h-full w-full overflow-visible" aria-hidden="true">
       <defs>
         <linearGradient id="trust-gift-top" x1="8" y1="15" x2="53" y2="32" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#faeccf" />
-          <stop offset="1" stopColor="#f1dcb6" />
+          <stop offset="0" stopColor="#faf8f4" />
+          <stop offset="1" stopColor="#f2f2f0" />
         </linearGradient>
         <linearGradient id="trust-gift-left" x1="8" y1="27" x2="32" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f0d4ab" />
-          <stop offset="1" stopColor="#e6c191" />
+          <stop offset="0" stopColor="#e6e4e1" />
+          <stop offset="1" stopColor="#d8d4cf" />
         </linearGradient>
         <linearGradient id="trust-gift-right" x1="36" y1="28" x2="56" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#e4bf90" />
-          <stop offset="1" stopColor="#d7aa76" />
+          <stop offset="0" stopColor="#d8d4cf" />
+          <stop offset="1" stopColor="#b7b2ab" />
         </linearGradient>
         <linearGradient id="trust-gift-bow" x1="17" y1="8" x2="49" y2="22" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ff9a48" />
-          <stop offset="0.5" stopColor="#f46a20" />
-          <stop offset="1" stopColor="#e54d13" />
+          <stop offset="0" stopColor="#ff6b1a" />
+          <stop offset="0.5" stopColor="#ff6b1a" />
+          <stop offset="1" stopColor="#e85d10" />
         </linearGradient>
       </defs>
-      <ellipse cx="33" cy="56" rx="23" ry="3.4" fill="#0b1f3a" opacity=".08" />
+      <ellipse cx="33" cy="56" rx="23" ry="3.4" fill="#111111" opacity=".08" />
       <path d="M7 24 30 14l27 9-24 10Z" fill="url(#trust-gift-top)" />
       <path d="M7 24 33 33v21L7 43Z" fill="url(#trust-gift-left)" />
       <path d="M33 33 57 23v20L33 54Z" fill="url(#trust-gift-right)" />
       {/* Ribbon across the top face */}
-      <path d="m19.5 16.1 26.5 9-2 5-26.5-9Z" fill="#ef671d" />
-      <path d="m18.8 25.7 23.5-10 2.4 5.6-23.5 10Z" fill="#e25815" />
+      <path d="m19.5 16.1 26.5 9-2 5-26.5-9Z" fill="#ff6b1a" />
+      <path d="m18.8 25.7 23.5-10 2.4 5.6-23.5 10Z" fill="#e85d10" />
       {/* Ribbon down the front faces */}
-      <path d="m18 28.6 7 2.5v20.7l-7-2.6Z" fill="#e9611a" />
-      <path d="m40.8 30 6.2-2.4v20.2l-6.2 2.5Z" fill="#d95114" />
+      <path d="m18 28.6 7 2.5v20.7l-7-2.6Z" fill="#ff6b1a" />
+      <path d="m40.8 30 6.2-2.4v20.2l-6.2 2.5Z" fill="#c65310" />
       {/* Bow */}
       <path d="M32 17.2C25.4 8.2 15.6 7 15.6 13c0 4.8 8.9 6.6 16.4 5.6Z" fill="url(#trust-gift-bow)" />
       <path d="M32.6 17.2C39.2 8.2 49 7 49 13c0 4.8-8.9 6.6-16.4 5.6Z" fill="url(#trust-gift-bow)" />
-      <path d="M31.8 17.2c-5.4-4-11.2-4.7-13.2-2 3.4 2.8 8.5 3.7 13.2 3.1Z" fill="#c9440f" opacity=".55" />
-      <path d="M32.8 17.2c5.4-4 11.2-4.7 13.2-2-3.4 2.8-8.5 3.7-13.2 3.1Z" fill="#c9440f" opacity=".5" />
-      <rect x="29.2" y="14.7" width="7.4" height="7" rx="2.6" fill="#f06a1e" />
-      <rect x="30.4" y="15.7" width="3" height="2.4" rx="1.2" fill="#ffb16c" opacity=".75" />
+      <path d="M31.8 17.2c-5.4-4-11.2-4.7-13.2-2 3.4 2.8 8.5 3.7 13.2 3.1Z" fill="#e85d10" opacity=".55" />
+      <path d="M32.8 17.2c5.4-4 11.2-4.7 13.2-2-3.4 2.8-8.5 3.7-13.2 3.1Z" fill="#e85d10" opacity=".5" />
+      <rect x="29.2" y="14.7" width="7.4" height="7" rx="2.6" fill="#ff6b1a" />
+      <rect x="30.4" y="15.7" width="3" height="2.4" rx="1.2" fill="#ff6b1a" opacity=".75" />
     </svg>
   );
 }

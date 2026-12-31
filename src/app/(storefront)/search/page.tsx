@@ -107,7 +107,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
           {query ? `Results for "${query}"` : "Shop all products"}
         </h1>
         <form action="/search" method="get" className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <label className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-[5px] bg-tile px-5">
+          <label className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full bg-tile px-5">
             <Search className="h-4 w-4 shrink-0 text-muted" />
             <input
               type="search"
@@ -119,7 +119,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
           </label>
           <button
             type="submit"
-            className="inline-flex h-12 w-full shrink-0 items-center justify-center rounded-[5px] bg-amber px-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:bg-amber-deep sm:w-auto"
+            className="inline-flex h-12 w-full shrink-0 items-center justify-center rounded-full bg-amber px-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-navy transition-colors hover:bg-amber-deep sm:w-auto"
           >
             Search
           </button>
@@ -158,7 +158,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
           </p>
           <Link
             href={hasFilters ? clearFiltersHref : "/search"}
-            className="mt-6 inline-flex h-10 items-center rounded-[5px] bg-navy px-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-white"
+            className="mt-6 inline-flex h-10 items-center rounded-full bg-navy px-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-white"
           >
             {hasFilters ? "Clear filters" : "View all products"}
           </Link>
@@ -172,7 +172,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
                 <Link
                   key={category.slug}
                   href={`/search?category=${encodeURIComponent(category.slug)}`}
-                  className="inline-flex h-9 items-center rounded-[5px] border border-line bg-white px-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-navy hover:text-navy"
+                  className="inline-flex h-9 items-center rounded-full border border-line bg-white px-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-navy hover:text-navy"
                 >
                   {category.name} · {category.productCount}
                 </Link>

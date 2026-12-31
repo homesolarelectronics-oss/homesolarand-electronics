@@ -11,7 +11,7 @@ export function IndexNowButton({ enabled, configured }: { enabled: boolean; conf
   const disabled = pending || !enabled || !configured;
 
   return (
-    <div className="rounded-[8px] border border-admin-line bg-white p-4">
+    <div className="rounded-full border border-admin-line bg-white p-4">
       <p className="text-[12px] font-semibold text-ink">IndexNow</p>
       <p className="mt-1 text-[11px] leading-5 text-admin-muted">
         {!enabled
@@ -33,7 +33,7 @@ export function IndexNowButton({ enabled, configured }: { enabled: boolean; conf
             }
           })
         }
-        className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[11px] font-medium text-ink hover:bg-tile disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[11px] font-medium text-ink hover:bg-tile disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Send className="h-3 w-3" />
         {pending ? "Submitting…" : "Submit URLs"}

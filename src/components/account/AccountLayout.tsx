@@ -58,7 +58,7 @@ export function AccountLayout({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center gap-3 rounded-[8px] px-3 py-2.5 text-lg font-bold transition-colors ${
+                    className={`flex items-center gap-3 rounded-full px-3 py-2.5 text-lg font-bold transition-colors ${
                       isActive
                         ? "bg-navy/10 text-navy"
                         : "text-ink hover:bg-tile"
@@ -74,7 +74,7 @@ export function AccountLayout({ children }: { children: React.ReactNode }) {
             <form action="/api/auth/logout" method="POST">
               <button
                 type="submit"
-                className="w-full flex items-center justify-center gap-2 rounded-[8px] border border-danger/30 bg-danger-pale px-3 py-2.5 text-sm font-medium text-danger hover:bg-danger/10 transition-colors"
+                className="w-full flex items-center justify-center gap-2 rounded-full border border-danger/30 bg-danger-pale px-3 py-2.5 text-sm font-medium text-danger hover:bg-danger/10 transition-colors"
               >
                 <LogOut className="h-4 w-4" />
                 Sign Out

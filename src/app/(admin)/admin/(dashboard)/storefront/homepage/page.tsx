@@ -43,7 +43,7 @@ export default async function HomepageStorefrontPage() {
             href="/"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex h-9 items-center rounded-[6px] border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
+            className="inline-flex h-9 items-center rounded-full border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile"
           >
             View homepage
           </a>

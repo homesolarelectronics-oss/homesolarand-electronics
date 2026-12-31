@@ -190,7 +190,7 @@ export function AboutPage({ page, contact, brand }: AboutPageProps) {
         </div>
       </div>
 
-      <section className="border-y border-line bg-[#f8fafc] py-14 lg:py-16">
+      <section className="border-y border-line bg-[#faf8f4] py-14 lg:py-16">
         <div className="container-page">
           <div className="mx-auto max-w-[1120px]">
             <h2 className="text-[24px]! font-semibold! leading-[1.2]! tracking-[-0.02em]! text-navy">
@@ -236,7 +236,7 @@ export function AboutPage({ page, contact, brand }: AboutPageProps) {
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               href="/contact"
-              className="inline-flex h-11 items-center justify-center rounded-[4px] bg-navy px-5 text-[13px] font-semibold text-white hover:bg-navy-deep"
+              className="inline-flex h-11 items-center justify-center rounded-full bg-navy px-5 text-[13px] font-semibold text-white hover:bg-navy-deep"
             >
               Contact us
             </Link>
@@ -245,7 +245,7 @@ export function AboutPage({ page, contact, brand }: AboutPageProps) {
                 href={whatsappLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center justify-center rounded-[4px] border border-line bg-white px-5 text-[13px] font-semibold text-navy hover:border-navy/30"
+                className="inline-flex h-11 items-center justify-center rounded-full border border-line bg-white px-5 text-[13px] font-semibold text-navy hover:border-navy/30"
               >
                 Message on WhatsApp
               </a>

@@ -26,7 +26,7 @@ export async function AuthErrorBanner({ searchParams }: AuthErrorBannerProps) {
   return (
     <div
       role="alert"
-      className="mb-6 rounded-[10px] border border-danger/20 bg-danger-pale px-4 py-3 text-[13px] leading-5 text-danger"
+      className="mb-6 rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-[13px] leading-5 text-danger"
     >
       {MESSAGES[code] ?? DEFAULT_MESSAGE}
     </div>

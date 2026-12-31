@@ -27,7 +27,7 @@ export function CopyableUrl({ label, path }: { label: string; path: string }) {
       <button
         type="button"
         onClick={copy}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-[5px] border border-admin-line px-2.5 py-1 text-[11px] text-ink hover:bg-canvas"
+        className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-admin-line px-2.5 py-1 text-[11px] text-ink hover:bg-canvas"
       >
         {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
         {copied ? "Copied" : "Copy"}

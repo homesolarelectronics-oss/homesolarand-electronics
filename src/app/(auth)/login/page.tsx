@@ -35,10 +35,10 @@ export default async function LoginPage({
       <div className="mt-8">
         <div className="relative">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-gray-200" />
+            <span className="w-full border-t border-line" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="bg-white px-4 text-gray-500">Or continue with</span>
+            <span className="bg-white px-4 text-muted">Or continue with</span>
           </div>
         </div>
 
@@ -47,7 +47,7 @@ export default async function LoginPage({
         </div>
       </div>
 
-      <p className="mt-8 text-center text-gray-500">
+      <p className="mt-8 text-center text-muted">
         <span className="text-[14px]">
           Don&apos;t have an account?{" "}
           <Link href="/register" className="font-medium text-brand hover:underline">

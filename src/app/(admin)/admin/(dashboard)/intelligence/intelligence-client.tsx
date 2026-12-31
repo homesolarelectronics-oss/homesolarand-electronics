@@ -99,15 +99,15 @@ function formatPercent(value: number): string {
 
 function SegmentBadge({ segment }: { segment: string }) {
   const colors: Record<string, string> = {
-    champions: "bg-purple-100 text-purple-700",
-    loyal: "bg-blue-100 text-blue-700",
-    potential: "bg-green-100 text-green-700",
-    new: "bg-indigo-100 text-indigo-700",
+    champions: "bg-soft text-ink",
+    loyal: "bg-brand-pale text-brand",
+    potential: "bg-soft text-ink",
+    new: "bg-brand-pale text-brand",
     at_risk: "bg-orange-100 text-orange-700",
-    hibernating: "bg-gray-100 text-gray-700",
+    hibernating: "bg-soft text-ink",
   };
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${colors[segment] ?? "bg-gray-100 text-gray-700"}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${colors[segment] ?? "bg-soft text-ink"}`}>
       {segment.replace("_", " ").replace(/\b\w/g, (c) => c.toUpperCase())}
     </span>
   );
@@ -235,7 +235,7 @@ export default function IntelligencePage() {
         <PageBody>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="min-h-[140px] animate-pulse rounded-[10px] border border-admin-line bg-white p-5" />
+              <div key={i} className="min-h-[140px] animate-pulse rounded-full border border-admin-line bg-white p-5" />
             ))}
           </div>
         </PageBody>
@@ -287,7 +287,7 @@ export default function IntelligencePage() {
         description="AI-powered insights and automation metrics."
         breadcrumbs={[{ label: "Intelligence" }]}
         action={
-          <button onClick={() => void fetchData()} className="inline-flex items-center gap-2 h-9 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile">
+          <button onClick={() => void fetchData()} className="inline-flex items-center gap-2 h-9 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile">
             <RefreshCw className="h-4 w-4" />
             Refresh
           </button>
@@ -295,7 +295,7 @@ export default function IntelligencePage() {
       />
       <PageBody>
         {error && (
-          <div className="mb-4 rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-[13px] text-danger">{error}</div>
+          <div className="mb-4 rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-[13px] text-danger">{error}</div>
         )}
 
         <section className="mb-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -317,20 +317,20 @@ export default function IntelligencePage() {
             label="Cart Recovery Rate"
             value={abandonment ? formatPercent(abandonment.recoveryRate) : "—"}
             icon={<Package className="h-5 w-5" />}
-            iconColor="text-green-600"
+            iconColor="text-ink"
             href="/admin/intelligence/abandonment"
           />
           <StatCard
             label="Fraud Review Queue"
             value={fraudQueue.length}
             icon={<Shield className="h-5 w-5" />}
-            iconColor="text-red-600"
+            iconColor="text-danger"
             href="/admin/intelligence/fraud"
           />
         </section>
 
         <div className="grid gap-6 xl:grid-cols-2">
-          <section className="rounded-[10px] border border-admin-line bg-white">
+          <section className="rounded-full border border-admin-line bg-white">
             <div className="border-b border-admin-line px-5 py-4 flex items-center justify-between">
               <h2 className="text-[14px] font-bold text-ink">Top Trending Products</h2>
               <Link href="/admin/intelligence/trending" className="text-[12px] font-medium text-brand-deep hover:underline">
@@ -354,7 +354,7 @@ export default function IntelligencePage() {
             </div>
           </section>
 
-          <section className="rounded-[10px] border border-admin-line bg-white">
+          <section className="rounded-full border border-admin-line bg-white">
             <div className="border-b border-admin-line px-5 py-4 flex items-center justify-between">
               <h2 className="text-[14px] font-bold text-ink">Zero-Result Searches</h2>
               <Link href="/admin/intelligence/search" className="text-[12px] font-medium text-brand-deep hover:underline">
@@ -378,7 +378,7 @@ export default function IntelligencePage() {
             </div>
           </section>
 
-          <section className="rounded-[10px] border border-admin-line bg-white xl:col-span-2">
+          <section className="rounded-full border border-admin-line bg-white xl:col-span-2">
             <div className="border-b border-admin-line px-5 py-4 flex items-center justify-between">
               <h2 className="text-[14px] font-bold text-ink">Cart Abandonment Recovery</h2>
               <Link href="/admin/intelligence/abandonment" className="text-[12px] font-medium text-brand-deep hover:underline">
@@ -387,9 +387,9 @@ export default function IntelligencePage() {
             </div>
             <div className="p-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {abandonment && [
-                { label: "Total Abandoned", value: formatNumber(abandonment.total), icon: <Package className="h-5 w-5" />, color: "text-blue-600" },
-                { label: "Recovered", value: formatNumber(abandonment.recovered), icon: <CheckCircle2 className="h-5 w-5" />, color: "text-green-600" },
-                { label: "Recovery Rate", value: formatPercent(abandonment.recoveryRate), icon: <TrendingUp className="h-5 w-5" />, color: "text-emerald-600" },
+                { label: "Total Abandoned", value: formatNumber(abandonment.total), icon: <Package className="h-5 w-5" />, color: "text-brand" },
+                { label: "Recovered", value: formatNumber(abandonment.recovered), icon: <CheckCircle2 className="h-5 w-5" />, color: "text-ink" },
+                { label: "Recovery Rate", value: formatPercent(abandonment.recoveryRate), icon: <TrendingUp className="h-5 w-5" />, color: "text-ink" },
                 { label: "Revenue Recovered", value: formatMoney(abandonment.revenueRecovered), icon: <DollarSign className="h-5 w-5" />, color: "text-brand" },
               ].map((stat) => (
                 <StatCard key={stat.label} label={stat.label} value={stat.value} icon={stat.icon} iconColor={stat.color} />
@@ -397,7 +397,7 @@ export default function IntelligencePage() {
             </div>
           </section>
 
-          <section className="rounded-[10px] border border-admin-line bg-white">
+          <section className="rounded-full border border-admin-line bg-white">
             <div className="border-b border-admin-line px-5 py-4 flex items-center justify-between">
               <h2 className="text-[14px] font-bold text-ink">Fraud Review Queue</h2>
               <Link href="/admin/intelligence/fraud" className="text-[12px] font-medium text-brand-deep hover:underline">
@@ -421,7 +421,7 @@ export default function IntelligencePage() {
             </div>
           </section>
 
-          <section className="rounded-[10px] border border-admin-line bg-white">
+          <section className="rounded-full border border-admin-line bg-white">
             <div className="border-b border-admin-line px-5 py-4 flex items-center justify-between">
               <h2 className="text-[14px] font-bold text-ink">Restock Suggestions</h2>
               <Link href="/admin/intelligence/inventory" className="text-[12px] font-medium text-brand-deep hover:underline">
@@ -445,13 +445,13 @@ export default function IntelligencePage() {
             </div>
           </section>
 
-          <section className="rounded-[10px] border border-admin-line bg-white xl:col-span-2">
+          <section className="rounded-full border border-admin-line bg-white xl:col-span-2">
             <div className="border-b border-admin-line px-5 py-4 flex items-center justify-between">
               <h2 className="text-[14px] font-bold text-ink">Customer Segments (RFM)</h2>
             </div>
             <div className="p-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
               {segments.map((seg) => (
-                <div key={seg.segment} className="rounded-[8px] border border-admin-line bg-tile p-4">
+                <div key={seg.segment} className="rounded-full border border-admin-line bg-tile p-4">
                   <div className="flex items-center gap-2 mb-2">
                     <SegmentBadge segment={seg.segment} />
                   </div>
@@ -462,25 +462,25 @@ export default function IntelligencePage() {
             </div>
           </section>
 
-          <section className="rounded-[10px] border border-admin-line bg-white">
+          <section className="rounded-full border border-admin-line bg-white">
             <div className="border-b border-admin-line px-5 py-4 flex items-center justify-between">
               <h2 className="text-[14px] font-bold text-ink">Loyalty Program</h2>
             </div>
             <div className="p-5 grid gap-3 sm:grid-cols-2">
               {loyalty && [
-                { label: "Total Members", value: formatNumber(loyalty.totalMembers), icon: <Users className="h-5 w-5" />, color: "text-blue-600" },
-                { label: "Total Points", value: formatNumber(loyalty.totalPoints), icon: <Star className="h-5 w-5" />, color: "text-amber-600" },
+                { label: "Total Members", value: formatNumber(loyalty.totalMembers), icon: <Users className="h-5 w-5" />, color: "text-brand" },
+                { label: "Total Points", value: formatNumber(loyalty.totalPoints), icon: <Star className="h-5 w-5" />, color: "text-brand" },
                 { label: "Bronze", value: formatNumber(loyalty.bronze), icon: <Circle className="h-5 w-5" />, color: "text-orange-600" },
-                { label: "Silver", value: formatNumber(loyalty.silver), icon: <Circle className="h-5 w-5" />, color: "text-gray-400" },
-                { label: "Gold", value: formatNumber(loyalty.gold), icon: <Circle className="h-5 w-5" />, color: "text-yellow-500" },
-                { label: "Points Redeemed", value: formatNumber(loyalty.pointsRedeemed), icon: <Target className="h-5 w-5" />, color: "text-green-600" },
+                { label: "Silver", value: formatNumber(loyalty.silver), icon: <Circle className="h-5 w-5" />, color: "text-[#B7B2AB]" },
+                { label: "Gold", value: formatNumber(loyalty.gold), icon: <Circle className="h-5 w-5" />, color: "text-brand" },
+                { label: "Points Redeemed", value: formatNumber(loyalty.pointsRedeemed), icon: <Target className="h-5 w-5" />, color: "text-ink" },
               ].map((stat) => (
                 <StatCard key={stat.label} label={stat.label} value={stat.value} icon={stat.icon} iconColor={stat.color} />
               ))}
             </div>
           </section>
 
-          <section className="rounded-[10px] border border-admin-line bg-white">
+          <section className="rounded-full border border-admin-line bg-white">
             <div className="border-b border-admin-line px-5 py-4 flex items-center justify-between">
               <h2 className="text-[14px] font-bold text-ink">Active Promotions</h2>
               <Link href="/admin/discounts" className="text-[12px] font-medium text-brand-deep hover:underline">
@@ -523,13 +523,13 @@ function StatCard({
   href?: string;
 }) {
   const content = (
-    <div className="rounded-[8px] border border-admin-line bg-white p-4 hover:border-brand/40 transition-colors">
+    <div className="rounded-full border border-admin-line bg-white p-4 hover:border-brand/40 transition-colors">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">{label}</p>
           <p className="mt-1 text-[22px] font-semibold leading-none text-ink">{value}</p>
         </div>
-        <span className={`shrink-0 rounded-[8px] bg-brand/10 p-2 ${iconColor}`}>{icon}</span>
+        <span className={`shrink-0 rounded-full bg-brand/10 p-2 ${iconColor}`}>{icon}</span>
       </div>
     </div>
   );

@@ -148,7 +148,7 @@ export function DeliveryConfirmForm({
             value={pin}
             onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))}
             placeholder="6 digit code"
-            className="h-14 w-full rounded-[4px] border border-line bg-white px-4 text-center text-[22px] font-semibold tracking-[0.3em] text-ink outline-none focus:border-navy"
+            className="h-14 w-full rounded-full border border-line bg-white px-4 text-center text-[22px] font-semibold tracking-[0.3em] text-ink outline-none focus:border-navy"
           />
           <p className="mt-2 text-[11px] text-muted">Ask the customer for the code. Enter it when the items are in hand.</p>
         </div>
@@ -171,7 +171,7 @@ export function DeliveryConfirmForm({
                 required
                 value={collectedAmount}
                 onChange={(event) => setCollectedAmount(event.target.value)}
-                className="h-12 w-full rounded-[4px] border border-line bg-white pl-12 pr-4 text-[16px] text-ink outline-none focus:border-navy"
+                className="h-12 w-full rounded-full border border-line bg-white pl-12 pr-4 text-[16px] text-ink outline-none focus:border-navy"
               />
             </div>
           </div>
@@ -184,7 +184,7 @@ export function DeliveryConfirmForm({
               name="collectedMethod"
               value={method}
               onChange={(event) => setMethod(event.target.value as "cash" | "mobile_money")}
-              className="h-12 w-full rounded-[4px] border border-line bg-white px-4 text-[16px] text-ink outline-none focus:border-navy"
+              className="h-12 w-full rounded-full border border-line bg-white px-4 text-[16px] text-ink outline-none focus:border-navy"
             >
               <option value="cash">Cash</option>
               <option value="mobile_money">Mobile money</option>
@@ -206,7 +206,7 @@ export function DeliveryConfirmForm({
               type="button"
               onClick={shareLocation}
               disabled={locating}
-              className="inline-flex h-11 items-center gap-2 rounded-[4px] border border-line bg-white px-4 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
             >
               <MapPin className="h-4 w-4" />
               {locating ? "Getting location..." : "Share delivery location"}
@@ -227,7 +227,7 @@ export function DeliveryConfirmForm({
           value={confirmedBy}
           onChange={(event) => setConfirmedBy(event.target.value)}
           placeholder="Agent full name"
-          className="h-12 w-full rounded-[4px] border border-line bg-white px-4 text-[16px] text-ink outline-none focus:border-navy"
+          className="h-12 w-full rounded-full border border-line bg-white px-4 text-[16px] text-ink outline-none focus:border-navy"
         />
       </div>
 
@@ -236,7 +236,7 @@ export function DeliveryConfirmForm({
 
       <button
         type="submit"
-        className="inline-flex h-14 w-full items-center justify-center rounded-[4px] bg-ink text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-navy"
+        className="inline-flex h-14 w-full items-center justify-center rounded-full bg-ink text-[12px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-navy"
       >
         Confirm delivery
       </button>

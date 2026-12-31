@@ -90,7 +90,7 @@ export function NewsletterForm({
             aria-invalid={showInvalid}
             className={
               footer
-                ? `h-10 w-full min-w-0 rounded-md border bg-[var(--footer-card)] pl-3 pr-9 text-[13px] text-[var(--footer-text)] outline-none transition-colors placeholder:text-[var(--footer-muted)] focus:border-transparent focus:ring-2 focus:ring-[var(--footer-primary)] ${
+                ? `h-10 w-full min-w-0 rounded-xl border bg-[var(--footer-card)] pl-3 pr-9 text-[13px] text-[var(--footer-text)] outline-none transition-colors placeholder:text-[var(--footer-muted)] focus:border-transparent focus:ring-2 focus:ring-[var(--footer-primary)] ${
                     showInvalid
                       ? "border-danger/70"
                       : fieldState === "valid"
@@ -120,8 +120,8 @@ export function NewsletterForm({
           disabled={status === "loading" || !emailValid}
           className={
             footer
-              ? "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[var(--footer-primary)] px-4 text-[13px] font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-60"
-              : "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-navy shadow-[0_4px_16px_rgba(11,31,58,0.08)] transition-colors hover:bg-navy hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+              ? "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--footer-primary)] px-4 text-[13px] font-medium text-white transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 btn-press"
+              : "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-navy shadow-[0_4px_16px_rgba(17,17,17,0.08)] transition-colors hover:bg-navy hover:text-white disabled:cursor-not-allowed disabled:opacity-60 btn-press"
           }
         >
           {status === "loading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : null}
@@ -133,7 +133,7 @@ export function NewsletterForm({
         className={
           footer
             ? `mt-2 min-h-4 text-[11px] ${
-                status === "error" || showInvalid ? "text-red-300" : "text-[var(--footer-muted)]"
+                status === "error" || showInvalid ? "text-[#ff6b1a]" : "text-[var(--footer-muted)]"
               }`
             : `mt-3 min-h-5 text-[12px] ${
                 status === "error" || showInvalid ? "text-danger" : "text-navy/75"

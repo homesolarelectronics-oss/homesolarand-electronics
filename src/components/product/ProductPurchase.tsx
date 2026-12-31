@@ -59,7 +59,7 @@ export function ProductPurchase({
   return (
     <div>
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex h-12 items-center rounded-[4px] border border-line bg-white">
+        <div className="flex h-12 items-center rounded-full border border-line bg-white">
           <button
             type="button"
             aria-label="Decrease quantity"
@@ -83,7 +83,7 @@ export function ProductPurchase({
           type="button"
           onClick={addToCart}
           disabled={status === "loading" || stock === 0}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-[4px] bg-brand px-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand px-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-brand-deep disabled:cursor-not-allowed disabled:opacity-50"
         >
           {status === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
           Add to cart
@@ -92,7 +92,7 @@ export function ProductPurchase({
         <button
           type="button"
           onClick={addToWishlist}
-          className="inline-flex h-12 items-center justify-center gap-2 rounded-[4px] border border-line px-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-amber hover:text-navy"
+          className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-line px-6 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-amber hover:text-navy"
         >
           {status === "wishlist" ? <Check className="h-4 w-4" /> : <Heart className="h-4 w-4" />}
           Wishlist

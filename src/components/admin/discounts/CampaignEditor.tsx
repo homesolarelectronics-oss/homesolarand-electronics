@@ -170,14 +170,14 @@ export function CampaignEditor({
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
       <div className="min-w-0">
-        <div className="mb-4 flex gap-1 overflow-x-auto rounded-[8px] border border-admin-line bg-white p-1">
+        <div className="mb-4 flex gap-1 overflow-x-auto rounded-full border border-admin-line bg-white p-1">
           {TABS.map((entry) => (
             <button
               key={entry.id}
               type="button"
               onClick={() => setTab(entry.id)}
               aria-current={tab === entry.id ? "page" : undefined}
-              className={`shrink-0 rounded-[5px] px-3 py-1.5 text-[12px] font-medium ${
+              className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-medium ${
                 tab === entry.id ? "bg-navy text-white" : "text-admin-muted hover:bg-tile hover:text-ink"
               }`}
             >
@@ -344,11 +344,11 @@ export function CampaignEditor({
                   title="Categories"
                   description="Every product in the selected categories receives the discount."
                 >
-                  <div className="max-h-[320px] space-y-1 overflow-y-auto rounded-[6px] border border-admin-line p-2">
+                  <div className="max-h-[320px] space-y-1 overflow-y-auto rounded-full border border-admin-line p-2">
                     {categories.map((category) => (
                       <label
                         key={category.id}
-                        className="flex items-center gap-2 rounded-[4px] px-2 py-1.5 text-[13px] text-ink hover:bg-tile"
+                        className="flex items-center gap-2 rounded-full px-2 py-1.5 text-[13px] text-ink hover:bg-tile"
                       >
                         <input
                           type="checkbox"
@@ -641,7 +641,7 @@ export function CampaignEditor({
       </div>
 
       <aside className="h-fit space-y-3 xl:sticky xl:top-[84px]">
-        <div className="rounded-[8px] border border-admin-line bg-white p-4">
+        <div className="rounded-full border border-admin-line bg-white p-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Campaign status</p>
           <p className="mt-2 text-[15px] font-semibold capitalize text-ink">{status}</p>
           <dl className="mt-3 space-y-1.5 border-t border-admin-line pt-3 text-[11px]">
@@ -671,7 +671,7 @@ export function CampaignEditor({
             </div>
           </dl>
           {!isNew && value.promoCode ? (
-            <p className="mt-3 rounded-[4px] bg-tile px-2 py-1.5 text-center font-mono text-[12px] uppercase text-ink">
+            <p className="mt-3 rounded-full bg-tile px-2 py-1.5 text-center font-mono text-[12px] uppercase text-ink">
               {value.promoCode}
             </p>
           ) : null}
@@ -679,7 +679,7 @@ export function CampaignEditor({
             href="/"
             target="_blank"
             rel="noreferrer"
-            className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line px-3 text-[11px] font-medium text-ink hover:bg-tile"
+            className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line px-3 text-[11px] font-medium text-ink hover:bg-tile"
           >
             Preview storefront
             <ExternalLink className="h-3 w-3" />
@@ -688,13 +688,13 @@ export function CampaignEditor({
 
         <Link
           href="/admin/discounts/campaigns"
-          className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+          className="inline-flex h-9 w-full items-center justify-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
         >
           Back to campaigns
         </Link>
 
         {!isNew ? (
-          <div className="rounded-[8px] border border-danger/25 bg-white p-4">
+          <div className="rounded-full border border-danger/25 bg-white p-4">
             <p className="text-[12px] font-semibold text-ink">Delete campaign</p>
             <p className="mt-1 text-[11px] leading-5 text-admin-muted">
               Removing a campaign stops its discounts immediately. Order history keeps the prices customers paid.
@@ -704,7 +704,7 @@ export function CampaignEditor({
                 trigger={
                   <button
                     type="button"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-danger/30 bg-white px-3 text-[11px] font-medium text-danger hover:bg-danger-pale"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-danger/30 bg-white px-3 text-[11px] font-medium text-danger hover:bg-danger-pale"
                   >
                     <Trash2 className="h-3 w-3" />
                     Delete campaign

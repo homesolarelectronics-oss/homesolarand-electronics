@@ -10,6 +10,7 @@ import { PromoSlot } from "@/components/home/PromoSlot";
 import { TrustSection } from "@/components/home/TrustSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { Reveal } from "@/components/ui/Reveal";
 import { getSetting } from "@/lib/admin/settings";
 import {
   getActiveCampaignDisplay,
@@ -85,36 +86,50 @@ export default async function HomePage() {
     // The promotional sale strip has been retired from the homepage.
     sale: null,
     promos: (
-      // The marketplace showcase now fetches its data from an API route
-      // so the page can be statically generated while the showcase stays dynamic.
-      <Suspense key="promos" fallback={<PromoSlotSkeleton />}>
-        <PromoSlot />
-      </Suspense>
+      <Reveal key="promos" delay={40}>
+        <Suspense fallback={<PromoSlotSkeleton />}>
+          <PromoSlot />
+        </Suspense>
+      </Reveal>
     ),
     categories: (
-      <div key="categories" className="pt-3">
+      <Reveal key="categories" className="pt-3" delay={60}>
         <Categories categories={categories} />
-      </div>
+      </Reveal>
     ),
     bestSelling: (
-      <BestSelling
-        key="bestSelling"
-        content={content.bestSelling}
-        products={solarBestSellers}
-        solarCategories={solarCategories}
-      />
+      <Reveal key="bestSelling" delay={40}>
+        <BestSelling
+          content={content.bestSelling}
+          products={solarBestSellers}
+          solarCategories={solarCategories}
+        />
+      </Reveal>
     ),
     featured: (
-      <Featured
-        key="featured"
-        content={featuredContent}
-        products={featured}
-        electronicsCategories={electronicsCategories}
-      />
+      <Reveal key="featured" delay={40}>
+        <Featured
+          content={featuredContent}
+          products={featured}
+          electronicsCategories={electronicsCategories}
+        />
+      </Reveal>
     ),
-    inStock: <InStock key="inStock" title="Explore Products" />,
-    meet: <Meet key="meet" meet={content.meet} campaign={campaign} />,
-    clients: <Clients key="clients" clients={content.clients} />,
+    inStock: (
+      <Reveal key="inStock" delay={40}>
+        <InStock title="Explore Products" />
+      </Reveal>
+    ),
+    meet: (
+      <Reveal key="meet" delay={40}>
+        <Meet meet={content.meet} campaign={campaign} />
+      </Reveal>
+    ),
+    clients: (
+      <Reveal key="clients" delay={40}>
+        <Clients clients={content.clients} />
+      </Reveal>
+    ),
   };
 
   return (
@@ -142,23 +157,23 @@ export default async function HomePage() {
 function PromoSlotSkeleton() {
   return (
     <div className="container-page py-5 lg:py-6" aria-hidden="true">
-      <Skeleton className="mb-3 h-[42px] rounded-[8px]" />
+      <Skeleton className="mb-3 h-[42px] rounded-full" />
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-[22%_repeat(3,minmax(0,1fr))_1.5fr] lg:gap-4">
-        <div className="h-[380px] overflow-hidden rounded-[12px] border border-line bg-white p-4 md:col-span-2 lg:col-span-1">
+        <div className="h-[380px] overflow-hidden rounded-full border border-line bg-white p-4 md:col-span-2 lg:col-span-1">
           <Skeleton className="h-4 w-20" />
           <Skeleton className="mt-4 h-[210px] w-full" />
           <Skeleton className="mt-4 h-5 w-4/5" />
           <Skeleton className="mt-2 h-3.5 w-3/5" />
         </div>
         {Array.from({ length: 3 }).map((_, index) => (
-          <div key={index} className="h-[380px] overflow-hidden rounded-[12px] border border-line bg-white p-4">
+          <div key={index} className="h-[380px] overflow-hidden rounded-full border border-line bg-white p-4">
             <Skeleton className="h-[210px] w-full" />
             <Skeleton className="mt-4 h-4 w-5/6" />
             <Skeleton className="mt-2 h-4 w-1/2" />
             <Skeleton className="mt-5 h-8 w-28 rounded-full" />
           </div>
         ))}
-        <div className="h-[380px] overflow-hidden rounded-[12px] border border-line bg-white p-4">
+        <div className="h-[380px] overflow-hidden rounded-full border border-line bg-white p-4">
           <Skeleton className="h-5 w-1/2" />
           <div className="mt-4 space-y-3">
             {Array.from({ length: 6 }).map((_, index) => (

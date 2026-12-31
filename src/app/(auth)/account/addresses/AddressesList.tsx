@@ -154,7 +154,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
   const formValid = Object.values(validation).every((message) => !message);
   const errorFor = (field: FieldKey) => fieldErrors[field] || (touched[field] ? validation[field] : "");
   const fieldBase =
-    "w-full rounded-[6px] border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-1 disabled:bg-tile disabled:text-muted";
+    "w-full rounded-full border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-1 disabled:bg-tile disabled:text-muted";
   const fieldTone = (field: FieldKey) =>
     errorFor(field)
       ? "border-danger/60 focus:border-danger focus:ring-danger/25"
@@ -257,12 +257,12 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
   return (
     <div className="space-y-6">
       {error && (
-        <div className="rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger">
+        <div className="rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger">
           {error}
         </div>
       )}
 
-      <div className="rounded-[12px] border border-line bg-white p-6">
+      <div className="rounded-full border border-line bg-white p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div>
             <h2 className="text-[18px] font-semibold text-ink">Saved Addresses</h2>
@@ -273,7 +273,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
           <button
             onClick={openNewAddress}
             disabled={addresses.length >= MAX_ADDRESSES}
-            className="inline-flex items-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:opacity-50"
             title={
               addresses.length >= MAX_ADDRESSES
                 ? `You can save up to ${MAX_ADDRESSES} addresses`
@@ -297,7 +297,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
             </p>
             <button
               onClick={openNewAddress}
-              className="inline-flex items-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep"
+              className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep"
             >
               <Plus className="h-4 w-4" />
               Add Your First Address
@@ -310,7 +310,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
               return (
                 <div
                   key={address.id}
-                  className={`rounded-[8px] border p-4 transition-colors ${
+                  className={`rounded-full border p-4 transition-colors ${
                     address.isDefault
                       ? "border-brand/40 bg-brand/5"
                       : "border-line hover:border-brand/40"
@@ -319,11 +319,11 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2 mb-2">
-                        <span className="rounded-[4px] bg-tile px-2 py-0.5 text-[11px] font-medium text-muted">
+                        <span className="rounded-full bg-tile px-2 py-0.5 text-[11px] font-medium text-muted">
                           {address.label || "Address"}
                         </span>
                         {address.isDefault && (
-                          <span className="inline-flex items-center gap-1 rounded-[4px] bg-brand/10 text-brand px-2 py-0.5 text-[11px] font-medium">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand/10 text-brand px-2 py-0.5 text-[11px] font-medium">
                             <Star className="h-3 w-3 fill-current" />
                             Default
                           </span>
@@ -360,7 +360,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                         <button
                           onClick={() => handleSetDefault(address)}
                           disabled={busy || busyId !== null}
-                          className="p-2 rounded-[6px] text-muted hover:bg-brand/10 hover:text-brand transition-colors disabled:opacity-50"
+                          className="p-2 rounded-full text-muted hover:bg-brand/10 hover:text-brand transition-colors disabled:opacity-50"
                           aria-label="Set as default address"
                           title="Set as default address"
                         >
@@ -374,7 +374,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                       <button
                         onClick={() => openEditAddress(address)}
                         disabled={busy}
-                        className="p-2 rounded-[6px] text-muted hover:bg-tile hover:text-ink transition-colors disabled:opacity-50"
+                        className="p-2 rounded-full text-muted hover:bg-tile hover:text-ink transition-colors disabled:opacity-50"
                         aria-label="Edit address"
                         title="Edit address"
                       >
@@ -385,7 +385,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                           <button
                             type="button"
                             disabled={busy || busyId !== null}
-                            className="p-2 rounded-[6px] text-muted hover:bg-danger/10 hover:text-danger transition-colors disabled:opacity-50"
+                            className="p-2 rounded-full text-muted hover:bg-danger/10 hover:text-danger transition-colors disabled:opacity-50"
                             aria-label="Delete address"
                             title="Delete address"
                           >
@@ -418,7 +418,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
           aria-modal="true"
           aria-labelledby="address-form-title"
         >
-          <div className="my-8 w-full max-w-lg rounded-[12px] bg-white p-6 shadow-xl">
+          <div className="my-8 w-full max-w-lg rounded-full bg-white p-6 shadow-xl">
             <div className="flex items-center justify-between mb-1">
               <h2 id="address-form-title" className="text-[18px] font-semibold text-ink">
                 {editingId ? "Edit Address" : "Add Address"}
@@ -438,7 +438,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
             </p>
 
             {formError && (
-              <div className="mb-4 rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger">
+              <div className="mb-4 rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger">
                 {formError}
               </div>
             )}
@@ -564,7 +564,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                   id="address-sector"
                   value={form.sector}
                   onChange={(e) => setForm({ ...form, sector: e.target.value })}
-                  className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-tile disabled:text-muted"
+                  className="w-full rounded-full border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-tile disabled:text-muted"
                   required
                   disabled={!form.district}
                 >
@@ -660,14 +660,14 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                   type="button"
                   onClick={closeForm}
                   disabled={saving}
-                  className="flex-1 rounded-[6px] border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-tile transition-colors disabled:opacity-50"
+                  className="flex-1 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:bg-tile transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving || !formValid}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                   {saving ? "Saving…" : editingId ? "Save Changes" : "Add Address"}

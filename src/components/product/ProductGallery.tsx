@@ -83,7 +83,7 @@ export function ProductGallery({
                   onClick={() => selectImage(index)}
                   aria-label={`Show image ${index + 1} of ${images.length}`}
                   aria-current={selected}
-                  className={`relative aspect-square w-[64px] shrink-0 overflow-hidden rounded-[5px] border p-[4px] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-full ${
+                  className={`relative aspect-square w-[64px] shrink-0 overflow-hidden rounded-full border p-[4px] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:w-full ${
                     selected
                       ? "border-navy bg-white ring-1 ring-navy"
                       : "border-line bg-white hover:border-ink/35"
@@ -105,7 +105,7 @@ export function ProductGallery({
         ) : null}
 
         <div
-          className={`relative aspect-[4/3] overflow-hidden rounded-[6px] border border-line bg-white ${
+          className={`relative aspect-[4/3] overflow-hidden rounded-full border border-line bg-white ${
             multiple ? "order-1 sm:order-2" : ""
           }`}
         >
@@ -123,7 +123,7 @@ export function ProductGallery({
           />
 
           {multiple ? (
-            <span className="pointer-events-none absolute left-4 top-4 rounded-[4px] border border-line bg-white/95 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.1em] text-muted">
+            <span className="pointer-events-none absolute left-4 top-4 rounded-full border border-line bg-white/95 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.1em] text-muted">
               {String(activeIndex + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
             </span>
           ) : null}
@@ -132,7 +132,7 @@ export function ProductGallery({
             type="button"
             onClick={() => setLightboxOpen(true)}
             aria-label={`Zoom ${productName} image`}
-            className="absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-[6px] border border-line bg-white/95 text-ink shadow-[0_4px_14px_rgba(11,31,58,0.1)] transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            className="absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white/95 text-ink shadow-[0_4px_14px_rgba(11,31,58,0.1)] transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
           >
             <OpticalGlyph className="h-5 w-5" strokeWidth={1.7} />
           </button>

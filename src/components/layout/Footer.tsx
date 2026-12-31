@@ -56,7 +56,7 @@ export function Footer({
               <Link
                 href="/"
                 aria-label={brand.name}
-                className="inline-flex rounded-md px-4 py-3 mb-6 bg-[var(--footer-card)]"
+                className="inline-flex rounded-xl px-4 py-3 mb-6 bg-[var(--footer-card)]"
               >
                 <Image
                   src={brand.logo}
@@ -116,7 +116,7 @@ export function Footer({
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <div
-                    className="w-6 h-6 rounded-md flex items-center justify-center mb-2"
+                    className="w-6 h-6 rounded-xl flex items-center justify-center mb-2"
                     style={{
                       background: "var(--footer-badge-bg)",
                       color: "var(--footer-badge-fg)",
@@ -131,7 +131,7 @@ export function Footer({
                 </div>
                 <div>
                   <div
-                    className="w-6 h-6 rounded-md flex items-center justify-center mb-2"
+                    className="w-6 h-6 rounded-xl flex items-center justify-center mb-2"
                     style={{
                       background: "var(--footer-badge-bg)",
                       color: "var(--footer-badge-fg)",
@@ -146,7 +146,7 @@ export function Footer({
                 </div>
                 <div>
                   <div
-                    className="w-6 h-6 rounded-md flex items-center justify-center mb-2"
+                    className="w-6 h-6 rounded-xl flex items-center justify-center mb-2"
                     style={{
                       background: "var(--footer-badge-bg)",
                       color: "var(--footer-badge-fg)",
@@ -195,7 +195,7 @@ export function Footer({
               </h3>
               <Link
                 href={footer.instagram.href}
-                className="relative overflow-hidden rounded-md mb-4"
+                className="relative overflow-hidden rounded-xl mb-4"
                 aria-label="Instagram"
               >
                 <Image
@@ -268,7 +268,7 @@ export function Footer({
               <Link
                 href="/admin/login"
                 title="Admin sign in"
-                className="hidden sm:block inline-flex items-center justify-center px-4 py-2 text-[11px] font-medium text-[var(--footer-muted)] bg-white/10 rounded-md hover:bg-white/20 transition-colors"
+                className="hidden sm:block inline-flex items-center justify-center px-4 py-2 text-[11px] font-medium text-[var(--footer-muted)] bg-white/10 rounded-xl hover:bg-white/20 transition-colors"
               >
                 Admin
               </Link>

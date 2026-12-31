@@ -65,7 +65,7 @@ export function ReviewActions({
             type="button"
             onClick={() => moderate("approved")}
             disabled={pending || status === "approved"}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-success px-3.5 text-[13px] font-medium text-white hover:opacity-90 disabled:opacity-40"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-success px-3.5 text-[13px] font-medium text-white hover:opacity-90 disabled:opacity-40"
           >
             <Check className="h-3.5 w-3.5" />
             Approve
@@ -74,7 +74,7 @@ export function ReviewActions({
             type="button"
             onClick={() => moderate("rejected")}
             disabled={pending || status === "rejected"}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-danger/30 bg-white px-3.5 text-[13px] font-medium text-danger hover:bg-danger-pale disabled:opacity-40"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-danger/30 bg-white px-3.5 text-[13px] font-medium text-danger hover:bg-danger-pale disabled:opacity-40"
           >
             <X className="h-3.5 w-3.5" />
             Reject
@@ -83,7 +83,7 @@ export function ReviewActions({
             type="button"
             onClick={() => moderate("pending")}
             disabled={pending || status === "pending"}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile disabled:opacity-40"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-tile disabled:opacity-40"
           >
             Return to pending
           </button>
@@ -108,7 +108,7 @@ export function ReviewActions({
             type="button"
             onClick={saveReply}
             disabled={pending || draft === reply}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-50"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-50"
           >
             {pending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
             Save reply
@@ -116,7 +116,7 @@ export function ReviewActions({
         </div>
       </FormSection>
 
-      <div className="rounded-[8px] border border-danger/25 bg-white p-4">
+      <div className="rounded-full border border-danger/25 bg-white p-4">
         <p className="text-[12px] font-semibold text-ink">Delete review</p>
         <p className="mt-1 text-[11px] leading-5 text-admin-muted">
           Permanently removes the review and recalculates the product rating. This cannot be undone.
@@ -126,7 +126,7 @@ export function ReviewActions({
             trigger={
               <button
                 type="button"
-                className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-danger/30 bg-white px-3 text-[11px] font-medium text-danger hover:bg-danger-pale"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-danger/30 bg-white px-3 text-[11px] font-medium text-danger hover:bg-danger-pale"
               >
                 <Trash2 className="h-3 w-3" />
                 Delete review

@@ -31,7 +31,7 @@ export function ContentCardHeader({
         href={previewHref}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-2.5 text-[11px] font-medium text-ink hover:bg-tile"
+        className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-2.5 text-[11px] font-medium text-ink hover:bg-tile"
       >
         Preview on site
         <ExternalLink className="h-3 w-3" />

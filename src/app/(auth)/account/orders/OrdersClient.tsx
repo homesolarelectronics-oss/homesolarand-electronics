@@ -69,7 +69,7 @@ function formatDate(dateString: string) {
 function StatusBadge({ status }: { status: OrderStatus }) {
   return (
     <span
-      className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-medium ${STATUS_TONE[status]}`}
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${STATUS_TONE[status]}`}
     >
       {STATUS_LABELS[status]}
     </span>
@@ -79,7 +79,7 @@ function StatusBadge({ status }: { status: OrderStatus }) {
 function PaymentBadge({ status }: { status: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-medium capitalize ${
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium capitalize ${
         PAYMENT_TONE[status] ?? PAYMENT_TONE.unpaid
       }`}
     >
@@ -157,12 +157,12 @@ export default function OrdersClient() {
       </div>
 
       {error ? (
-        <div className="rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger">
+        <div className="rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger">
           {error}
         </div>
       ) : null}
 
-      <div className="rounded-[12px] border border-line bg-white">
+      <div className="rounded-full border border-line bg-white">
         <div className="border-b border-line p-4">
           <div className="flex flex-wrap items-center gap-4">
             <label className="text-sm font-medium text-muted" htmlFor="order-status-filter">
@@ -177,7 +177,7 @@ export default function OrdersClient() {
                 params.delete("page");
                 router.push(`/account/orders?${params.toString()}`);
               }}
-              className="rounded-[6px] border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="rounded-full border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             >
               {STATUS_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -196,7 +196,7 @@ export default function OrdersClient() {
                 <div key={order.id} className="p-4 transition-colors hover:bg-tile/50">
                   <div className="mb-3 flex flex-wrap items-start justify-between gap-4">
                     <div className="flex items-center gap-4">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-[8px] bg-tile">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-tile">
                         <Package className="h-6 w-6 text-muted" />
                       </div>
                       <div>
@@ -221,14 +221,14 @@ export default function OrdersClient() {
                   <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
                     <Link
                       href={`/account/orders/${order.id}`}
-                      className="inline-flex items-center gap-2 rounded-[6px] border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tile"
+                      className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tile"
                     >
                       <Eye className="h-4 w-4" />
                       View details
                     </Link>
                     <Link
                       href={`/account/orders/${order.id}/invoice`}
-                      className="inline-flex items-center gap-2 rounded-[6px] border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tile"
+                      className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tile"
                     >
                       <FileText className="h-4 w-4" />
                       Invoice
@@ -237,7 +237,7 @@ export default function OrdersClient() {
                       type="button"
                       onClick={() => void handleReorder(order.id)}
                       disabled={pending}
-                      className="inline-flex items-center gap-2 rounded-[6px] border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tile disabled:opacity-50"
+                      className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tile disabled:opacity-50"
                     >
                       <RefreshCw className="h-4 w-4" />
                       Buy again
@@ -247,7 +247,7 @@ export default function OrdersClient() {
                         type="button"
                         onClick={() => setCancelTarget(order.id)}
                         disabled={pending}
-                        className="inline-flex items-center gap-2 rounded-[6px] border border-danger/30 bg-danger-pale px-4 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-full border border-danger/30 bg-danger-pale px-4 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
                       >
                         <X className="h-4 w-4" />
                         Cancel
@@ -267,7 +267,7 @@ export default function OrdersClient() {
             </p>
             <Link
               href="/search"
-              className="inline-flex items-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-deep"
+              className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-navy-deep"
             >
               <Package className="h-4 w-4" />
               Start shopping
@@ -281,7 +281,7 @@ export default function OrdersClient() {
               type="button"
               onClick={() => loadOrders(Math.max(1, ordersData.page - 1))}
               disabled={ordersData.page === 1 || pending}
-              className="inline-flex items-center gap-2 rounded-[6px] border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tile disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tile disabled:opacity-50"
             >
               <ChevronLeft className="h-4 w-4" />
               Previous
@@ -293,7 +293,7 @@ export default function OrdersClient() {
               type="button"
               onClick={() => loadOrders(Math.min(ordersData.totalPages, ordersData.page + 1))}
               disabled={ordersData.page === ordersData.totalPages || pending}
-              className="inline-flex items-center gap-2 rounded-[6px] border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tile disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-tile disabled:opacity-50"
             >
               Next
               <ChevronRight className="h-4 w-4" />

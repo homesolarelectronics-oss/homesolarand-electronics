@@ -64,7 +64,7 @@ export function ProductCard({
   if (small) {
     return (
       <ExpandableProductCard detail={quickView}>
-      <article className="group relative flex h-full flex-col overflow-hidden rounded-[5px] border border-line bg-white transition-all duration-150 pointer-fine:hover:border-brand/40 pointer-fine:hover:shadow-[0_8px_20px_rgba(29,78,216,0.12)] focus-within:border-brand/40">
+      <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-all duration-150 pointer-fine:hover:border-brand/40 pointer-fine:hover:shadow-[0_8px_20px_rgba(29,78,216,0.12)] focus-within:border-brand/40">
         <Link
           href={`/product/${product.slug}`}
           aria-label={title}
@@ -121,7 +121,7 @@ export function ProductCard({
 
   return (
     <ExpandableProductCard detail={quickView}>
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[5px] border border-line bg-white transition-all duration-150 pointer-fine:hover:border-brand/40 pointer-fine:hover:shadow-[0_10px_26px_rgba(29,78,216,0.13)] focus-within:border-brand/40 focus-within:shadow-[0_10px_26px_rgba(29,78,216,0.13)]">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-all duration-150 pointer-fine:hover:border-brand/40 pointer-fine:hover:shadow-[0_10px_26px_rgba(29,78,216,0.13)] focus-within:border-brand/40 focus-within:shadow-[0_10px_26px_rgba(29,78,216,0.13)]">
       <div className="relative shrink-0">
         <Link
           href={`/product/${product.slug}`}

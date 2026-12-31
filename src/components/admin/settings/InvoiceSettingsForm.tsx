@@ -99,7 +99,7 @@ export function InvoiceSettingsForm({
   return (
     <SettingsSectionForm form={form}>
       <div
-        className={`rounded-[8px] border px-4 py-3 text-[12px] ${
+        className={`rounded-full border px-4 py-3 text-[12px] ${
           status.configured
             ? "border-success/30 bg-success-pale text-success"
             : "border-warning/30 bg-warning-pale text-warning"
@@ -223,7 +223,7 @@ export function InvoiceSettingsForm({
         aside={
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Example</p>
-            <p className="rounded-[6px] bg-tile px-3 py-2 font-mono text-[13px] text-ink">
+            <p className="rounded-full bg-tile px-3 py-2 font-mono text-[13px] text-ink">
               {(value.invoicePrefix || "INV")}-000123
             </p>
             <p className="text-[11px] text-admin-muted">Revision {value.reissueOnConfirm ? "increases on confirmation" : "changes only on manual reissue"}.</p>
@@ -397,7 +397,7 @@ export function InvoiceSettingsForm({
           ))}
         </div>
 
-        <div className="mt-5 rounded-[6px] border border-admin-line bg-tile p-3">
+        <div className="mt-5 rounded-full border border-admin-line bg-tile p-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Send a test</p>
           <div className="mt-2 flex flex-wrap items-end gap-2">
             <div>
@@ -416,7 +416,7 @@ export function InvoiceSettingsForm({
               type="button"
               onClick={sendTest}
               disabled={testPending || !status.configured || !value.whatsappApi.enabled}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] bg-navy px-3 text-[12px] font-medium text-white hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-navy px-3 text-[12px] font-medium text-white hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-60"
             >
               {testPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               Send test
@@ -435,7 +435,7 @@ export function InvoiceSettingsForm({
       >
         <div className="space-y-3">
           {value.recipients.map((recipient, index) => (
-            <div key={index} className="rounded-[6px] border border-admin-line p-3">
+            <div key={index} className="rounded-full border border-admin-line p-3">
               <div className="grid gap-3 md:grid-cols-[220px_minmax(0,1fr)_auto] md:items-end">
                 <Field label="Number" htmlFor={`recipient-number-${index}`}>
                   <input
@@ -460,7 +460,7 @@ export function InvoiceSettingsForm({
                   onClick={() =>
                     update({ recipients: value.recipients.filter((_, itemIndex) => itemIndex !== index) })
                   }
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line px-3 text-[12px] font-medium text-danger hover:bg-danger-pale"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line px-3 text-[12px] font-medium text-danger hover:bg-danger-pale"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Remove
@@ -497,7 +497,7 @@ export function InvoiceSettingsForm({
                   ],
                 })
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-admin-line px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               <Plus className="h-3.5 w-3.5" />
               Add recipient
@@ -513,7 +513,7 @@ export function InvoiceSettingsForm({
       >
         <div className="space-y-4">
           {previews.map(([key, template]) => (
-            <div key={key} className="rounded-[6px] border border-admin-line p-3">
+            <div key={key} className="rounded-full border border-admin-line p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-[13px] font-semibold text-ink">{TEMPLATE_LABELS[key]}</h3>
                 <button
@@ -522,7 +522,7 @@ export function InvoiceSettingsForm({
                     const fallback = initial.templates[key];
                     updateTemplate(key, { ...fallback });
                   }}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-2.5 text-[11px] font-medium text-ink hover:bg-tile"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-2.5 text-[11px] font-medium text-ink hover:bg-tile"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   Restore

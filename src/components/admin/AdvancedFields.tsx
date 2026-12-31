@@ -22,7 +22,7 @@ export function AdvancedFields({
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="mt-4 overflow-hidden rounded-[6px] border border-admin-line bg-tile/40">
+    <div className="mt-4 overflow-hidden rounded-full border border-admin-line bg-tile/40">
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}

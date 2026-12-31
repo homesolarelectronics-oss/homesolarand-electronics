@@ -195,7 +195,7 @@ export function ProductDetails({
           </div>
 
           {product.detailBanner ? (
-            <div className="relative mt-8 aspect-[481/313] w-full max-w-[540px] overflow-hidden rounded-[5px] border border-line bg-tile sm:ml-auto">
+            <div className="relative mt-8 aspect-[481/313] w-full max-w-[540px] overflow-hidden rounded-full border border-line bg-tile sm:ml-auto">
               <Image
                 src={product.detailBanner.image}
                 alt={`${product.category.name} solar detail`}
@@ -322,7 +322,7 @@ export function ProductDetails({
                   type="button"
                   onClick={() => void loadReviews(page - 1)}
                   disabled={page <= 1 || loadingPage}
-                  className="h-11 rounded-[5px] border border-line px-5 text-[14px] font-semibold text-navy transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-11 rounded-full border border-line px-5 text-[14px] font-semibold text-navy transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -333,7 +333,7 @@ export function ProductDetails({
                   type="button"
                   onClick={() => void loadReviews(page + 1)}
                   disabled={page >= Math.ceil(reviewTotal / REVIEWS_PER_PAGE) || loadingPage}
-                  className="h-11 rounded-[5px] border border-line px-5 text-[14px] font-semibold text-navy transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-11 rounded-full border border-line px-5 text-[14px] font-semibold text-navy transition-colors duration-150 hover:border-ink disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -341,7 +341,7 @@ export function ProductDetails({
             ) : null}
           </div>
 
-          <div className="border border-line bg-[#f8fafc] p-6">
+          <div className="border border-line bg-[#faf8f4] p-6">
             <h3 className="text-[18px]! font-semibold! leading-snug! text-navy">Write a review</h3>
             <p className="mt-2 text-[14px]! leading-6! text-muted">
               Share what worked for you. Your review helps other shoppers decide.
@@ -358,7 +358,7 @@ export function ProductDetails({
                       required
                       minLength={2}
                       maxLength={80}
-                      className="mt-2 h-12 w-full rounded-[5px] border border-line bg-white px-3.5 text-[15px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
+                      className="mt-2 h-12 w-full rounded-full border border-line bg-white px-3.5 text-[15px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
                     />
                   </label>
                   <label className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted">
@@ -366,7 +366,7 @@ export function ProductDetails({
                     <select
                       value={rating}
                       onChange={(event) => setRating(Number(event.target.value))}
-                      className="mt-2 h-12 w-full rounded-[5px] border border-line bg-white px-3.5 text-[15px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
+                      className="mt-2 h-12 w-full rounded-full border border-line bg-white px-3.5 text-[15px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
                     >
                       {[5, 4, 3, 2, 1].map((value) => (
                         <option key={value} value={value}>
@@ -384,7 +384,7 @@ export function ProductDetails({
                     required
                     minLength={3}
                     maxLength={120}
-                    className="mt-2 h-12 w-full rounded-[5px] border border-line bg-white px-3.5 text-[15px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
+                    className="mt-2 h-12 w-full rounded-full border border-line bg-white px-3.5 text-[15px] font-normal normal-case tracking-normal text-ink outline-none transition-colors duration-150 focus:border-navy"
                   />
                 </label>
                 <label className="block text-[12px] font-semibold uppercase tracking-[0.1em] text-muted">
@@ -396,7 +396,7 @@ export function ProductDetails({
                     minLength={10}
                     maxLength={2000}
                     rows={4}
-                    className="mt-2 w-full rounded-[5px] border border-line bg-white px-3.5 py-3 text-[15px] font-normal normal-case tracking-normal leading-6 text-ink outline-none transition-colors duration-150 focus:border-navy"
+                    className="mt-2 w-full rounded-full border border-line bg-white px-3.5 py-3 text-[15px] font-normal normal-case tracking-normal leading-6 text-ink outline-none transition-colors duration-150 focus:border-navy"
                   />
                 </label>
               </div>
@@ -404,7 +404,7 @@ export function ProductDetails({
               <button
                 type="submit"
                 disabled={formState === "sending"}
-                className="mt-5 flex h-12 w-full items-center justify-center gap-2.5 rounded-[5px] bg-navy px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-5 flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-navy px-5 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-navy-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {formState === "sending" ? (
                   <>
@@ -451,7 +451,7 @@ export function ProductDetails({
         <div className="mt-7 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-10">
           <div className="space-y-5">
             {shippingNote ? (
-              <p className="max-w-[72ch] border-l-2 border-[#D97706] bg-warning-pale/60 px-4 py-3.5 text-[14px]! leading-7! text-ink">
+              <p className="max-w-[72ch] border-l-2 border-[#e85d10] bg-warning-pale/60 px-4 py-3.5 text-[14px]! leading-7! text-ink">
                 {shippingNote}
               </p>
             ) : null}
@@ -471,7 +471,7 @@ export function ProductDetails({
             )}
           </div>
 
-          <div className="border border-line bg-[#f8fafc] p-6">
+          <div className="border border-line bg-[#faf8f4] p-6">
             <h3 className="text-[16px]! font-semibold! leading-snug! text-navy">
               Need help before you order?
             </h3>

@@ -83,7 +83,7 @@ export function RichTextEditor({
       </div>
       {showPreview ? (
         <div
-          className="rich-text min-h-[180px] rounded-[6px] border border-admin-line bg-white px-3 py-2"
+          className="rich-text min-h-[180px] rounded-full border border-admin-line bg-white px-3 py-2"
           dangerouslySetInnerHTML={{
             __html: value
               ? sanitizeRichText(value)
@@ -100,7 +100,7 @@ export function RichTextEditor({
                 onClick={() => insert(command)}
                 title={command.label}
                 aria-label={command.label}
-                className="rounded-[4px] p-1.5 text-admin-muted hover:bg-white hover:text-ink"
+                className="rounded-full p-1.5 text-admin-muted hover:bg-white hover:text-ink"
               >
                 {command.icon}
               </button>

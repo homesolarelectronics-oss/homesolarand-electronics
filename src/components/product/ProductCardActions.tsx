@@ -10,7 +10,7 @@ import type { Product } from "@/types";
 // Hover is gated to fine pointers: iOS/Android leave :hover stuck after a
 // tap, so touch devices rely on the :active states below instead.
 const buttonClass =
-  "flex h-8 w-8 items-center justify-center rounded-[4px] bg-white text-navy shadow-[0_4px_14px_rgba(11,31,58,0.15)] transition-colors pointer-fine:hover:bg-brand pointer-fine:hover:text-white";
+  "flex h-8 w-8 items-center justify-center rounded-full bg-white text-navy shadow-[0_4px_14px_rgba(11,31,58,0.15)] transition-colors pointer-fine:hover:bg-brand pointer-fine:hover:text-white";
 
 /** Buy-now and quick add-to-cart actions pinned to the bottom of the card. */
 export function ProductCardBuyRow({
@@ -78,7 +78,7 @@ export function ProductCardBuyRow({
 
   return (
     <div
-      className={`flex flex-col gap-1.5 md:flex-row md:items-stretch md:gap-0 md:rounded-full md:border md:border-navy/10 md:bg-white md:shadow-[0_10px_24px_-16px_rgba(11,31,58,0.45)] md:transition-[border-color,box-shadow] md:duration-200 md:group-hover:border-[#D97706]/40 md:group-hover:shadow-[0_14px_28px_-16px_rgba(217,119,6,0.55)] ${
+      className={`flex flex-col gap-1.5 md:flex-row md:items-stretch md:gap-0 md:rounded-full md:border md:border-navy/10 md:bg-white md:shadow-[0_10px_24px_-16px_rgba(11,31,58,0.45)] md:transition-[border-color,box-shadow] md:duration-200 md:group-hover:border-[#e85d10]/40 md:group-hover:shadow-[0_14px_28px_-16px_rgba(217,119,6,0.55)] ${
         compact ? "mt-2 md:mt-2 md:h-9 md:p-0.5" : "mt-3 md:mt-3 md:h-11 md:p-1"
       }`}
     >
@@ -88,7 +88,7 @@ export function ProductCardBuyRow({
         type="button"
         onClick={buyNow}
         disabled={outOfStock || product.price == null}
-        className={`relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-[8px] border border-[#F59E0B] bg-[#F59E0B] px-2 text-center font-semibold leading-[1.15] text-[#0B1F3A] opacity-100 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0B1F3A] pointer-fine:hover:border-[#D97706] pointer-fine:hover:bg-[#D97706] active:border-[#B45309] active:bg-[#B45309] active:text-[#0B1F3A] disabled:cursor-not-allowed disabled:opacity-50 md:h-full md:min-w-0 md:flex-1 md:rounded-full md:border-0 md:bg-[linear-gradient(105deg,#F59E0B_0%,#FBBF24_100%)] md:px-4 md:text-[#0B1F3A] md:opacity-100 md:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_10px_-4px_rgba(217,119,6,0.65)] md:transition-[transform,filter,box-shadow] md:duration-200 md:pointer-fine:hover:-translate-y-px md:pointer-fine:hover:border-0 md:pointer-fine:hover:bg-[linear-gradient(105deg,#F59E0B_0%,#FBBF24_100%)] md:pointer-fine:hover:brightness-[1.03] md:pointer-fine:hover:text-[#0B1F3A] md:pointer-fine:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_16px_-6px_rgba(217,119,6,0.8)] md:active:translate-y-0 md:active:border-0 md:active:bg-[linear-gradient(105deg,#D97706_0%,#F59E0B_100%)] md:active:text-[#0B1F3A] md:active:brightness-95 ${
+        className={`relative flex w-full items-center justify-center gap-1.5 overflow-hidden rounded-full border border-[#ff6b1a] bg-[#ff6b1a] px-2 text-center font-semibold leading-[1.15] text-[#111111] opacity-100 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#111111] pointer-fine:hover:border-[#e85d10] pointer-fine:hover:bg-[#e85d10] active:border-[#c65310] active:bg-[#c65310] active:text-[#111111] disabled:cursor-not-allowed disabled:opacity-50 md:h-full md:min-w-0 md:flex-1 md:rounded-full md:border-0 md:bg-[linear-gradient(105deg,#ff6b1a_0%,#ff6b1a_100%)] md:px-4 md:text-[#111111] md:opacity-100 md:shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_10px_-4px_rgba(217,119,6,0.65)] md:transition-[transform,filter,box-shadow] md:duration-200 md:pointer-fine:hover:-translate-y-px md:pointer-fine:hover:border-0 md:pointer-fine:hover:bg-[linear-gradient(105deg,#ff6b1a_0%,#ff6b1a_100%)] md:pointer-fine:hover:brightness-[1.03] md:pointer-fine:hover:text-[#111111] md:pointer-fine:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_16px_-6px_rgba(217,119,6,0.8)] md:active:translate-y-0 md:active:border-0 md:active:bg-[linear-gradient(105deg,#e85d10_0%,#ff6b1a_100%)] md:active:text-[#111111] md:active:brightness-95 ${
           compact ? "h-9 text-[13px] md:px-3 md:text-[12px]" : "h-11 text-[15px] md:text-[13px]"
         }`}
       >
@@ -109,7 +109,7 @@ export function ProductCardBuyRow({
         disabled={outOfStock || product.price == null}
         aria-label={status === "added" ? "Added to cart" : "Add to cart"}
         title={status === "added" ? "Added to cart" : "Add to cart"}
-        className={`flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] border-2 border-[#0B1F3A] bg-[#0B1F3A] px-3 text-[13px] font-semibold text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#0B1F3A] pointer-fine:hover:bg-[#071527] active:bg-[#071527] disabled:cursor-not-allowed disabled:opacity-50 md:ml-0.5 md:h-full md:shrink-0 md:rounded-full md:border-0 md:px-0 md:text-[0px] md:transition-colors md:duration-200 ${
+        className={`flex h-11 w-full items-center justify-center gap-1.5 rounded-full border-2 border-[#111111] bg-[#111111] px-3 text-[13px] font-semibold text-white transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#111111] pointer-fine:hover:bg-[#0a0a0a] active:bg-[#0a0a0a] disabled:cursor-not-allowed disabled:opacity-50 md:ml-0.5 md:h-full md:shrink-0 md:rounded-full md:border-0 md:px-0 md:text-[0px] md:transition-colors md:duration-200 ${
           compact ? "md:w-8" : "md:w-9"
         } ${
           status === "added"
@@ -206,7 +206,7 @@ export function ProductViewDetailsLink({
       >
         <ScanSearch className="h-4 w-4 sm:h-5 sm:w-5" />
       </Link>
-      <span className="pointer-events-none absolute bottom-[calc(100%+10px)] right-0 whitespace-nowrap rounded-[4px] bg-navy px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-white opacity-0 shadow-[0_6px_20px_rgba(11,31,58,0.25)] transition-opacity duration-150 pointer-fine:group-hover/view:opacity-100">
+      <span className="pointer-events-none absolute bottom-[calc(100%+10px)] right-0 whitespace-nowrap rounded-full bg-navy px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-white opacity-0 shadow-[0_6px_20px_rgba(11,31,58,0.25)] transition-opacity duration-150 pointer-fine:group-hover/view:opacity-100">
         Click to view product details
       </span>
     </div>

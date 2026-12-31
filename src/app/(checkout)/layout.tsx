@@ -18,7 +18,7 @@ export default async function CheckoutLayout({ children }: { children: React.Rea
       currencyFormat={general.currencyFormat}
       currencySymbol={general.currencySymbol}
     >
-      <main id="main-content" className="min-h-screen bg-[#eef1f5] print:bg-white">{children}</main>
+      <main id="main-content" className="min-h-screen bg-[#f2f2f0] print:bg-white">{children}</main>
     </CurrencyProvider>
   );
 }

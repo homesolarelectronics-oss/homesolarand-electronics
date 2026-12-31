@@ -36,7 +36,7 @@ function IssueList({
   empty: string;
 }) {
   return (
-    <section className="rounded-[8px] border border-admin-line bg-white p-5">
+    <section className="rounded-full border border-admin-line bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
@@ -85,7 +85,7 @@ function IssueList({
 
 function Stat({ label, value, detail }: { label: string; value: string | number; detail?: string }) {
   return (
-    <div className="rounded-[8px] border border-admin-line bg-white p-4">
+    <div className="rounded-full border border-admin-line bg-white p-4">
       <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">{label}</p>
       <p className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-ink">{value}</p>
       {detail ? <p className="mt-1 text-[11px] leading-5 text-admin-muted">{detail}</p> : null}
@@ -228,7 +228,7 @@ export default async function SeoHealthPage() {
           </div>
 
           {configurationWarnings.length ? (
-            <section className="rounded-[8px] border border-warning/30 bg-warning-pale p-5">
+            <section className="rounded-full border border-warning/30 bg-warning-pale p-5">
               <h2 className="flex items-center gap-2 text-[15px] font-semibold text-ink">
                 <AlertTriangle className="h-4 w-4 text-warning" />
                 Configuration checks
@@ -286,7 +286,7 @@ export default async function SeoHealthPage() {
             />
           </div>
 
-          <section className="rounded-[8px] border border-admin-line bg-white p-5">
+          <section className="rounded-full border border-admin-line bg-white p-5">
             <h2 className="text-[15px] font-semibold text-ink">Discoverability URLs</h2>
             <p className="mt-1 text-[12px] text-admin-muted">
               Use these in Google Search Console, Bing Webmaster Tools and Google Merchant Center.

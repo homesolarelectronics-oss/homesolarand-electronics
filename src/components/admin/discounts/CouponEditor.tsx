@@ -214,11 +214,11 @@ export function CouponEditor({
 
             {value.scope === "categories" ? (
               <div className="mt-3">
-                <div className="max-h-[280px] space-y-1 overflow-y-auto rounded-[6px] border border-admin-line p-2">
+                <div className="max-h-[280px] space-y-1 overflow-y-auto rounded-full border border-admin-line p-2">
                   {categories.map((category) => (
                     <label
                       key={category.id}
-                      className="flex items-center gap-2 rounded-[4px] px-2 py-1.5 text-[13px] text-ink hover:bg-tile"
+                      className="flex items-center gap-2 rounded-full px-2 py-1.5 text-[13px] text-ink hover:bg-tile"
                     >
                       <input
                         type="checkbox"
@@ -279,7 +279,7 @@ export function CouponEditor({
       </div>
 
       <aside className="h-fit space-y-3 xl:sticky xl:top-[84px]">
-        <div className="rounded-[8px] border border-admin-line bg-white p-4">
+        <div className="rounded-full border border-admin-line bg-white p-4">
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">Coupon summary</p>
           <p className="mt-2 font-mono text-[16px] font-semibold uppercase text-ink">{value.code || "CODE"}</p>
           <p className="mt-1 text-[12px] text-admin-muted">
@@ -311,13 +311,13 @@ export function CouponEditor({
 
         <Link
           href="/admin/discounts/coupons"
-          className="inline-flex h-9 w-full items-center justify-center rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+          className="inline-flex h-9 w-full items-center justify-center rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
         >
           Back to coupons
         </Link>
 
         {!isNew ? (
-          <div className="rounded-[8px] border border-danger/25 bg-white p-4">
+          <div className="rounded-full border border-danger/25 bg-white p-4">
             <p className="text-[12px] font-semibold text-ink">Delete coupon</p>
             <p className="mt-1 text-[11px] leading-5 text-admin-muted">
               The code stops working immediately. Past orders keep their discounts.
@@ -327,7 +327,7 @@ export function CouponEditor({
                 trigger={
                   <button
                     type="button"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-danger/30 bg-white px-3 text-[11px] font-medium text-danger hover:bg-danger-pale"
+                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-danger/30 bg-white px-3 text-[11px] font-medium text-danger hover:bg-danger-pale"
                   >
                     <Trash2 className="h-3 w-3" />
                     Delete coupon

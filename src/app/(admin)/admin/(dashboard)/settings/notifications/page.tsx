@@ -24,7 +24,7 @@ export default async function NotificationSettingsPage() {
       />
       <PageBody>
         {!smtp.ready ? (
-          <div className="mb-4 flex items-start gap-3 rounded-[8px] border border-warning/30 bg-warning-pale px-4 py-3 text-[13px] text-warning">
+          <div className="mb-4 flex items-start gap-3 rounded-full border border-warning/30 bg-warning-pale px-4 py-3 text-[13px] text-warning">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
               <p className="font-semibold">Email alerts are disabled until SMTP is configured.</p>
@@ -40,7 +40,7 @@ export default async function NotificationSettingsPage() {
           </div>
         ) : null}
         {missingRecipients.length ? (
-          <div className="mb-4 rounded-[8px] border border-admin-line bg-tile px-4 py-3 text-[12px] text-admin-muted">
+          <div className="mb-4 rounded-full border border-admin-line bg-tile px-4 py-3 text-[12px] text-admin-muted">
             No recipients are saved for: {missingRecipients.join(", ")}. Alerts for those events stay disabled even
             when the toggle is on.
           </div>

@@ -36,7 +36,7 @@ const STATUS_LABELS: Record<string, string> = {
 function getStatusBadge(status: string) {
   return (
     <span
-      className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-medium ${
+      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${
         STATUS_STYLES[status] ?? STATUS_STYLES.new
       }`}
     >
@@ -66,9 +66,9 @@ export default async function AccountPage() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-[12px] border border-line bg-white p-6">
+          <div className="rounded-full border border-line bg-white p-6">
             <div className="flex items-center gap-3">
-              <div className="rounded-[8px] bg-brand/10 p-3">
+              <div className="rounded-full bg-brand/10 p-3">
                 <Package className="h-6 w-6 text-brand" />
               </div>
               <div>
@@ -77,9 +77,9 @@ export default async function AccountPage() {
               </div>
             </div>
           </div>
-          <div className="rounded-[12px] border border-line bg-white p-6">
+          <div className="rounded-full border border-line bg-white p-6">
             <div className="flex items-center gap-3">
-              <div className="rounded-[8px] bg-info/10 p-3">
+              <div className="rounded-full bg-info/10 p-3">
                 <Truck className="h-6 w-6 text-info" />
               </div>
               <div>
@@ -88,9 +88,9 @@ export default async function AccountPage() {
               </div>
             </div>
           </div>
-          <div className="rounded-[12px] border border-line bg-white p-6">
+          <div className="rounded-full border border-line bg-white p-6">
             <div className="flex items-center gap-3">
-              <div className="rounded-[8px] bg-purple/10 p-3">
+              <div className="rounded-full bg-purple/10 p-3">
                 <Heart className="h-6 w-6 text-purple" />
               </div>
               <div>
@@ -99,9 +99,9 @@ export default async function AccountPage() {
               </div>
             </div>
           </div>
-          <div className="rounded-[12px] border border-line bg-white p-6">
+          <div className="rounded-full border border-line bg-white p-6">
             <div className="flex items-center gap-3">
-              <div className="rounded-[8px] bg-green/10 p-3">
+              <div className="rounded-full bg-green/10 p-3">
                 <Star className="h-6 w-6 text-green" />
               </div>
               <div>
@@ -113,7 +113,7 @@ export default async function AccountPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <div className="rounded-[12px] border border-line bg-white">
+          <div className="rounded-full border border-line bg-white">
             <div className="border-b border-line px-6 py-4 flex items-center justify-between">
               <h2 className="text-[18px] font-semibold text-ink">Recent Orders</h2>
               <Link href="/account/orders" className="text-sm font-medium text-brand hover:underline">
@@ -129,7 +129,7 @@ export default async function AccountPage() {
                     className="px-6 py-4 flex items-center justify-between hover:bg-tile/50 transition-colors"
                   >
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 rounded-[8px] bg-tile flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-full bg-tile flex items-center justify-center">
                         <Package className="h-5 w-5 text-muted" />
                       </div>
                       <div>
@@ -152,7 +152,7 @@ export default async function AccountPage() {
             </div>
           </div>
 
-          <div className="rounded-[12px] border border-line bg-white">
+          <div className="rounded-full border border-line bg-white">
             <div className="border-b border-line px-6 py-4 flex items-center justify-between">
               <h2 className="text-[18px] font-semibold text-ink">In Progress</h2>
             </div>
@@ -182,27 +182,27 @@ export default async function AccountPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <Link href="/account/orders" className="rounded-[12px] border border-line bg-white p-6 hover:border-brand/40 transition-colors">
+          <Link href="/account/orders" className="rounded-full border border-line bg-white p-6 hover:border-brand/40 transition-colors">
             <div className="flex items-center gap-3 mb-3">
-              <div className="rounded-[8px] bg-navy/10 p-3">
+              <div className="rounded-full bg-navy/10 p-3">
                 <Package className="h-6 w-6 text-navy" />
               </div>
               <h3 className="text-[16px] font-semibold text-ink">My Orders</h3>
             </div>
             <p className="text-muted">View order history, track deliveries, download invoices</p>
           </Link>
-          <Link href="/account/addresses" className="rounded-[12px] border border-line bg-white p-6 hover:border-brand/40 transition-colors">
+          <Link href="/account/addresses" className="rounded-full border border-line bg-white p-6 hover:border-brand/40 transition-colors">
             <div className="flex items-center gap-3 mb-3">
-              <div className="rounded-[8px] bg-green/10 p-3">
+              <div className="rounded-full bg-green/10 p-3">
                 <MapPin className="h-6 w-6 text-green" />
               </div>
               <h3 className="text-[16px] font-semibold text-ink">Addresses</h3>
             </div>
             <p className="text-muted">Manage delivery addresses across Rwanda</p>
           </Link>
-          <Link href="/account/wishlist" className="rounded-[12px] border border-line bg-white p-6 hover:border-brand/40 transition-colors">
+          <Link href="/account/wishlist" className="rounded-full border border-line bg-white p-6 hover:border-brand/40 transition-colors">
             <div className="flex items-center gap-3 mb-3">
-              <div className="rounded-[8px] bg-purple/10 p-3">
+              <div className="rounded-full bg-purple/10 p-3">
                 <Heart className="h-6 w-6 text-purple" />
               </div>
               <h3 className="text-[16px] font-semibold text-ink">Wishlist</h3>

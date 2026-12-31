@@ -116,8 +116,8 @@ export function ProductPicker({
           {value.map((id, index) => {
             const option = knownById[id];
             return (
-              <li key={id} className="flex items-center gap-2 rounded-[6px] border border-admin-line bg-white p-2">
-                <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-[4px] bg-tile">
+              <li key={id} className="flex items-center gap-2 rounded-full border border-admin-line bg-white p-2">
+                <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-tile">
                   {option?.image ? (
                     <Image src={option.image} alt="" fill sizes="40px" className="object-cover" />
                   ) : (
@@ -139,7 +139,7 @@ export function ProductPicker({
                     type="button"
                     onClick={() => move(index, -1)}
                     disabled={index === 0}
-                    className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
+                    className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
                     aria-label={`Move ${option?.name ?? "product"} up`}
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
@@ -148,7 +148,7 @@ export function ProductPicker({
                     type="button"
                     onClick={() => move(index, 1)}
                     disabled={index === value.length - 1}
-                    className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
+                    className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
                     aria-label={`Move ${option?.name ?? "product"} down`}
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
@@ -156,7 +156,7 @@ export function ProductPicker({
                   <button
                     type="button"
                     onClick={() => onChange(value.filter((entry) => entry !== id))}
-                    className="rounded-[4px] p-1 text-admin-muted hover:bg-danger-pale hover:text-danger"
+                    className="rounded-full p-1 text-admin-muted hover:bg-danger-pale hover:text-danger"
                     aria-label={`Remove ${option?.name ?? "product"}`}
                   >
                     <X className="h-3.5 w-3.5" />
@@ -167,7 +167,7 @@ export function ProductPicker({
           })}
         </ul>
       ) : (
-        <p className="mt-1.5 rounded-[6px] border border-dashed border-admin-line px-3 py-3 text-center text-[11px] text-admin-muted">
+        <p className="mt-1.5 rounded-full border border-dashed border-admin-line px-3 py-3 text-center text-[11px] text-admin-muted">
           No products selected. Automatic mode uses the storefront ordering.
         </p>
       )}
@@ -194,7 +194,7 @@ export function ProductPicker({
           aria-label="Search products to add"
         />
         {open && query ? (
-          <div className="absolute left-0 right-0 top-11 z-30 max-h-[280px] overflow-y-auto rounded-[6px] border border-admin-line bg-white shadow-[0_12px_32px_rgba(16,24,40,0.14)]">
+          <div className="absolute left-0 right-0 top-11 z-30 max-h-[280px] overflow-y-auto rounded-full border border-admin-line bg-white shadow-[0_12px_32px_rgba(16,24,40,0.14)]">
             {searching ? (
               <p className="px-3 py-4 text-center text-[12px] text-admin-muted">Searching...</p>
             ) : results.length ? (
@@ -208,7 +208,7 @@ export function ProductPicker({
                     disabled={added || value.length >= max}
                     className="flex w-full items-center gap-2 border-b border-admin-line px-3 py-2 text-left last:border-b-0 hover:bg-tile disabled:opacity-55"
                   >
-                    <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-[4px] bg-tile">
+                    <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-tile">
                       {item.image ? <Image src={item.image} alt="" fill sizes="32px" className="object-cover" /> : null}
                     </span>
                     <span className="min-w-0 flex-1">

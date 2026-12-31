@@ -23,7 +23,7 @@ function CtaFields({
   onRemove?: () => void;
 }) {
   return (
-    <div className="grid gap-2 rounded-[6px] border border-admin-line p-3 md:grid-cols-[1fr_1.4fr_40px]">
+    <div className="grid gap-2 rounded-full border border-admin-line p-3 md:grid-cols-[1fr_1.4fr_40px]">
       <input
         className="admin-field"
         aria-label={`${idPrefix} button label`}
@@ -42,7 +42,7 @@ function CtaFields({
         <button
           type="button"
           onClick={onRemove}
-          className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
           aria-label={`Remove ${idPrefix} button`}
         >
           <Trash2 className="h-3.5 w-3.5" />
@@ -90,7 +90,7 @@ export function SaleEditor({ initial }: { initial: SiteContentData["sale"] }) {
               <button
                 type="button"
                 onClick={() => setValue({ ...value, buttons: [...value.buttons, { label: "", href: "" }] })}
-                className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add button
@@ -113,7 +113,7 @@ export function SaleEditor({ initial }: { initial: SiteContentData["sale"] }) {
             />
           ))}
           {!value.buttons.length ? (
-            <p className="rounded-[6px] border border-dashed border-admin-line px-3 py-3 text-center text-[12px] text-admin-muted">
+            <p className="rounded-full border border-dashed border-admin-line px-3 py-3 text-center text-[12px] text-admin-muted">
               No buttons. The strip will only show its heading and text.
             </p>
           ) : null}
@@ -192,7 +192,7 @@ export function PromosEditor({ initial }: { initial: SiteContentData["promos"] }
                   },
                 ])
               }
-              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               <Plus className="h-3.5 w-3.5" />
               Add banner
@@ -202,7 +202,7 @@ export function PromosEditor({ initial }: { initial: SiteContentData["promos"] }
       >
         <div className="space-y-4">
           {value.map((promo, index) => (
-            <div key={promo.id} className="rounded-[6px] border border-admin-line p-4">
+            <div key={promo.id} className="rounded-full border border-admin-line p-4">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[12px] font-semibold text-ink">Banner {index + 1}</p>
                 <div className="flex items-center gap-1">
@@ -215,7 +215,7 @@ export function PromosEditor({ initial }: { initial: SiteContentData["promos"] }
                       setValue(next);
                     }}
                     disabled={index === 0}
-                    className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
+                    className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
                     aria-label={`Move banner ${index + 1} up`}
                   >
                     <ArrowUp className="h-3.5 w-3.5" />
@@ -229,7 +229,7 @@ export function PromosEditor({ initial }: { initial: SiteContentData["promos"] }
                       setValue(next);
                     }}
                     disabled={index === value.length - 1}
-                    className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
+                    className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
                     aria-label={`Move banner ${index + 1} down`}
                   >
                     <ArrowDown className="h-3.5 w-3.5" />
@@ -237,7 +237,7 @@ export function PromosEditor({ initial }: { initial: SiteContentData["promos"] }
                   <button
                     type="button"
                     onClick={() => setValue(value.filter((_, position) => position !== index))}
-                    className="rounded-[4px] p-1 text-admin-muted hover:bg-danger-pale hover:text-danger"
+                    className="rounded-full p-1 text-admin-muted hover:bg-danger-pale hover:text-danger"
                     aria-label={`Remove banner ${index + 1}`}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -312,7 +312,7 @@ export function PromosEditor({ initial }: { initial: SiteContentData["promos"] }
             </div>
           ))}
           {!value.length ? (
-            <p className="rounded-[6px] border border-dashed border-admin-line px-3 py-4 text-center text-[12px] text-admin-muted">
+            <p className="rounded-full border border-dashed border-admin-line px-3 py-4 text-center text-[12px] text-admin-muted">
               No promo banners. The promo section will render empty.
             </p>
           ) : null}
@@ -407,7 +407,7 @@ export function ProductSectionEditor({
           </Field>
         </FieldGrid>
 
-        <div className="mt-4 rounded-[6px] border border-admin-line p-3">
+        <div className="mt-4 rounded-full border border-admin-line p-3">
           <p className="admin-label mb-0">Which products appear</p>
           <div className="mt-2 flex flex-wrap gap-4">
             <label className="flex items-center gap-2 text-[13px] text-ink">
@@ -688,7 +688,7 @@ export function ClientsEditor({ initial }: { initial: SiteContentData["clients"]
             <button
               type="button"
               onClick={() => setValue({ ...value, logos: [...value.logos, { name: "", image: "", href: "#" }] })}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               <Plus className="h-3.5 w-3.5" />
               Add logo
@@ -706,13 +706,13 @@ export function ClientsEditor({ initial }: { initial: SiteContentData["clients"]
         </Field>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {value.logos.map((logo, index) => (
-            <div key={index} className="rounded-[6px] border border-admin-line p-3">
+            <div key={index} className="rounded-full border border-admin-line p-3">
               <div className="flex items-start justify-between">
                 <p className="text-[12px] font-semibold text-ink">Logo {index + 1}</p>
                 <button
                   type="button"
                   onClick={() => setValue({ ...value, logos: value.logos.filter((_, position) => position !== index) })}
-                  className="rounded-[4px] p-1 text-admin-muted hover:bg-danger-pale hover:text-danger"
+                  className="rounded-full p-1 text-admin-muted hover:bg-danger-pale hover:text-danger"
                   aria-label={`Remove logo ${index + 1}`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -739,7 +739,7 @@ export function ClientsEditor({ initial }: { initial: SiteContentData["clients"]
           ))}
         </div>
         {!value.logos.length ? (
-          <p className="mt-3 rounded-[6px] border border-dashed border-admin-line px-3 py-4 text-center text-[12px] text-admin-muted">
+          <p className="mt-3 rounded-full border border-dashed border-admin-line px-3 py-4 text-center text-[12px] text-admin-muted">
             No client logos. The client strip will be hidden.
           </p>
         ) : null}
@@ -788,7 +788,7 @@ export function SectionOrderEditor({ initial }: { initial: SiteContentData["sect
           {value.map((section, index) => (
             <li
               key={section}
-              className="flex items-center gap-2 rounded-[6px] border border-admin-line bg-white px-3 py-2"
+              className="flex items-center gap-2 rounded-full border border-admin-line bg-white px-3 py-2"
             >
               <span className="flex h-5 w-5 items-center justify-center rounded-full bg-tile text-[10px] font-semibold text-admin-muted">
                 {index + 1}
@@ -798,7 +798,7 @@ export function SectionOrderEditor({ initial }: { initial: SiteContentData["sect
                 type="button"
                 onClick={() => move(index, -1)}
                 disabled={index === 0}
-                className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
+                className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
                 aria-label={`Move ${SECTION_LABELS[section]} up`}
               >
                 <ArrowUp className="h-3.5 w-3.5" />
@@ -807,7 +807,7 @@ export function SectionOrderEditor({ initial }: { initial: SiteContentData["sect
                 type="button"
                 onClick={() => move(index, 1)}
                 disabled={index === value.length - 1}
-                className="rounded-[4px] p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
+                className="rounded-full p-1 text-admin-muted hover:bg-tile hover:text-ink disabled:opacity-30"
                 aria-label={`Move ${SECTION_LABELS[section]} down`}
               >
                 <ArrowDown className="h-3.5 w-3.5" />
@@ -815,7 +815,7 @@ export function SectionOrderEditor({ initial }: { initial: SiteContentData["sect
               <button
                 type="button"
                 onClick={() => setValue(value.filter((entry) => entry !== section))}
-                className="rounded-[4px] p-1 text-admin-muted hover:bg-danger-pale hover:text-danger"
+                className="rounded-full p-1 text-admin-muted hover:bg-danger-pale hover:text-danger"
                 aria-label={`Hide ${SECTION_LABELS[section]}`}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -824,7 +824,7 @@ export function SectionOrderEditor({ initial }: { initial: SiteContentData["sect
           ))}
         </ol>
         {!value.length ? (
-          <p className="mt-3 rounded-[6px] border border-danger/25 bg-danger-pale px-3 py-2 text-[12px] text-danger">
+          <p className="mt-3 rounded-full border border-danger/25 bg-danger-pale px-3 py-2 text-[12px] text-danger">
             At least one section must remain visible.
           </p>
         ) : null}
@@ -837,7 +837,7 @@ export function SectionOrderEditor({ initial }: { initial: SiteContentData["sect
                   key={section}
                   type="button"
                   onClick={() => setValue([...value, section])}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-dashed border-admin-line bg-white px-3 text-[12px] text-admin-muted hover:border-brand hover:text-ink"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-admin-line bg-white px-3 text-[12px] text-admin-muted hover:border-brand hover:text-ink"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   {SECTION_LABELS[section]}

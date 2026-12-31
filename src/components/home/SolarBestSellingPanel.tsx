@@ -4,12 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { SPRING_SOFT } from "@/lib/motion";
 import { CampaignBanner } from "@/components/home/CampaignBanner";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductGridSkeleton } from "@/components/ui/Skeleton";
 import type { Product, SiteContentData } from "@/types";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 12;
 
 export type SolarCategoryLink = {
   id: string;
@@ -18,217 +17,172 @@ export type SolarCategoryLink = {
 };
 
 /**
- * The Best Selling section, branded for Solar System: the tall left banner
- * carries the Solar System category hierarchy (each entry ends with "+"), and
- * the six product cards start as the dynamic Solar System pool. Selecting a
- * category filters the cards to that category only, paginated six at a time
- * with a next/previous pair when the category holds more than six products.
+ * Best Selling section (Solar System): single white container.
+ * Left: narrow white banner + category checkboxes. Center/right: 12 product cards (4 columns).
+ * Bottom action row: small grey rounded button [5px] with nine-dot menu + "View all Solar System" + arrow.
  */
 export function SolarBestSellingPanel({
   banner,
   categories,
   initialProducts,
 }: {
-  banner: SiteContentData["bestSelling"]["banner"];
+  banner?: SiteContentData["bestSelling"]["banner"];
   categories: SolarCategoryLink[];
   initialProducts: Product[];
 }) {
-  // Deep-link support: /#solar-panels opens the section already filtered. The
-  // initial read happens in the state initializer (no cascading render).
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(() => {
-    if (typeof window === "undefined") return null;
+  const [selectedSlug, setSelectedSlug] = useState<string>(() => {
+    if (typeof window === "undefined") return "";
     const fromHash = window.location.hash.replace("#", "");
-    return fromHash && categories.some((category) => category.slug === fromHash) ? fromHash : null;
+    return fromHash && categories.some((category) => category.slug === fromHash) ? fromHash : "";
   });
-  const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(initialProducts.length);
+  const [products, setProducts] = useState<Product[]>(initialProducts.slice(0, PAGE_SIZE));
   const [loading, setLoading] = useState(false);
 
   const categoryLinks = useMemo(
     () => [
-      { id: "all", slug: "", name: "Solar System Products" },
+      { id: "all", slug: "", name: "All Solar System" },
       ...categories.map((category) => ({ id: category.id, slug: category.slug, name: category.name })),
     ],
     [categories],
   );
 
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const hasMultipleCategories = categoryLinks.length > 1;
+  const isActive = (slug: string) => selectedSlug === slug;
 
-  // Show unified nav when there are multiple categories (we know these have many products)
-  // The pagination total will be updated from the API on first page change
-  const showBottomNav = hasMultipleCategories;
-
-  const loadCategory = useCallback(async (slug: string | null, targetPage: number) => {
+  const loadCategory = useCallback(async (slug: string | null) => {
     setLoading(true);
     try {
-      // Super slugs aggregate their children, so "solar-system" lists the whole
-      // department paginated.
       const query = slug ? `category=${encodeURIComponent(slug)}` : "category=solar-system";
-      const response = await fetch(`/api/products?${query}&page=${targetPage}&limit=${PAGE_SIZE}`);
+      const response = await fetch(`/api/products?${query}&limit=${PAGE_SIZE}`);
       const data = await response.json();
       if (data?.products) {
-        setProducts(data.products);
-        setTotal(typeof data.total === "number" ? data.total : data.products.length);
-        setPage(typeof data.page === "number" ? data.page : targetPage);
+        setProducts(data.products.slice(0, PAGE_SIZE));
       }
     } catch {
-      // Keep the current cards visible on failure; the section stays usable.
+      // Keep the current cards visible on failure.
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // When the page is opened on a category hash, load that category's page one
-  // (deferred so the effect body itself performs no state updates).
-  const initialSlug = selectedSlug;
   useEffect(() => {
-    if (!initialSlug) return;
-    const timer = setTimeout(() => void loadCategory(initialSlug, 1), 0);
+    const timer = setTimeout(() => void loadCategory(selectedSlug), 0);
     return () => clearTimeout(timer);
-  }, [initialSlug, loadCategory]);
+  }, [selectedSlug, loadCategory]);
 
   const selectCategory = useCallback(
-    (slug: string | null) => {
+    (slug: string) => {
       setSelectedSlug(slug);
-      void loadCategory(slug, 1);
+      void loadCategory(slug);
     },
     [loadCategory],
   );
 
-  const isActive = (slug: string) => selectedSlug === (slug || null);
-
-  const hierarchyButtons = (variant: "banner" | "chips") =>
-    categoryLinks.map((link) => {
-      const active = isActive(link.slug);
-      if (variant === "banner") {
-        return (
-          <button
-            key={link.id}
-            type="button"
-            onClick={() => selectCategory(link.slug || null)}
-            aria-pressed={active}
-            className={`flex w-full items-center justify-between gap-2 rounded-[4px] border px-4 py-2.5 text-[13px] font-semibold transition-colors ${
-              active
-                ? "border-amber bg-white text-navy shadow-[0_3px_12px_rgba(0,0,0,0.25)]"
-                : "border-white/40 text-white/85 hover:border-white hover:bg-white/10 hover:text-white"
-            }`}
-          >
-            <span className="truncate">{link.name}</span>
-            <span
-              className={`text-[15px] font-bold leading-none ${active ? "text-amber-deep" : "text-white/60"}`}
-              aria-hidden="true"
-            >
-              +
-            </span>
-          </button>
-        );
-      }
-      return (
-        <button
-          key={link.id}
-          type="button"
-          onClick={() => selectCategory(link.slug || null)}
-          aria-pressed={active}
-          className={`whitespace-nowrap rounded-[4px] border px-3.5 py-2 text-[12px] font-semibold transition-colors ${
-            active ? "border-amber bg-amber text-navy" : "border-line text-muted hover:border-brand hover:text-brand"
-          }`}
-        >
-          {link.name} <span aria-hidden="true">+</span>
-        </button>
-      );
-    });
-
-  const goToPage = useCallback((targetPage: number) => {
-    void loadCategory(selectedSlug, targetPage);
-  }, [selectedSlug, loadCategory]);
-
   return (
-    <div className="flex flex-col gap-4">
-      {/* Mobile access to the same hierarchy, above the cards. */}
-      <div className="lg:hidden">
-        <div className="overflow-x-auto rounded-[5px] border border-line bg-white px-4 py-3">
-          <div className="flex flex-nowrap gap-4">{hierarchyButtons("chips")}</div>
+    <section className="flex flex-col gap-4">
+      {/* Section header. */}
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div className="flex-1">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
+            Best Selling
+          </p>
+          <h2 className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-ink sm:text-[26px]">
+            Solar System
+          </h2>
         </div>
+        <button
+          type="button"
+          className="inline-flex items-center gap-2 rounded-full border border-line bg-white text-[11px] font-medium text-ink transition-colors hover:bg-brand hover:text-white hover:border-brand px-3 py-1.5 sm:px-4 sm:py-2"
+          onClick={() => {
+            if (selectedSlug) {
+              window.location.hash = selectedSlug;
+            }
+          }}
+        >
+          Shop Solar System Products <span aria-hidden="true">→</span>
+        </button>
       </div>
 
-      <div className="flex flex-col gap-4 lg:min-h-[460px] lg:flex-row lg:items-stretch">
-        {/* Left tall column: stretches to exactly the height of the card grid on
-            its right (flex stretch), so it grows and shrinks with the six-card
-            height instead of forcing its own. */}
-        <div
-          data-testid="solar-left-column"
-          className="relative hidden lg:block lg:w-[427px] lg:shrink-0"
-        >
-          {/* Absolute fill keeps the category list from stretching the row (and
-              the product cards): the card grid alone decides the row height. */}
-          <div className="absolute inset-0 flex flex-col">
-            <CampaignBanner
-              banner={banner}
-              tone="navy"
-              className="flex-1"
-              style={{ minHeight: 230 }}
-            />
-            <nav
-              aria-label="Solar System categories"
-              className="max-h-[420px] min-h-0 shrink space-y-1.5 overflow-y-auto bg-[linear-gradient(180deg,#013B78_0%,#01264E_100%)] px-8 py-6 text-white [scrollbar-width:thin]"
-            >
-              {hierarchyButtons("banner")}
+      {/* Main container: white background, soft rounded corners (no pill/circle). */}
+      <div className="border border-line bg-white rounded-xl shadow-sm">
+        <div className="flex flex-col lg:flex-row">
+          {/* Left: narrow white banner alone + category checkboxes. */}
+          <div className="lg:w-[320px] lg:shrink-0 border-r border-line p-4 sm:p-6">
+            <CampaignBanner banner={banner!} tone="navy" noImage className="mb-6" />
+            <nav aria-label="Solar System categories" className="space-y-2">
+              {categoryLinks.map((link) => (
+                <label
+                  key={link.id}
+                  className="flex items-center gap-2 rounded-lg border border-transparent bg-transparent px-3 py-2 text-sm font-medium transition-colors cursor-pointer group hover:bg-brand/5"
+                >
+                  <input
+                    type="checkbox"
+                    checked={isActive(link.slug)}
+                    onChange={() => selectCategory(link.slug)}
+                    className="rounded border-brand text-brand bg-white accent-brand focus:ring-2 focus:ring-brand/20"
+                    aria-label={link.name}
+                  />
+                  <span className="truncate">{link.name}</span>
+                </label>
+              ))}
             </nav>
           </div>
-        </div>
 
-        {/* The cards. Their height is what the left column matches. */}
-        <div
-          data-testid="solar-card-grid"
-          className="grid flex-1 -mx-3 grid-cols-2 content-start gap-1 lg:mx-0 lg:grid-cols-3 lg:gap-5"
-        >
-          {loading ? (
-            <ProductGridSkeleton count={PAGE_SIZE} className="contents" />
-          ) : (
-            products.map((product) => (
-              <motion.div
-                key={product.id}
-                layout
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={SPRING_SOFT}
-                className="h-full"
+          {/* Right: product cards grid (12 cards, 4 columns) — no bg. */}
+          <div className="flex-1 min-w-0 p-4 sm:p-6">
+            <div
+              data-testid="solar-card-grid"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5"
+            >
+              {loading ? (
+                <ProductGridSkeleton count={12} className="contents" />
+              ) : (
+                products.map((product) => (
+                  <motion.div
+                    key={product.id}
+                    layout
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={SPRING_SOFT}
+                    className="h-full"
+                  >
+                    <ProductCard product={product} />
+                  </motion.div>
+                ))
+              )}
+            </div>
+
+            {/* Bottom action row: small grey rounded button [5px] with nine-dot menu + View all + arrow. */}
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                className="inline-flex items-center gap-2 rounded-[5px] border border-line bg-white px-4 py-2 text-[12px] font-medium text-ink shadow-sm transition-colors hover:bg-tile hover:text-brand hover:border-brand"
+                onClick={() => {
+                  setSelectedSlug("");
+                  void loadCategory("");
+                }}
               >
-                <ProductCard product={product} />
-              </motion.div>
-            ))
-          )}
+                {/* Nine-dot hamburger menu icon */}
+                <span className="flex h-[16px] w-[16px] flex-col gap-1.5">
+                  {[1, 2, 3].map((row) => (
+                    <span
+                      key={row}
+                      className="flex h-[1.5px] w-5 items-center gap-1.5 bg-ink transition-transform duration-200"
+                    >
+                      {[1, 2, 3].map((dot) => (
+                        <div key={dot} className="h-[1.5px] w-[1.5px] rounded-full bg-ink" />
+                      ))}
+                    </span>
+                  ))}
+                </span>
+                <span className="font-semibold">View all Solar System</span>
+                <span className="h-4 w-4 flex items-center justify-center text-muted">
+                  <span className="h-[1.5px] w-4 bg-ink" />
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-
-      {/* Page navigation row: full-width white bar with chevrons + page number */}
-      {showBottomNav && pages > 1 ? (
-        <div className="flex items-center justify-center gap-4 bg-white border-t border-line px-4 py-3 lg:px-6">
-          <button
-            type="button"
-            onClick={() => goToPage(page - 1)}
-            disabled={page <= 1 || loading}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-navy shadow-sm transition-colors enabled:hover:border-brand enabled:hover:text-brand enabled:hover:shadow-[0_4px_12px_rgba(11,31,58,0.12)] disabled:opacity-40 disabled:shadow-none"
-            aria-label="Previous page"
-          >
-            <ChevronLeft className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
-          </button>
-          <p className="text-[12px] font-medium text-muted whitespace-nowrap">
-            Page {page} of {pages}
-          </p>
-          <button
-            type="button"
-            onClick={() => goToPage(page + 1)}
-            disabled={page >= pages || loading}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-amber text-navy shadow-[0_4px_12px_rgba(217,119,6,0.25)] transition-colors enabled:hover:bg-amber-deep enabled:hover:shadow-[0_6px_16px_rgba(217,119,6,0.35)] disabled:opacity-40 disabled:shadow-none"
-            aria-label="Next page"
-          >
-            <ChevronRight className="h-5 w-5" strokeWidth={2.2} aria-hidden="true" />
-          </button>
-        </div>
-      ) : null}
-    </div>
+    </section>
   );
 }

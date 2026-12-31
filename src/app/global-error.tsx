@@ -19,14 +19,14 @@ export default function GlobalError({
           placeItems: "center",
           fontFamily: "system-ui, -apple-system, sans-serif",
           background: "#ffffff",
-          color: "#101828",
+          color: "#1a1a1a",
           padding: "24px",
           textAlign: "center",
         }}
       >
         <main>
           <h1 style={{ fontSize: "28px", fontWeight: 600, margin: 0 }}>Something went wrong</h1>
-          <p style={{ marginTop: "12px", color: "#5b6472", fontSize: "14px", lineHeight: 1.6 }}>
+          <p style={{ marginTop: "12px", color: "#5c5c5c", fontSize: "14px", lineHeight: 1.6 }}>
             The application hit an unexpected error. Please try again.
           </p>
           <button
@@ -38,7 +38,7 @@ export default function GlobalError({
               padding: "0 28px",
               borderRadius: "9999px",
               border: 0,
-              background: "#0b1f3a",
+              background: "#111111",
               color: "#ffffff",
               fontSize: "11px",
               fontWeight: 600,

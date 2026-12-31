@@ -95,7 +95,7 @@ function PeriodFilter({
 
   return (
     <div className="mx-auto flex w-full max-w-[560px] flex-col items-center gap-3">
-      <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-[8px] border border-admin-line bg-white p-1 shadow-[0_6px_18px_rgba(16,24,40,0.06)]">
+      <div className="inline-flex flex-wrap items-center justify-center gap-1 rounded-full border border-admin-line bg-white p-1 shadow-[0_6px_18px_rgba(16,24,40,0.06)]">
         <CalendarRange className="ml-2 mr-1 h-4 w-4 shrink-0 text-admin-muted" aria-hidden="true" />
         {PERIOD_OPTIONS.map((option) => (
           <button
@@ -106,7 +106,7 @@ function PeriodFilter({
               onPeriod(option.value);
             }}
             aria-pressed={period === option.value}
-            className={`h-8 rounded-[6px] px-4 text-[12px] font-semibold transition-colors ${
+            className={`h-8 rounded-full px-4 text-[12px] font-semibold transition-colors ${
               period === option.value
                 ? "bg-navy text-white"
                 : "text-admin-muted hover:bg-tile hover:text-ink"
@@ -122,7 +122,7 @@ function PeriodFilter({
             onPeriod("custom");
           }}
           aria-pressed={isCustom}
-          className={`h-8 rounded-[6px] px-4 text-[12px] font-semibold transition-colors ${
+          className={`h-8 rounded-full px-4 text-[12px] font-semibold transition-colors ${
             isCustom ? "bg-navy text-white" : "text-admin-muted hover:bg-tile hover:text-ink"
           }`}
         >
@@ -229,7 +229,7 @@ export default function OverviewPage() {
         />
 
         {loadError ? (
-          <div className="mx-auto mt-6 max-w-[900px] rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-[13px] text-danger">
+          <div className="mx-auto mt-6 max-w-[900px] rounded-full border border-danger/20 bg-danger-pale px-4 py-3 text-[13px] text-danger">
             Overview data could not be loaded. Refresh the page to try again.
           </div>
         ) : null}
@@ -239,9 +239,9 @@ export default function OverviewPage() {
           {data.canEditInventory ? (
             <Link
               href="/admin/inventory"
-              className="flex flex-wrap items-center gap-4 rounded-[10px] border border-brand/30 bg-brand/5 px-5 py-4 transition-colors hover:border-brand"
+              className="flex flex-wrap items-center gap-4 rounded-full border border-brand/30 bg-brand/5 px-5 py-4 transition-colors hover:border-brand"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] bg-brand/15 text-brand-deep">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand-deep">
                 <Camera className="h-5 w-5" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
@@ -255,7 +255,7 @@ export default function OverviewPage() {
           ) : null}
 
           {/* 1 — total products in stock */}
-          <section className="rounded-[10px] border border-admin-line bg-white p-5 sm:p-6">
+          <section className="rounded-full border border-admin-line bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-admin-muted">Total products in stock</p>
@@ -264,14 +264,14 @@ export default function OverviewPage() {
                 </p>
                 <p className="mt-2 text-[12px] text-admin-muted">Published products holding at least one unit.</p>
               </div>
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[10px] bg-brand/10 text-brand">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand/10 text-brand">
                 <PackageCheck className="h-7 w-7" aria-hidden="true" />
               </span>
             </div>
           </section>
 
           {/* 2 — super category cardinality */}
-          <section className="rounded-[10px] border border-admin-line bg-white p-5 sm:p-6">
+          <section className="rounded-full border border-admin-line bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-[15px] font-bold text-ink">
                 <Layers className="h-4 w-4 text-admin-muted" aria-hidden="true" />
@@ -286,7 +286,7 @@ export default function OverviewPage() {
             {loading ? (
               <div className="mt-4 grid gap-3 lg:grid-cols-2">
                 {Array.from({ length: 2 }).map((_, index) => (
-                  <div key={index} className="h-40 animate-pulse rounded-[8px] bg-tile" />
+                  <div key={index} className="h-40 animate-pulse rounded-full bg-tile" />
                 ))}
               </div>
             ) : data.superCategoryCounts.length ? (
@@ -294,7 +294,7 @@ export default function OverviewPage() {
                 {data.superCategoryCounts.map((entry) => (
                   <article
                     key={entry.id}
-                    className="flex flex-col rounded-[8px] border border-admin-line bg-tile p-4"
+                    className="flex flex-col rounded-full border border-admin-line bg-tile p-4"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <Link
@@ -344,7 +344,7 @@ export default function OverviewPage() {
           </section>
 
           {/* 3 — orders: pending and delivered */}
-          <section className="rounded-[10px] border border-admin-line bg-white p-5 sm:p-6">
+          <section className="rounded-full border border-admin-line bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-[15px] font-bold text-ink">Orders</h2>
               <Link href="/admin/orders" className="text-[12px] font-semibold text-brand-deep hover:underline">
@@ -356,7 +356,7 @@ export default function OverviewPage() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <Link
                 href="/admin/orders"
-                className="rounded-[8px] border border-warning/30 bg-warning/5 p-4 transition-colors hover:border-warning"
+                className="rounded-full border border-warning/30 bg-warning/5 p-4 transition-colors hover:border-warning"
               >
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-warning" aria-hidden="true" />
@@ -370,7 +370,7 @@ export default function OverviewPage() {
 
               <Link
                 href="/admin/orders?status=delivered"
-                className="rounded-[8px] border border-success/30 bg-success/5 p-4 transition-colors hover:border-success"
+                className="rounded-full border border-success/30 bg-success/5 p-4 transition-colors hover:border-success"
               >
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
@@ -385,7 +385,7 @@ export default function OverviewPage() {
           </section>
 
           {/* 4 — low stock alert */}
-          <section className="rounded-[10px] border border-admin-line bg-white p-5 sm:p-6">
+          <section className="rounded-full border border-admin-line bg-white p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-[15px] font-bold text-ink">
                 <AlertTriangle className="h-4 w-4 text-warning" aria-hidden="true" />
@@ -410,7 +410,7 @@ export default function OverviewPage() {
             {loading ? (
               <div className="mt-4 space-y-2">
                 {Array.from({ length: 3 }).map((_, index) => (
-                  <div key={index} className="h-11 animate-pulse rounded-[8px] bg-tile" />
+                  <div key={index} className="h-11 animate-pulse rounded-full bg-tile" />
                 ))}
               </div>
             ) : data.lowStockProducts.length ? (

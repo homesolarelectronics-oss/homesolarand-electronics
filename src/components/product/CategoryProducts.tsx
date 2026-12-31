@@ -98,7 +98,7 @@ export function CategoryProducts({
             type="button"
             onClick={() => void loadMore()}
             disabled={loading}
-            className="h-12 rounded-[4px] bg-amber px-8 text-[14px] font-bold uppercase tracking-[0.16em] text-navy transition-colors hover:bg-amber-deep focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-amber disabled:opacity-60"
+            className="h-12 rounded-full bg-amber px-8 text-[14px] font-bold uppercase tracking-[0.16em] text-navy transition-colors hover:bg-amber-deep focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-amber disabled:opacity-60"
           >
             {loading ? "Loading…" : "Load more"}
           </button>

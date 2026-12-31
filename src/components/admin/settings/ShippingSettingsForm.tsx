@@ -66,7 +66,7 @@ export function ShippingSettingsForm({ initial }: { initial: ShippingSettings })
           <button
             type="button"
             onClick={() => setValue({ ...value, zones: [...value.zones, { district: "", rate: 0, eta: "" }] })}
-            className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+            className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
           >
             <Plus className="h-3.5 w-3.5" />
             Add zone
@@ -75,7 +75,7 @@ export function ShippingSettingsForm({ initial }: { initial: ShippingSettings })
       >
         <div className="space-y-2">
           {value.zones.map((zone, index) => (
-            <div key={index} className="grid gap-2 rounded-[6px] border border-admin-line p-3 md:grid-cols-[1.2fr_140px_1fr_40px]">
+            <div key={index} className="grid gap-2 rounded-full border border-admin-line p-3 md:grid-cols-[1.2fr_140px_1fr_40px]">
               <input
                 className="admin-field"
                 aria-label={`Zone district ${index + 1}`}
@@ -124,7 +124,7 @@ export function ShippingSettingsForm({ initial }: { initial: ShippingSettings })
               <button
                 type="button"
                 onClick={() => setValue({ ...value, zones: value.zones.filter((_, position) => position !== index) })}
-                className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
                 aria-label={`Remove zone ${index + 1}`}
               >
                 <Trash2 className="h-3.5 w-3.5" />
@@ -137,7 +137,7 @@ export function ShippingSettingsForm({ initial }: { initial: ShippingSettings })
       <FormSection title="Payment methods" description="Only enabled methods appear at checkout. Provider adapters can be added later without changing settings.">
         <div className="grid gap-2 md:grid-cols-3">
           {paymentLabels.map((payment) => (
-            <label key={payment.key} className="flex items-start gap-2 rounded-[6px] border border-admin-line p-3 text-[13px] text-ink">
+            <label key={payment.key} className="flex items-start gap-2 rounded-full border border-admin-line p-3 text-[13px] text-ink">
               <input
                 type="checkbox"
                 checked={value.payments[payment.key]}
@@ -171,7 +171,7 @@ export function ShippingSettingsForm({ initial }: { initial: ShippingSettings })
                   trustBadges: [...value.trustBadges, { icon: "truck", title: "", subtitle: "" }],
                 })
               }
-              className="inline-flex h-8 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               <Plus className="h-3.5 w-3.5" />
               Add badge
@@ -181,7 +181,7 @@ export function ShippingSettingsForm({ initial }: { initial: ShippingSettings })
       >
         <div className="space-y-2">
           {value.trustBadges.map((badge, index) => (
-            <div key={index} className="grid gap-2 rounded-[6px] border border-admin-line p-3 md:grid-cols-[120px_1fr_1.2fr_40px]">
+            <div key={index} className="grid gap-2 rounded-full border border-admin-line p-3 md:grid-cols-[120px_1fr_1.2fr_40px]">
               <input
                 className="admin-field"
                 aria-label={`Badge icon ${index + 1}`}
@@ -232,7 +232,7 @@ export function ShippingSettingsForm({ initial }: { initial: ShippingSettings })
                     trustBadges: value.trustBadges.filter((_, position) => position !== index),
                   })
                 }
-                className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-admin-line text-admin-muted hover:border-danger/40 hover:text-danger"
                 aria-label={`Remove badge ${index + 1}`}
               >
                 <Trash2 className="h-3.5 w-3.5" />

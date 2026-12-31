@@ -111,7 +111,7 @@ export function OrderActions({
 
   return (
     <div className="space-y-4">
-      <section className="rounded-[8px] border border-admin-line bg-white p-4">
+      <section className="rounded-full border border-admin-line bg-white p-4">
         <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">
           Order status
         </p>
@@ -124,7 +124,7 @@ export function OrderActions({
                 type="button"
                 onClick={() => changeStatus(next)}
                 disabled={changing}
-                className={`inline-flex h-8 items-center rounded-[6px] border px-3 text-[12px] font-medium transition-colors disabled:opacity-50 ${
+                className={`inline-flex h-8 items-center rounded-full border px-3 text-[12px] font-medium transition-colors disabled:opacity-50 ${
                   next === "cancelled"
                     ? "border-danger/30 bg-danger-pale text-danger hover:bg-danger/10"
                     : "border-admin-line bg-white text-ink hover:bg-tile"
@@ -140,7 +140,7 @@ export function OrderActions({
         )}
       </section>
 
-      <section className="rounded-[8px] border border-admin-line bg-white p-4">
+      <section className="rounded-full border border-admin-line bg-white p-4">
         <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">
           Payment
         </p>
@@ -180,14 +180,14 @@ export function OrderActions({
           type="button"
           onClick={savePayment}
           disabled={savingPayment}
-          className="mt-3 inline-flex h-8 w-full items-center justify-center rounded-[6px] bg-navy px-3 text-[12px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
+          className="mt-3 inline-flex h-8 w-full items-center justify-center rounded-full bg-navy px-3 text-[12px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
         >
           {savingPayment ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : null}
           Save payment
         </button>
       </section>
 
-      <section className="rounded-[8px] border border-admin-line bg-white p-4">
+      <section className="rounded-full border border-admin-line bg-white p-4">
         <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-admin-muted">
           Customer contact
         </p>
@@ -197,7 +197,7 @@ export function OrderActions({
               href={customerChatHref}
               target="_blank"
               rel="noreferrer"
-              className="flex h-8 items-center justify-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+              className="flex h-8 items-center justify-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
             >
               <MessageCircle className="h-3.5 w-3.5" />
               Open customer chat
@@ -208,7 +208,7 @@ export function OrderActions({
           <button
             type="button"
             onClick={() => void copySummary()}
-            className="flex h-8 w-full items-center justify-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+            className="flex h-8 w-full items-center justify-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
           >
             <Copy className="h-3.5 w-3.5" />
             Copy summary
@@ -218,7 +218,7 @@ export function OrderActions({
               type="button"
               onClick={resendEmail}
               disabled={sendingEmail}
-              className="flex h-8 w-full items-center justify-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
+              className="flex h-8 w-full items-center justify-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile disabled:opacity-60"
             >
               {sendingEmail ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -232,7 +232,7 @@ export function OrderActions({
             href={`/admin/orders/${id}/print?document=invoice`}
             target="_blank"
             rel="noreferrer"
-            className="flex h-8 items-center justify-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+            className="flex h-8 items-center justify-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
           >
             <Printer className="h-3.5 w-3.5" />
             Print invoice
@@ -241,7 +241,7 @@ export function OrderActions({
             href={`/admin/orders/${id}/print?document=packing-slip`}
             target="_blank"
             rel="noreferrer"
-            className="flex h-8 items-center justify-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
+            className="flex h-8 items-center justify-center gap-1.5 rounded-full border border-admin-line bg-white px-3 text-[12px] font-medium text-ink hover:bg-tile"
           >
             <Printer className="h-3.5 w-3.5" />
             Print packing slip

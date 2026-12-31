@@ -62,7 +62,7 @@ export function RelatedProducts({
                 productId={product.id}
                 productName={product.name}
                 glyph="orbit"
-                className="absolute right-2.5 top-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-[6px] border border-line bg-white/95 text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                className="absolute right-2.5 top-2.5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white/95 text-ink transition-colors duration-150 hover:border-ink hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 iconClassName="h-[18px] w-[18px]"
               />
 

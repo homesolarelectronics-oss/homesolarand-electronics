@@ -19,7 +19,7 @@ export default async function ChangePasswordPage() {
             Signed in as {session.email}. Changing your password signs out other sessions.
           </p>
         </div>
-        <div className="rounded-[8px] border border-admin-line bg-white p-6">
+        <div className="rounded-full border border-admin-line bg-white p-6">
           <ChangePasswordForm forced={session.forcePasswordChange} />
         </div>
       </div>

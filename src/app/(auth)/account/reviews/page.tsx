@@ -24,7 +24,7 @@ function getStatusBadge(status: string) {
   };
   const label = status.charAt(0).toUpperCase() + status.slice(1);
   return (
-    <span className={`inline-flex items-center rounded-[4px] border px-2 py-0.5 text-[11px] font-medium ${styles[status] || styles.pending}`}>
+    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${styles[status] || styles.pending}`}>
       {label}
     </span>
   );
@@ -58,14 +58,14 @@ export default async function ReviewsPage() {
           <p className="mt-1 text-muted">Reviews you&apos;ve written for purchased products</p>
         </div>
 
-        <div className="rounded-[12px] border border-line bg-white overflow-hidden">
+        <div className="rounded-full border border-line bg-white overflow-hidden">
           {reviewsResponse.ok && reviewsResponse.data.reviews.length > 0 ? (
             <div className="divide-y divide-line">
               {reviewsResponse.data.reviews.map((review) => (
                 <div key={review.id} className="p-6">
                   <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
                     <div className="flex items-start gap-4">
-                      <div className="relative w-16 h-16 rounded-[8px] bg-tile flex-shrink-0 overflow-hidden">
+                      <div className="relative w-16 h-16 rounded-full bg-tile flex-shrink-0 overflow-hidden">
                         <ProductThumb src={review.productImage} alt={review.productName} sizes="64px" className="object-cover" />
                       </div>
                       <div>
@@ -74,7 +74,7 @@ export default async function ReviewsPage() {
                         </Link>
                         <p className="text-sm text-muted mt-1">{formatDate(review.createdAt)}</p>
                         {review.isVerifiedPurchase && (
-                          <span className="inline-flex items-center gap-1 rounded-[4px] bg-success/10 text-success px-2 py-0.5 text-[11px] font-medium mt-1">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-success/10 text-success px-2 py-0.5 text-[11px] font-medium mt-1">
                             <CheckCircle className="h-3 w-3" />
                             Verified Purchase
                           </span>
@@ -95,7 +95,7 @@ export default async function ReviewsPage() {
                     <p className="text-muted">{review.body}</p>
 
                     {review.reply && (
-                      <div className="rounded-[8px] bg-brand/5 p-4 border border-brand/20">
+                      <div className="rounded-full bg-brand/5 p-4 border border-brand/20">
                         <div className="flex items-center gap-2 text-sm text-brand-deep mb-1">
                           <CheckCircle className="h-4 w-4" />
                           <span className="font-medium">Solar Home Team replied</span>
@@ -120,7 +120,7 @@ export default async function ReviewsPage() {
               <Star className="h-12 w-12 mx-auto text-muted mb-4" />
               <h3 className="text-[18px] font-semibold text-ink mb-2">No reviews yet</h3>
               <p className="text-muted mb-6">After you receive an order, you can review the products you purchased.</p>
-              <Link href="/account/orders" className="inline-flex items-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep">
+              <Link href="/account/orders" className="inline-flex items-center gap-2 rounded-full bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep">
                 View Orders
               </Link>
             </div>

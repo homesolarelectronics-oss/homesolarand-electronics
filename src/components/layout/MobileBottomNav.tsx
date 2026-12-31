@@ -53,7 +53,7 @@ export function MobileBottomNav() {
   // muted grey so the current stop reads at a glance.
   const tabClass = (active: boolean) =>
     `flex flex-1 flex-col items-center justify-center gap-1 py-2 transition-colors ${
-      active ? "text-amber-deep" : "text-muted"
+      active ? "text-brand" : "text-muted"
     }`;
 
   const labelClass = "text-[10px] font-bold uppercase tracking-[0.06em]";
@@ -108,7 +108,7 @@ export function MobileBottomNav() {
             <span className="relative">
               <ShoppingCart className="h-[22px] w-[22px]" strokeWidth={2} />
               {cartCount > 0 ? (
-                <span className="absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border border-[#D97706] bg-[#F59E0B] px-1 text-[10px] font-bold leading-none text-[#0B1F3A]">
+                <span className="absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border border-[#e85d10] bg-[#ff6b1a] px-1 text-[10px] font-bold leading-none text-[#111111]">
                   {cartCount}
                 </span>
               ) : null}
