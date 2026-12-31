@@ -103,7 +103,7 @@ export function MobileMenu({
                     <span className="text-[14px] font-semibold uppercase tracking-wide text-ink">{header.language}</span>
                   </div>
 
-                  <div className="mx-5 mt-3 flex shrink-0 items-center">
+                  <div className="mx-5 mt-3 flex shrink-0 flex-wrap items-center gap-4">
                     <Link
                       href="/login"
                       onClick={() => setOpen(false)}
@@ -111,6 +111,13 @@ export function MobileMenu({
                     >
                       <UserRound className="h-[20px] w-[20px]" strokeWidth={1.8} />
                       <span>{header.accountLabel}</span>
+                    </Link>
+                    <Link
+                      href="/register"
+                      onClick={() => setOpen(false)}
+                      className="inline-flex items-center rounded-[4px] bg-brand px-3 py-1.5 text-[13px] font-bold text-white transition-colors hover:bg-amber-deep"
+                    >
+                      Create account
                     </Link>
                   </div>
 

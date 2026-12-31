@@ -10,7 +10,6 @@ import { CurrencySelector } from "@/components/currency/CurrencySelector";
 import { HeaderCounts } from "@/components/layout/HeaderCounts";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { PromoStrip } from "@/components/layout/PromoStrip";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { storefrontNavItems } from "@/lib/storefront-nav";
 import { buildWhatsAppLink } from "@/lib/whatsapp-core";
@@ -177,27 +176,9 @@ export function HomeHeader({
                 <CurrencySelector codes={header.currencies} />
               </div>
 
-              <ThemeToggle />
-
               <HeaderCounts
                 labels={{ wishlist: header.wishlistLabel, cart: header.cartLabel }}
               />
-
-              <Link
-                href="/login"
-                aria-label={header.accountLabel}
-                className="flex items-center gap-2 text-[13px] font-semibold tracking-[0.04em] text-ink transition-colors hover:text-amber-ink"
-              >
-                <UserRound className="h-[22px] w-[22px]" strokeWidth={1.8} />
-                <span className="hidden 2xl:inline">{header.accountLabel}</span>
-              </Link>
-
-              <Link
-                href="/register"
-                className="btn-press inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-brand px-4 text-[12.5px] font-bold text-white transition-shadow hover:shadow-[0_8px_20px_rgba(255,107,26,0.22)] xl:px-5"
-              >
-                Create account
-              </Link>
             </div>
           </div>
         </div>
