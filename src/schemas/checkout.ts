@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { sanitizePlainText } from "@/lib/sanitize";
 import { normalizePhone } from "@/lib/whatsapp-core";
+import { CHECKOUT_PAYMENT_METHODS } from "@/lib/payment-methods";
 
 const DISPOSABLE_DOMAINS = new Set([
   "10minutemail.com",
@@ -58,6 +59,7 @@ export const checkoutSchema = z.object({
     landmark: plainText(0, 160, "Landmark is too long."),
   }),
   notes: plainText(0, 800, "Notes are too long."),
+  paymentMethod: z.enum(CHECKOUT_PAYMENT_METHODS).default("cash_on_delivery"),
   whatsappOptIn: z.boolean().default(false),
   ebm: z.boolean().default(false),
   honeypot: z.string().max(200).default(""),

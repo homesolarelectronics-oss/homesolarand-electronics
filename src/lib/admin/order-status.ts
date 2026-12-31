@@ -30,7 +30,7 @@ export const REVENUE_STATUSES: OrderStatus[] = [
 export const PAYMENT_STATUSES = ["unpaid", "paid", "refunded"] as const;
 export type PaymentStatus = (typeof PAYMENT_STATUSES)[number];
 
-export const PAYMENT_METHODS = ["", "cash_on_delivery", "mobile_money", "bank_transfer", "other"] as const;
+export const PAYMENT_METHODS = ["", "cash_on_delivery", "mobile_money", "card", "bank_transfer", "other"] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {

@@ -23,6 +23,7 @@ import {
   type CouponReservation,
 } from "@/lib/orders/coupon-redemption";
 import type { CheckoutInput } from "@/schemas/checkout";
+import { enabledCheckoutPaymentMethods } from "@/lib/payment-methods";
 
 export class CheckoutError extends Error {
   status: number;
@@ -136,6 +137,14 @@ export async function createWhatsAppOrder(
     getSetting("whatsappOrder"),
   ]);
 
+  const enabledPayments = enabledCheckoutPaymentMethods(shipping.payments);
+  if (enabledPayments.length && !enabledPayments.some((option) => option.value === input.paymentMethod)) {
+    throw new CheckoutError("Choose an available payment method.", 422, {
+      paymentMethod: "Choose an available payment method.",
+    });
+  }
+  const paymentMethod = enabledPayments.length ? input.paymentMethod : "";
+
   const orderNumber = await generateOrderNumber(whatsappOrder.orderPrefix);
   const token = randomBytes(24).toString("base64url");
   const deliveryLocation = [location.province, location.name, input.delivery.sector]
@@ -232,7 +241,7 @@ export async function createWhatsAppOrder(
       total: quote.total,
       status: "new",
       paymentStatus: "unpaid",
-      paymentMethod: "",
+      paymentMethod,
       statusHistory: [{ status: "new", at: new Date(), by: "storefront" }],
       notes: [],
       whatsapp: { number, message, clickCount: 0, lastClickedAt: null },

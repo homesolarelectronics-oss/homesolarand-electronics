@@ -106,3 +106,21 @@ describe("checkout schema", () => {
     ).toBe(false);
   });
 });
+
+describe("checkout payment method", () => {
+  it("defaults to cash on delivery for older clients", () => {
+    expect(checkoutSchema.parse(validInput()).paymentMethod).toBe("cash_on_delivery");
+  });
+
+  it("accepts enabled checkout payment choices and rejects unknown ones", () => {
+    expect(
+      checkoutSchema.parse({ ...validInput(), paymentMethod: "mobile_money" }).paymentMethod,
+    ).toBe("mobile_money");
+    expect(
+      checkoutSchema.parse({ ...validInput(), paymentMethod: "card" }).paymentMethod,
+    ).toBe("card");
+    expect(
+      checkoutSchema.safeParse({ ...validInput(), paymentMethod: "crypto" }).success,
+    ).toBe(false);
+  });
+});

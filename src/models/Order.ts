@@ -211,7 +211,7 @@ const orderSchema = new Schema<OrderDocument>(
     },
     paymentMethod: {
       type: String,
-      enum: ["", "cash_on_delivery", "mobile_money", "bank_transfer", "other"],
+      enum: ["", "cash_on_delivery", "mobile_money", "card", "bank_transfer", "other"],
       default: "",
     },
     statusHistory: { type: [statusEventSchema], default: [] },

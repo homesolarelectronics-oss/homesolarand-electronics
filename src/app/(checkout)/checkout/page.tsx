@@ -9,6 +9,7 @@ import { getDeliveryLocations } from "@/lib/locations";
 import { readSessionId } from "@/lib/session";
 import { loadCartQuote } from "@/lib/store";
 import { getWhatsAppNumber } from "@/lib/whatsapp";
+import { enabledCheckoutPaymentMethods } from "@/lib/payment-methods";
 
 export const instant = false;
 
@@ -30,7 +31,7 @@ export default async function CheckoutPage({
   const sessionId = await readSessionId();
   if (!sessionId) redirect("/cart");
 
-  const [cart, contact, whatsappOrder, locations, customer, whatsappNumber, invoices, general] =
+  const [cart, contact, whatsappOrder, locations, customer, whatsappNumber, invoices, general, shipping] =
     await Promise.all([
       loadCartQuote(sessionId),
       getSetting("contact"),
@@ -40,6 +41,7 @@ export default async function CheckoutPage({
       getWhatsAppNumber(),
       getSetting("invoices"),
       getSetting("general"),
+      getSetting("shipping"),
     ]);
 
   // Buy Now hands off with ?buy=1&product=…&variant=…
@@ -81,6 +83,7 @@ export default async function CheckoutPage({
         }
         orderingAvailable={Boolean(whatsappNumber)}
         helperText={whatsappOrder.checkoutHelperText}
+        paymentOptions={enabledCheckoutPaymentMethods(shipping.payments)}
         supportEmail={contact.supportEmail}
         supportPhone={contact.primaryPhone}
         seller={seller}

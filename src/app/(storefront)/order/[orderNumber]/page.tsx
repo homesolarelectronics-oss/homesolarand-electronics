@@ -11,6 +11,7 @@ import { ORDER_STATUS_LABELS, type OrderStatus } from "@/lib/admin/order-status"
 import { connectToDatabase } from "@/lib/mongodb";
 import { Order } from "@/models/Order";
 import { buildWhatsAppLink } from "@/lib/whatsapp";
+import { CHECKOUT_PAYMENT_LABELS, isCheckoutPaymentMethod } from "@/lib/payment-methods";
 
 export const instant = false;
 
@@ -235,7 +236,15 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pa
               </div>
             </dl>
             <p className="mt-3 text-[11px] text-muted">
-              {order.paymentStatus === "paid" ? "Payment recorded." : "Payment is arranged on WhatsApp."}
+              {order.paymentStatus === "paid"
+                ? "Payment recorded."
+                : order.paymentMethod
+                  ? `Payment: ${
+                      isCheckoutPaymentMethod(order.paymentMethod)
+                        ? CHECKOUT_PAYMENT_LABELS[order.paymentMethod]
+                        : order.paymentMethod.replaceAll("_", " ")
+                    }. Our team confirms it on WhatsApp.`
+                  : "Payment is arranged on WhatsApp."}
             </p>
           </section>
 

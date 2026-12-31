@@ -50,6 +50,7 @@ const input: CheckoutInput = {
     landmark: "Near the market",
   },
   notes: "Call before delivery",
+  paymentMethod: "cash_on_delivery",
   whatsappOptIn: true,
   ebm: false,
   honeypot: "",

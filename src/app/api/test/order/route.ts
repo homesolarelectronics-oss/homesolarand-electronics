@@ -72,6 +72,7 @@ export async function GET(request: Request) {
         landmark: "Near market",
       },
       notes: "Test order for invoice verification",
+      paymentMethod: "cash_on_delivery" as const,
       whatsappOptIn: true,
       ebm: false,
       honeypot: "",

@@ -17,6 +17,11 @@ import {
   getSectors,
 } from "@/lib/rwanda-locations";
 import { checkoutSchema } from "@/schemas/checkout";
+import {
+  CHECKOUT_PAYMENT_LABELS,
+  type CheckoutPaymentMethod,
+  type CheckoutPaymentOption,
+} from "@/lib/payment-methods";
 import type { CartResponse } from "@/types";
 
 type DeliveryLocation = {
@@ -52,6 +57,7 @@ type CheckoutViewProps = {
   customer: CustomerPrefill | null;
   orderingAvailable: boolean;
   helperText: string;
+  paymentOptions: CheckoutPaymentOption[];
   supportEmail: string;
   supportPhone: string;
   seller: DocumentSeller;
@@ -113,6 +119,7 @@ export function CheckoutView({
   customer,
   orderingAvailable,
   helperText,
+  paymentOptions,
   supportEmail,
   supportPhone,
   seller,
@@ -139,6 +146,9 @@ export function CheckoutView({
   const [restored, setRestored] = useState(false);
   const [whatsappOptIn, setWhatsappOptIn] = useState(false);
   const [ebm, setEbm] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>(
+    paymentOptions[0]?.value ?? "cash_on_delivery",
+  );
 
   // Buy Now hands off via /checkout?buy=1&product=…&variant=…
   const buyContext = useMemo<{ productId: string; variantSku: string | null } | null>(() => {
@@ -177,7 +187,7 @@ export function CheckoutView({
       try {
         const stored = window.localStorage.getItem(STORAGE_KEY);
         if (!stored) return;
-        const parsed = JSON.parse(stored) as Partial<CheckoutValues>;
+        const parsed = JSON.parse(stored) as Partial<CheckoutValues> & { paymentMethod?: string };
         const province =
           typeof parsed.province === "string" &&
           locations.some((entry) => entry.province === parsed.province)
@@ -187,6 +197,12 @@ export function CheckoutView({
           (entry) =>
             entry.name === parsed.district && (!province || entry.province === province),
         );
+        if (
+          typeof parsed.paymentMethod === "string" &&
+          paymentOptions.some((option) => option.value === parsed.paymentMethod)
+        ) {
+          setPaymentMethod(parsed.paymentMethod as CheckoutPaymentMethod);
+        }
         setValues((current) => ({
           name: typeof parsed.name === "string" ? parsed.name : current.name,
           email: typeof parsed.email === "string" ? parsed.email : current.email,
@@ -208,16 +224,16 @@ export function CheckoutView({
       }
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [customer, locations]);
+  }, [customer, locations, paymentOptions]);
 
   useEffect(() => {
     if (!restored || customer) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...values, paymentMethod }));
     } catch {
       return;
     }
-  }, [values, restored, customer]);
+  }, [values, paymentMethod, restored, customer]);
 
   useEffect(() => {
     const location = locations.find(
@@ -362,6 +378,7 @@ export function CheckoutView({
         landmark: values.landmark,
       },
       notes: values.notes,
+      paymentMethod,
       whatsappOptIn,
       ebm,
       honeypot,
@@ -786,6 +803,58 @@ export function CheckoutView({
         </div>
 
         <section className="mt-8">
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-navy">
+            Payment method
+          </h2>
+          {paymentOptions.length ? (
+            <>
+              <p className="mt-1 text-[11px] text-muted">
+                Choose how you would like to pay. Our team confirms the details on WhatsApp before dispatch.
+              </p>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                {paymentOptions.map((option) => {
+                  const selected = paymentMethod === option.value;
+                  return (
+                    <label
+                      key={option.value}
+                      className={`flex cursor-pointer items-start gap-3 rounded-[5px] border p-3 text-[12px] transition-colors ${
+                        selected ? "border-brand bg-brand-pale/50" : "border-line bg-white hover:border-brand/50"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={option.value}
+                        checked={selected}
+                        onChange={() => {
+                          setPaymentMethod(option.value);
+                          setErrors((current) => {
+                            if (!current.paymentMethod) return current;
+                            const next = { ...current };
+                            delete next.paymentMethod;
+                            return next;
+                          });
+                        }}
+                        className="mt-0.5 h-4 w-4 shrink-0"
+                      />
+                      <span>
+                        <span className="block font-semibold text-ink">{option.label}</span>
+                        <span className="mt-0.5 block text-[11px] leading-5 text-muted">{option.description}</span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <FieldError id="paymentMethod-error" message={errors.paymentMethod} />
+            </>
+          ) : (
+            <p className="mt-1 text-[11px] leading-5 text-muted">
+              No payment method is enabled for checkout yet. Our team will confirm payment with you on WhatsApp.
+            </p>
+          )}
+        </section>
+
+        <section className="mt-8">
           <div className="flex items-center justify-between gap-4">
             <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-navy">
               Order items
@@ -968,6 +1037,12 @@ export function CheckoutView({
                   <Price value={quote.total} />
                 </dd>
               </div>
+              {paymentOptions.length ? (
+                <div className="flex justify-between gap-4 border-t border-line pt-3 text-muted">
+                  <dt>Payment</dt>
+                  <dd className="text-ink">{CHECKOUT_PAYMENT_LABELS[paymentMethod]}</dd>
+                </div>
+              ) : null}
             </dl>
             <p className="mt-3 text-[11px] leading-5 text-muted">
               Shipping is added after you choose a province and district. The final total and
