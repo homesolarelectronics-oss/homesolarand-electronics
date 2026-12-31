@@ -26,7 +26,7 @@ export function StatusBadge({
 }
 
 export function statusToneFor(value: string): StatusTone {
-  if (["active", "published", "delivered", "approved", "sent", "read", "paid", "confirmed", "replied"].includes(value)) {
+  if (["active", "published", "delivered", "received", "approved", "sent", "read", "paid", "confirmed", "replied"].includes(value)) {
     return "success";
   }
   if (["queued", "pending", "scheduled", "draft", "low_stock", "unpaid", "new"].includes(value)) return "warning";

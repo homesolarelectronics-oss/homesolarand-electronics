@@ -114,6 +114,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { label: "Stock register", href: "/admin/stock", icon: "sheet", permission: "stock:read" },
       { label: "Categories", href: "/admin/categories", icon: "layers", permission: "categories:read" },
       { label: "Inventory", href: "/admin/inventory", icon: "boxes", permission: "inventory:read" },
+      { label: "Suppliers", href: "/admin/suppliers", icon: "truck", permission: "inventory:read" },
+      {
+        label: "Purchase orders",
+        href: "/admin/purchase-orders",
+        icon: "receipt",
+        permission: "inventory:read",
+      },
       { label: "Reviews", href: "/admin/reviews", icon: "star", permission: "reviews:read" },
     ],
   },

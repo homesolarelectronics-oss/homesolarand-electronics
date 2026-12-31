@@ -262,7 +262,7 @@ describe("split admin roles", () => {
 
   it("keeps the shop half to the day-to-day links, including the stock register", () => {
     const shopItems = ADMIN_NAV.filter((group) => group.side === "shop").flatMap((group) => group.items);
-    expect(shopItems).toHaveLength(11);
+    expect(shopItems).toHaveLength(13);
     const hrefs = shopItems.map((item) => item.href);
     expect(hrefs).toEqual([
       "/admin",
@@ -273,6 +273,8 @@ describe("split admin roles", () => {
       "/admin/stock",
       "/admin/categories",
       "/admin/inventory",
+      "/admin/suppliers",
+      "/admin/purchase-orders",
       "/admin/reviews",
       "/admin/discounts/campaigns",
       "/admin/discounts/coupons",
