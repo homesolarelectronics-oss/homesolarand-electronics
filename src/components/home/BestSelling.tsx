@@ -16,7 +16,7 @@ export function BestSelling({
   return (
     <section id="best-selling" className="pt-16 lg:pt-[98px]">
       <SectionTitleBand>{content.title}</SectionTitleBand>
-      <div className="container-page mt-4">
+      <div className="mt-4 w-full px-0 lg:px-10">
         <SolarBestSellingPanel
           banner={content.banner}
           categories={solarCategories}

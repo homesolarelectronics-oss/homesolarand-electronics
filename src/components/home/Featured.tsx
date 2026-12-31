@@ -14,7 +14,7 @@ export function Featured({
   return (
     <section id="featured" className="pt-10 lg:pt-[30px]">
       <SectionTitleBand>{content.title}</SectionTitleBand>
-      <div className="container-page mt-4">
+      <div className="mt-4 w-full px-0 lg:px-10">
         <ElectronicsFeaturedPanel
           banner={content.banner}
           categories={electronicsCategories}

@@ -103,13 +103,13 @@ export function ElectronicsFeaturedPanel({
       </div>
 
       {/* Main container: white background, soft rounded corners (no pill/circle). */}
-      <div className="border border-line bg-white rounded-xl shadow-sm">
+      <div className="border-y border-line bg-white shadow-sm lg:rounded-xl lg:border">
         <div className="flex flex-col lg:flex-row">
           {/* Left: product cards grid (12 cards, 4 columns) — no bg. */}
-          <div className="min-w-0 flex-1 p-3 sm:p-4 lg:p-6">
+          <div className="min-w-0 flex-1 p-0 lg:p-6">
             <div
               data-testid="electronics-card-grid"
-              className="grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-3 sm:gap-y-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-5"
+              className="grid grid-cols-2 gap-x-2 gap-y-3 sm:gap-x-3 sm:gap-y-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5"
             >
               {loading ? (
                 <ProductGridSkeleton count={12} className="contents" />
@@ -130,7 +130,7 @@ export function ElectronicsFeaturedPanel({
             </div>
 
             {/* Bottom action row: small grey rounded button [5px] with nine-dot menu + View all + arrow. */}
-            <div className="mt-3 flex justify-center sm:mt-4">
+            <div className="mt-3 flex justify-center pb-3 sm:mt-4 lg:pb-0">
               <button
                 type="button"
                 className="inline-flex items-center gap-2 rounded-[5px] border border-line bg-white px-4 py-2 text-[12px] font-medium text-ink shadow-sm transition-colors hover:bg-tile hover:text-brand hover:border-brand"
