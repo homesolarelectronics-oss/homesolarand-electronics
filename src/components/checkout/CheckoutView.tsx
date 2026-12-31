@@ -11,7 +11,11 @@ import {
   DocumentHeader,
   type DocumentSeller,
 } from "@/components/document/DocumentHeader";
-import { RWANDA_PROVINCE_NAMES } from "@/lib/rwanda-locations";
+import {
+  RWANDA_PROVINCES,
+  getDistricts,
+  getSectors,
+} from "@/lib/rwanda-locations";
 import { checkoutSchema } from "@/schemas/checkout";
 import type { CartResponse } from "@/types";
 
@@ -447,17 +451,10 @@ export function CheckoutView({
     }
   };
 
-  const provinces = useMemo(() => {
-    const available = new Set(locations.map((entry) => entry.province));
-    const ordered = RWANDA_PROVINCE_NAMES.filter((name) => available.has(name));
-    for (const name of available) {
-      if (!ordered.includes(name)) ordered.push(name);
-    }
-    return ordered;
-  }, [locations]);
+  const provinces = RWANDA_PROVINCES.map((p) => p.name);
   const districtOptions = useMemo(
-    () => locations.filter((entry) => entry.province === values.province),
-    [locations, values.province],
+    () => getDistricts(values.province).map((name) => ({ name })),
+    [values.province],
   );
   const selectedLocation =
     districtOptions.find((entry) => entry.name === values.district) ?? null;
@@ -738,7 +735,7 @@ export function CheckoutView({
                   <option value="">
                     {selectedLocation ? "Select sector" : "Choose a district first"}
                   </option>
-                  {selectedLocation?.sectors.map((sector) => (
+                  {getSectors(values.province, values.district).map((sector) => (
                     <option key={sector} value={sector}>
                       {sector}
                     </option>
