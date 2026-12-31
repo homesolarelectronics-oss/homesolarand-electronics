@@ -3,6 +3,7 @@ import "server-only";
 import { Product } from "@/models/Product";
 import { InventoryMovement } from "@/models/InventoryMovement";
 import { Order, type OrderDocument, type OrderItem } from "@/models/Order";
+import { notifyLowStock } from "@/lib/orders/low-stock";
 
 export class InsufficientStockError extends Error {
   constructor(public itemName: string) {
@@ -63,6 +64,17 @@ async function changeItemStock(
     actorEmail,
     note,
   });
+
+  if (direction === -1) {
+    await notifyLowStock({
+      productId: product._id,
+      productName: product.name,
+      variantSku,
+      sku: product.sku,
+      stock: stockAfter,
+      threshold: product.lowStockThreshold ?? 5,
+    });
+  }
 }
 
 async function applyOrderItems(

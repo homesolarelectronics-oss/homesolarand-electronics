@@ -32,6 +32,7 @@ import {
 } from "@/lib/invoices";
 import { regenerateDeliveryCode, unlockDeliveryCode } from "@/lib/delivery";
 import { enqueueOrderConfirmationMessages, processOutbox, retryOutboxMessage } from "@/lib/whatsapp/outbox";
+import { notifyOrderStatus, notifyPaymentRefunded } from "@/lib/orders/notifications";
 
 const statusSchema = z.object({
   id: z.string().min(1),
@@ -118,6 +119,10 @@ export async function changeOrderStatusAction(
       }
     }
 
+    if (nextStatus !== previousStatus) {
+      await notifyOrderStatus(parsed.data.id, nextStatus);
+    }
+
     await recordAudit({
       actor: session,
       action: "order.status_changed",
@@ -164,6 +169,10 @@ export async function updateOrderPaymentAction(
     order.paymentMethod = parsed.data.paymentMethod;
     order.refundedAt = parsed.data.paymentStatus === "refunded" ? new Date() : null;
     await order.save();
+
+    if (parsed.data.paymentStatus === "refunded" && before.paymentStatus !== "refunded") {
+      await notifyPaymentRefunded(parsed.data.id);
+    }
 
     await recordAudit({
       actor: session,

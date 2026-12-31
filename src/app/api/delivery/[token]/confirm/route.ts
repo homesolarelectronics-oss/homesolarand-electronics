@@ -4,7 +4,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getInvoiceByDeliveryToken, getInvoiceSettings } from "@/lib/invoices";
 import { confirmDelivery } from "@/lib/delivery";
 import { getClientIp, getUserAgent } from "@/lib/admin/auth";
-import { enqueueDeliveryMessage, processOutbox } from "@/lib/whatsapp/outbox";
+import { notifyOrderStatus } from "@/lib/orders/notifications";
 
 const confirmSchema = z.object({
   pin: z.string().regex(/^\d{6}$/, "Enter the 6 digit delivery code.").optional(),
@@ -81,12 +81,7 @@ export async function POST(
   if (!result.alreadyDelivered) {
     const orderId = String(invoice.orderId);
     after(async () => {
-      try {
-        await enqueueDeliveryMessage(orderId);
-        await processOutbox(5);
-      } catch {
-        // Pending outbox rows are retried by the cron route.
-      }
+      await notifyOrderStatus(orderId, "delivered");
     });
   }
 

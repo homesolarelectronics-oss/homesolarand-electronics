@@ -8,6 +8,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
 import { InventoryMovement } from "@/models/InventoryMovement";
+import { notifyLowStock } from "@/lib/orders/low-stock";
 import { Media } from "@/models/Media";
 import { Category } from "@/models/Category";
 import { assertSameOrigin, requirePermission } from "@/lib/admin/auth";
@@ -335,6 +336,15 @@ export async function adjustInventoryAction(
       note: data.note,
       actorId: session.id,
       actorEmail: session.email,
+    });
+
+    await notifyLowStock({
+      productId: product._id,
+      productName: product.name,
+      variantSku: data.variantSku,
+      sku: product.sku,
+      stock: next,
+      threshold: product.lowStockThreshold ?? 5,
     });
 
     await recordAudit({

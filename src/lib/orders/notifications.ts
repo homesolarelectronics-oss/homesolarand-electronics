@@ -11,7 +11,9 @@ import {
   getOrCreateDeliveryToken,
   toInvoiceSnapshot,
 } from "@/lib/invoices";
-import { enqueueOrderPlacementMessages, processOutbox } from "@/lib/whatsapp/outbox";
+import { enqueueDeliveryMessage, enqueueOrderPlacementMessages, processOutbox } from "@/lib/whatsapp/outbox";
+import type { EmailTemplateKey } from "@/lib/emails/templates";
+import type { OrderStatus } from "@/lib/admin/order-status";
 
 export type InvoiceEmailPayload = {
   invoiceNumber: string;
@@ -120,5 +122,81 @@ export async function notifyNewOrder(orderId: string) {
     }
   } catch {
     return;
+  }
+}
+
+const ORDER_STATUS_EMAIL_TEMPLATES: Partial<Record<OrderStatus, EmailTemplateKey>> = {
+  confirmed: "order_status_confirmed",
+  processing: "order_status_processing",
+  out_for_delivery: "order_status_out_for_delivery",
+  delivered: "order_status_delivered",
+  cancelled: "order_status_cancelled",
+};
+
+function trackingSummary(order: { courier?: string; trackingNumber?: string }) {
+  return [order.courier, order.trackingNumber].filter(Boolean).join(" ");
+}
+
+/**
+ * Sends the customer the email for an order status change and, on delivery,
+ * enqueues the WhatsApp delivery message. Delivery failures are swallowed so a
+ * notification problem never blocks an admin status update.
+ */
+export async function notifyOrderStatus(orderId: string, status: OrderStatus) {
+  try {
+    const order = await Order.findById(orderId).lean();
+    if (!order) return;
+
+    const templateKey = ORDER_STATUS_EMAIL_TEMPLATES[status];
+    if (templateKey && order.customer.email) {
+      const general = await getSetting("general");
+      const decimals = currencyDecimals(general.currency);
+      await sendTemplatedEmail({
+        templateKey,
+        to: order.customer.email,
+        variables: {
+          customerName: order.customer.name,
+          orderNumber: order.orderNumber,
+          orderTotal: `${general.currencySymbol}${order.total.toFixed(decimals)}`,
+          trackingInfo: trackingSummary(order),
+        },
+        orderId: String(order._id),
+        sentBy: "admin",
+      });
+    }
+
+    if (status === "delivered") {
+      try {
+        await enqueueDeliveryMessage(orderId);
+        await processOutbox(5);
+      } catch {
+        // Pending outbox rows are retried by the cron route.
+      }
+    }
+  } catch {
+    // Notification delivery is best-effort.
+  }
+}
+
+export async function notifyPaymentRefunded(orderId: string) {
+  try {
+    const order = await Order.findById(orderId).lean();
+    if (!order || !order.customer.email) return;
+
+    const general = await getSetting("general");
+    const decimals = currencyDecimals(general.currency);
+    await sendTemplatedEmail({
+      templateKey: "payment_refunded",
+      to: order.customer.email,
+      variables: {
+        customerName: order.customer.name,
+        orderNumber: order.orderNumber,
+        orderTotal: `${general.currencySymbol}${order.total.toFixed(decimals)}`,
+      },
+      orderId: String(order._id),
+      sentBy: "admin",
+    });
+  } catch {
+    // Notification delivery is best-effort.
   }
 }

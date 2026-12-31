@@ -7,6 +7,7 @@ import { assertSameOrigin, requirePermission } from "@/lib/admin/auth";
 import { recordAudit } from "@/lib/admin/audit";
 import { actionError, actionOk, fieldErrorsFromZod, runAdminAction, type ActionResult } from "@/lib/admin/action-result";
 import { revalidateStorefront } from "@/lib/admin/revalidate";
+import { notifyLowStock } from "@/lib/orders/low-stock";
 import { idSchema } from "@/schemas/common";
 
 const updateSchema = z
@@ -64,6 +65,16 @@ export async function updatePriceEntryAction(
 
     const updated = await Product.updateOne({ _id: product._id }, { $set: update });
     if (!updated.matchedCount) return actionError("Product not found.");
+
+    if (parsed.data.stock !== undefined) {
+      await notifyLowStock({
+        productId: product._id,
+        productName: product.name,
+        sku: null,
+        stock: parsed.data.stock,
+        threshold: product.lowStockThreshold ?? 5,
+      });
+    }
 
     const changed: string[] = [];
     if (parsed.data.price !== undefined) changed.push("price");

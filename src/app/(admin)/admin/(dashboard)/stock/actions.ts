@@ -9,6 +9,7 @@ import { assertSameOrigin, requirePermission } from "@/lib/admin/auth";
 import { recordAudit } from "@/lib/admin/audit";
 import { actionError, actionOk, fieldErrorsFromZod, runAdminAction, type ActionResult } from "@/lib/admin/action-result";
 import { revalidateStorefront } from "@/lib/admin/revalidate";
+import { notifyLowStock } from "@/lib/orders/low-stock";
 import { stockLevelFor, type StockBulkAction, type StockRow } from "@/lib/admin/stock";
 import {
   ensureStockFallbackCategory,
@@ -250,6 +251,14 @@ export async function updateStockItemAction(input: unknown): Promise<ActionResul
         actorEmail: session.email,
       });
     }
+
+    await notifyLowStock({
+      productId: product._id,
+      productName: product.name,
+      sku: product.sku,
+      stock: product.stock,
+      threshold: product.lowStockThreshold ?? 5,
+    });
 
     await recordAudit({
       actor: session,
@@ -494,6 +503,13 @@ export async function importStockItemsAction(
               note: "Imported via stock register",
               actorId: session.id,
               actorEmail: session.email,
+            });
+            await notifyLowStock({
+              productId: existing._id as Types.ObjectId,
+              productName: existing.name,
+              sku: existing.sku,
+              stock: existing.stock,
+              threshold: existing.lowStockThreshold ?? 5,
             });
           }
           changed.push({ product: existing, category });

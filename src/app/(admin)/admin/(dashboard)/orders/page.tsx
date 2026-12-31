@@ -1,6 +1,8 @@
 import { PageBody, PageHeader } from "@/components/admin/PageHeader";
 import { DataTable, type AdminTableRow } from "@/components/admin/DataTable";
 import { ListFilters } from "@/components/admin/ListFilters";
+import Link from "next/link";
+import { Download } from "lucide-react";
 import { labelize, statusToneFor } from "@/components/admin/StatusBadge";
 import { guardPage } from "@/lib/admin/page-guard";
 import { getSetting } from "@/lib/admin/settings";
@@ -206,12 +208,37 @@ export default async function OrdersPage({
 
   const allCount = Array.from(summaryMap.values()).reduce((sum, value) => sum + value, 0);
 
+  const exportParams = new URLSearchParams();
+  for (const [key, value] of Object.entries({
+    q: params.q,
+    status: params.status,
+    payment: params.payment,
+    invoice: invoiceFilter || undefined,
+    dateFrom: params.dateFrom,
+    dateTo: params.dateTo,
+    minTotal: params.minTotal,
+    maxTotal: params.maxTotal,
+    followUp: followUp ? "1" : undefined,
+  })) {
+    if (value) exportParams.set(key, value);
+  }
+  const exportQuery = exportParams.toString();
+
   return (
     <>
       <PageHeader
         title="Orders"
         description="WhatsApp orders with contact, fulfilment and payment tracking."
         breadcrumbs={[{ label: "Sales" }, { label: "Orders" }]}
+        action={
+          <Link
+            href={`/api/admin/orders/export${exportQuery ? `?${exportQuery}` : ""}`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-[6px] border border-admin-line bg-white px-3.5 text-[13px] font-medium text-ink hover:bg-admin-bg"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Export CSV
+          </Link>
+        }
       />
       <PageBody>
         <ListFilters

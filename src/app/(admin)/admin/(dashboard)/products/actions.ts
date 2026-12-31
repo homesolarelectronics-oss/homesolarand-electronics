@@ -12,6 +12,7 @@ import { appendSlugHistory } from "@/lib/seo/slug";
 import { actionError, actionOk, fieldErrorsFromZod, runAdminAction, type ActionResult } from "@/lib/admin/action-result";
 import { revalidateStorefront } from "@/lib/admin/revalidate";
 import { parseCsv } from "@/lib/csv";
+import { notifyLowStock } from "@/lib/orders/low-stock";
 import { idSchema } from "@/schemas/common";
 import { productBulkSchema, productImportSchema, productInputSchema, type ProductInput } from "@/schemas/product";
 
@@ -106,6 +107,10 @@ export async function saveProductAction(input: unknown): Promise<ActionResult<{ 
       const product = await Product.findById(data.id);
       if (!product) return actionError("Product not found.");
       const previousSlug = product.slug;
+      const previousStock = product.stock;
+      const previousVariants = new Map(
+        (product.variants ?? []).map((variant) => [variant.sku, variant.stock]),
+      );
       const before = {
         name: product.name,
         slug: product.slug,
@@ -118,6 +123,25 @@ export async function saveProductAction(input: unknown): Promise<ActionResult<{ 
         product.slugHistory = appendSlugHistory(product.slugHistory, previousSlug, data.slug);
       }
       await product.save();
+
+      if (previousStock !== product.stock) {
+        await notifyLowStock({
+          productId: product._id,
+          productName: product.name,
+          stock: product.stock,
+          threshold: product.lowStockThreshold ?? 5,
+        });
+      }
+      for (const variant of product.variants ?? []) {
+        if (previousVariants.get(variant.sku) === variant.stock) continue;
+        await notifyLowStock({
+          productId: product._id,
+          productName: product.name,
+          variantSku: variant.sku,
+          stock: variant.stock,
+          threshold: product.lowStockThreshold ?? 5,
+        });
+      }
 
       await recordAudit({
         actor: session,
@@ -428,6 +452,14 @@ export async function importProductsAction(input: unknown): Promise<ActionResult
         if (row.seo_title) existing.seoTitle = row.seo_title;
         if (row.seo_description) existing.seoDescription = row.seo_description;
         await existing.save();
+        if (stock <= (existing.lowStockThreshold ?? 5)) {
+          await notifyLowStock({
+            productId: existing._id,
+            productName: existing.name,
+            stock,
+            threshold: existing.lowStockThreshold ?? 5,
+          });
+        }
         updated += 1;
         continue;
       }
