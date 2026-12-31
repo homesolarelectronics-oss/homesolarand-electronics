@@ -6,7 +6,9 @@ import type { ContactSettings } from "@/lib/admin/settings-defaults";
 import type { NavCategory, PromoStripData, SiteContentData } from "@/types";
 
 type HeaderProps = {
-  content: SiteContentData;
+  /** Only the header and hero slices cross the server→client boundary. */
+  header: SiteContentData["header"];
+  hero: SiteContentData["hero"];
   brand: { name: string; logo: string };
   contact: ContactSettings;
   categories: NavCategory[];
@@ -19,7 +21,7 @@ type HeaderProps = {
  * header and morphs into the compact search header once the hero scrolls
  * away; every other page uses the compact search header permanently.
  */
-export function Header({ promoStrip, ...props }: HeaderProps) {
+export function Header({ header, hero, promoStrip, ...props }: HeaderProps) {
   const pathname = usePathname();
 
   // The About page uses a standalone breadcrumb bar instead of the storefront
@@ -35,16 +37,14 @@ export function Header({ promoStrip, ...props }: HeaderProps) {
 
   const isHome = pathname === "/";
   const fallbackPromo: PromoStripData = {
-    message: [props.content.hero.titleStrong, props.content.hero.titleLight]
-      .filter(Boolean)
-      .join(" "),
-    ctaLabel: props.content.hero.cta.label,
-    ctaHref: props.content.hero.cta.href,
+    message: [hero.titleStrong, hero.titleLight].filter(Boolean).join(" "),
+    ctaLabel: hero.cta.label,
+    ctaHref: hero.cta.href,
   };
 
   return (
     <HomeHeader
-      header={props.content.header}
+      header={header}
       brand={props.brand}
       contact={props.contact}
       categories={props.categories}

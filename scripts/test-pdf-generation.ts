@@ -1,12 +1,15 @@
 import dotenv from "dotenv";
-dotenv.config({ path: ".env.local" });
+dotenv.config({ path: ".env.test.local" });
 
+import { assertTestDatabaseUri } from "./test-db-guard";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Order } from "@/models/Order";
 import { generateInvoicePdf, generateDeliverySlipPdf } from "@/lib/invoices/pdf";
 import { getInvoiceSettings } from "@/lib/invoices";
 import { getSetting } from "@/lib/admin/settings";
 import fs from "fs/promises";
+
+process.env.MONGODB_URI = assertTestDatabaseUri(process.env.MONGODB_URI_TEST);
 
 async function main() {
   await connectToDatabase();
@@ -102,7 +105,7 @@ async function main() {
     issuedAt: new Date(),
     revision: 1,
     deliveryToken,
-    pin: "123456",
+    ...(process.env.TEST_DELIVERY_PIN ? { pin: process.env.TEST_DELIVERY_PIN } : {}),
     currencySymbol: general.currencySymbol,
     currency: general.currency,
   });
@@ -141,4 +144,7 @@ async function main() {
   console.log("\n--- Test complete ---");
 }
 
-main().catch(console.error);
+main().catch((error) => {
+  console.error("Test failed:", error instanceof Error ? error.name : "unknown");
+  process.exitCode = 1;
+});

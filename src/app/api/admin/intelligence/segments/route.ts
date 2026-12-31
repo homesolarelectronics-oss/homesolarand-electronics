@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getSegmentStats } from "@/lib/retention";
@@ -14,7 +15,8 @@ export async function GET() {
     const segments = await getSegmentStats();
     const formatted = Object.entries(segments).map(([segment, data]) => ({ segment, ...data }));
     return NextResponse.json({ ok: true, segments: formatted });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch segments" }, { status: 500 });
+  } catch (error) {
+    logServerError("admin:segments", error);
+    return NextResponse.json({ ok: false, error: "Customer segments could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

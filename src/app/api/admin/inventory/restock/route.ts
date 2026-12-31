@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getRestockSuggestions } from "@/lib/inventory-forecast";
@@ -13,7 +14,8 @@ export async function GET() {
     await connectToDatabase();
     const suggestions = await getRestockSuggestions();
     return NextResponse.json({ ok: true, suggestions });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch restock suggestions" }, { status: 500 });
+  } catch (error) {
+    logServerError("admin:restock", error);
+    return NextResponse.json({ ok: false, error: "Restock suggestions could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

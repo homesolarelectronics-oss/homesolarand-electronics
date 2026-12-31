@@ -22,7 +22,7 @@ export default async function StockPage() {
     Category.find({}).select("name slug parent order").lean(),
     Product.find({})
       .select(
-        "name slug sku category publishStatus stock unit lowStockThreshold costPrice price supplier location stockNote updatedAt",
+        "name slug sku category publishStatus stock unit lowStockThreshold costPrice price supplier location stockNote image images.src updatedAt",
       )
       .lean(),
   ]);

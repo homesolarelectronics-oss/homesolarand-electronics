@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CornerDownLeft, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { PriceTag } from "@/components/currency/Price";
+import { ProductThumb } from "@/components/product/ProductThumb";
 
 /**
  * Smart search dialog.
@@ -523,9 +524,8 @@ function ResultRow({
         active ? "bg-brand-pale/70" : "hover:bg-tile"
       }`}
     >
-      <span className="h-12 w-12 shrink-0 overflow-hidden rounded-[6px] border border-line bg-white">
-        {/* eslint-disable-next-line @next/next/no-img-element -- catalogue URLs are already sized by Cloudinary */}
-        <img src={product.image} alt="" className="h-full w-full object-contain" loading="lazy" />
+      <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-[6px] border border-line bg-white">
+        <ProductThumb src={product.image} alt="" sizes="48px" className="object-contain" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[14px] font-semibold text-ink">{product.name}</span>

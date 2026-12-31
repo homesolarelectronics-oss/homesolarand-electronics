@@ -2,14 +2,10 @@ import dotenv from "dotenv";
 dotenv.config({ path: ".env.test.local" });
 
 import mongoose from "mongoose";
+import { assertTestDatabaseUri } from "./test-db-guard";
 
 async function main() {
-  const uri = process.env.MONGODB_URI_TEST;
-  if (!uri) throw new Error("MONGODB_URI_TEST is missing from .env.test.local");
-
-  if (uri.includes("/solar_store?") || uri.endsWith("/solar_store")) {
-    throw new Error("Refusing to drop the production database: MONGODB_URI_TEST points at solar_store");
-  }
+  const uri = assertTestDatabaseUri(process.env.MONGODB_URI_TEST);
 
   const conn = await mongoose.connect(uri, { serverSelectionTimeoutMS: 12000 });
   const db = conn.connection.db;
@@ -22,7 +18,7 @@ async function main() {
 }
 
 main().catch(async (error) => {
-  console.error("Test DB drop failed:", error instanceof Error ? error.message : error);
+  console.error("Test DB drop failed:", error instanceof Error ? error.name : "unknown");
   await mongoose.disconnect().catch(() => undefined);
   process.exit(1);
 });

@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -180,7 +181,8 @@ export async function GET(request: NextRequest) {
         product: p.product,
       })),
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch feed" }, { status: 500 });
+  } catch (error) {
+    logServerError("feed:get", error);
+    return NextResponse.json({ ok: false, error: "The feed could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

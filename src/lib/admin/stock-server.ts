@@ -26,6 +26,8 @@ export type StockProductSource = {
   supplier?: string | null;
   location?: string | null;
   stockNote?: string | null;
+  image?: string | null;
+  images?: Array<{ src?: string | null }> | null;
   updatedAt?: Date | string | null;
 };
 
@@ -64,6 +66,10 @@ export function stockRowFromProduct(
     sku: product.sku ?? "",
     name: product.name,
     slug: product.slug,
+    image:
+      (typeof product.image === "string" && product.image) ||
+      product.images?.find((image) => typeof image?.src === "string" && image.src)?.src ||
+      "",
     categoryId,
     categoryName: category?.name ?? "Uncategorised",
     publishStatus: normalizePublishStatus(product.publishStatus),

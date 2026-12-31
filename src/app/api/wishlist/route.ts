@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { apiError, zodDetails } from "@/lib/api";
+import { apiError, apiServerError, zodDetails } from "@/lib/api";
+import { logServerError } from "@/lib/server-log";
 import { ensureSessionId } from "@/lib/session";
 import { addToWishlist, getWishlist, removeFromWishlist } from "@/lib/store";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -22,9 +23,14 @@ async function guardMutation(request: Request) {
 }
 
 export async function GET() {
-  const sessionId = await ensureSessionId();
-  const wishlist = await getWishlist(sessionId);
-  return NextResponse.json(wishlist, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const sessionId = await ensureSessionId();
+    const wishlist = await getWishlist(sessionId);
+    return NextResponse.json(wishlist, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    logServerError("wishlist:get", error);
+    return apiServerError("Your wishlist could not be loaded. Please try again.");
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -37,11 +43,16 @@ export async function POST(request: NextRequest) {
     return apiError("Invalid wishlist request.", 422, zodDetails(parsed.error));
   }
 
-  const sessionId = await ensureSessionId();
-  const wishlist = await addToWishlist(sessionId, parsed.data.productId);
-  if (!wishlist) return apiError("Product not found.", 404);
+  try {
+    const sessionId = await ensureSessionId();
+    const wishlist = await addToWishlist(sessionId, parsed.data.productId);
+    if (!wishlist) return apiError("Product not found.", 404);
 
-  return NextResponse.json(wishlist, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(wishlist, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    logServerError("wishlist:add", error);
+    return apiServerError("Your wishlist could not be updated. Please try again.");
+  }
 }
 
 export async function DELETE(request: NextRequest) {
@@ -53,7 +64,12 @@ export async function DELETE(request: NextRequest) {
     return apiError("A valid productId query parameter is required.", 400);
   }
 
-  const sessionId = await ensureSessionId();
-  const wishlist = await removeFromWishlist(sessionId, productId);
-  return NextResponse.json(wishlist, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const sessionId = await ensureSessionId();
+    const wishlist = await removeFromWishlist(sessionId, productId);
+    return NextResponse.json(wishlist, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    logServerError("wishlist:remove", error);
+    return apiServerError("Your wishlist could not be updated. Please try again.");
+  }
 }

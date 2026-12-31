@@ -450,3 +450,110 @@ small {
 .marketplace-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* ------------------------------------------------------------------ */
+/* Motion & loading primitives                                         */
+/* ------------------------------------------------------------------ */
+
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 180% 0;
+  }
+  100% {
+    background-position: -180% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--color-tile) 88%, transparent) 20%,
+    color-mix(in srgb, var(--color-line) 55%, white) 42%,
+    color-mix(in srgb, var(--color-tile) 88%, transparent) 64%
+  );
+  background-size: 220% 100%;
+  animation: skeleton-sweep 1.45s ease-in-out infinite;
+}
+
+/* View Transitions circular theme reveal: the JS clip-path animation drives
+   the incoming snapshot; suppress the default root cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dark theme tokens                                                   */
+/* ------------------------------------------------------------------ */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #e2e8f0;
+  --color-muted: #94a3b8;
+  --color-line: #263247;
+  --color-tile: #172033;
+  --color-soft: #172033;
+  --color-canvas: #0b1220;
+  --color-canvas-warm: #0b1220;
+  --color-brand-pale: #13213f;
+  --color-brand-light: #1e3a5f;
+  --color-promo-blue: #1e3a5f;
+  --color-promo-pale: #13213f;
+  --color-admin-line: #263247;
+  --color-admin-muted: #94a3b8;
+  --color-success-pale: #0f2a1c;
+  --color-warning-pale: #2b2110;
+  --color-danger-pale: #2b1414;
+  --color-gold: #fbbf24;
+  --color-gold-dark: #f59e0b;
+  --footer-bg: #0a1220;
+  --footer-bg-deep: #070d17;
+  --footer-card: #111c2f;
+  --footer-border: #1e2d44;
+}
+
+html[data-theme="dark"] .bg-white,
+html[data-theme="dark"] .admin-card,
+html[data-theme="dark"] .admin-field {
+  background-color: #111827;
+}
+
+html[data-theme="dark"] [class~="bg-white/95"] {
+  background-color: rgba(17, 24, 39, 0.95);
+}
+
+html[data-theme="dark"] [class~="bg-white/90"],
+html[data-theme="dark"] [class~="bg-white/80"] {
+  background-color: rgba(17, 24, 39, 0.9);
+}
+
+html[data-theme="dark"] .text-navy {
+  color: #e2e8f0;
+}
+
+/* Amber surfaces keep navy ink for contrast in dark mode. */
+html[data-theme="dark"] .bg-amber.text-navy,
+html[data-theme="dark"] .bg-amber .text-navy,
+html[data-theme="dark"] [class*="bg-[linear-gradient(100deg,#f59e0b"] {
+  color: #0b1f3a;
+}
+
+html[data-theme="dark"] [class~="bg-[#fff8f1]"],
+html[data-theme="dark"] [class*="bg-[linear-gradient(180deg,#fff8f0"] {
+  background: #0b1220;
+}
+
+html[data-theme="dark"] [class~="bg-[#eef1f5]"] {
+  background-color: #0b1220;
+}
+
+html[data-theme="dark"] img {
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+  }
+}

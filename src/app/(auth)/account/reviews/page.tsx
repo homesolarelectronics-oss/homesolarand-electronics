@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Star, Clock, CheckCircle } from "lucide-react";
+import { ProductThumb } from "@/components/product/ProductThumb";
 import { getCustomerReviews } from "@/app/(auth)/actions/dashboard-actions";
 import { AccountLayout } from "@/components/account/AccountLayout";
 
@@ -64,9 +65,8 @@ export default async function ReviewsPage() {
                 <div key={review.id} className="p-6">
                   <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
                     <div className="flex items-start gap-4">
-                      <div className="w-16 h-16 rounded-[8px] bg-tile flex-shrink-0 overflow-hidden">
-                        {/* eslint-disable-next-line @next/next/no-img-element -- review images are remote and unoptimized */}
-                        <img src={review.productImage} alt={review.productName} className="w-full h-full object-cover" />
+                      <div className="relative w-16 h-16 rounded-[8px] bg-tile flex-shrink-0 overflow-hidden">
+                        <ProductThumb src={review.productImage} alt={review.productName} sizes="64px" className="object-cover" />
                       </div>
                       <div>
                         <Link href={`/product/${review.productSlug}`} className="font-medium text-ink hover:text-brand">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, MapPin, Package, Truck } from "lucide-react";
+import { ProductThumb } from "@/components/product/ProductThumb";
 import { getOrderDetails } from "@/app/(auth)/actions/dashboard-actions";
 import { OrderTimeline } from "@/components/order/OrderTimeline";
 import { AccountLayout } from "@/components/account/AccountLayout";
@@ -133,13 +134,8 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
               <div className="space-y-4">
                 {order.items.map((item) => (
                   <div key={`${item.productId}-${item.variantSku ?? item.id}`} className="flex gap-4">
-                    <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-[8px] bg-tile">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="h-full w-full object-cover"
-                      />
+                    <div className="relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-[8px] bg-tile">
+                      <ProductThumb src={item.image} alt={item.name} sizes="80px" className="object-cover" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <Link

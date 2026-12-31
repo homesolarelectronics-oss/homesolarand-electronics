@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -67,7 +68,8 @@ export async function GET(
         "Cache-Control": `public, max-age=${COMMERCE_CONFIG.cache.relatedTtlSeconds}, stale-while-revalidate=300`,
       },
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch related products" }, { status: 500 });
+  } catch (error) {
+    logServerError("products:related", error);
+    return NextResponse.json({ ok: false, error: "Related products could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

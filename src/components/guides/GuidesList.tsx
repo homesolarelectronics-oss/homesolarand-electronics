@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { ChevronRight, BookOpen, Tag, Calendar } from "lucide-react";
 import type { BuyingGuide } from "@/types";
 
@@ -65,10 +66,12 @@ export function GuidesList() {
         <Link key={guide.slug} href={`/guides/${guide.slug}`} className="group rounded-[8px] border border-line bg-white p-6 hover:border-brand hover:shadow-lg transition-all">
           {guide.coverImage && (
             <div className="relative aspect-video rounded-[6px] overflow-hidden mb-4">
-              <img
+              <Image
                 src={guide.coverImage}
                 alt=""
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                fill
+                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                className="object-cover group-hover:scale-105 transition-transform duration-300"
               />
             </div>
           )}

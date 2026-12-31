@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Product } from "@/models/Product";
@@ -50,7 +51,8 @@ export async function GET(request: NextRequest) {
         "Cache-Control": `public, max-age=${COMMERCE_CONFIG.cache.searchTtlSeconds}, stale-while-revalidate=60`,
       },
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Search failed" }, { status: 500 });
+  } catch (error) {
+    logServerError("search:query", error);
+    return NextResponse.json({ ok: false, error: "Search could not be completed. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

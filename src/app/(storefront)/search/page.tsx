@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Search } from "lucide-react";
-import { ProductCard } from "@/components/product/ProductCard";
+import { SortableProductGrid } from "@/components/product/SortableProductGrid";
 import { SearchFilters } from "@/components/search/SearchFilters";
+import { SearchSkeleton } from "@/components/ui/Skeleton";
 import { getAllCategories, searchProducts } from "@/lib/data";
 import {
   getProductDepartment,
@@ -144,11 +145,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
       </p>
 
       {products.length ? (
-        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-9 lg:grid-cols-3 xl:grid-cols-4">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <SortableProductGrid products={products} />
       ) : (
         <div className="mt-6 bg-tile px-6 py-16 text-center">
           <p className="text-[16px] font-medium text-ink">
@@ -183,22 +180,6 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function SearchSkeleton() {
-  return (
-    <div className="container-page py-6 sm:py-10">
-      <div className="h-5 w-24 animate-pulse rounded-[4px] bg-tile" />
-      <div className="mt-7 h-10 w-80 animate-pulse rounded-[4px] bg-tile" />
-      <div className="mt-6 h-12 max-w-[620px] animate-pulse rounded-[5px] bg-tile" />
-      <div className="mt-8 h-44 animate-pulse rounded-[10px] bg-tile" />
-      <div className="mt-9 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="aspect-[144/118] animate-pulse bg-tile" />
-        ))}
-      </div>
     </div>
   );
 }

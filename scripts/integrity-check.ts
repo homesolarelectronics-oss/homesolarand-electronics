@@ -2,6 +2,7 @@ import dotenv from "dotenv";
 dotenv.config({ path: ".env.test.local" });
 
 import mongoose from "mongoose";
+import { assertTestDatabaseUri } from "./test-db-guard";
 
 type ProductLean = { _id: unknown; category: unknown; stock: number; price: number; compareAtPrice: number | null };
 type ReviewLean = { productId: unknown };
@@ -11,13 +12,7 @@ type OrderItemLean = { productId: unknown; lineTotal: number };
 type OrderLean = { _id: unknown; items: OrderItemLean[]; campaignDiscount: number; couponDiscount: number; total: number };
 
 async function main() {
-  const uri = process.env.MONGODB_URI_TEST;
-  if (!uri) throw new Error("MONGODB_URI_TEST is missing from .env.test.local");
-
-  const dbName = (uri.match(/\/([^/?]+)(\?|$)/)?.[1] ?? "").split("/").pop() ?? "";
-  if (dbName === "solar_store" || dbName === "homesolar") {
-    throw new Error("Refusing to run integrity checks against the production database: MONGODB_URI_TEST points at solar_store");
-  }
+  const uri = assertTestDatabaseUri(process.env.MONGODB_URI_TEST);
 
   const conn = await mongoose.connect(uri, { serverSelectionTimeoutMS: 12000 });
   const db = conn.connection.db;

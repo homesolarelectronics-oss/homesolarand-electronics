@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -52,7 +53,8 @@ export async function POST(request: NextRequest) {
       ok: true,
       modified: events.modifiedCount + sessionEvents.modifiedCount,
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to merge events" }, { status: 500 });
+  } catch (error) {
+    logServerError("events:merge", error);
+    return NextResponse.json({ ok: false, error: "Browsing history could not be merged. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

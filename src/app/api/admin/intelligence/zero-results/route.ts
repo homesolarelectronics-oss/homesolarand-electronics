@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getZeroResultQueries } from "@/lib/search";
@@ -13,7 +14,8 @@ export async function GET() {
     await connectToDatabase();
     const queries = await getZeroResultQueries(100);
     return NextResponse.json({ ok: true, queries });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch zero-result searches" }, { status: 500 });
+  } catch (error) {
+    logServerError("admin:zero-results", error);
+    return NextResponse.json({ ok: false, error: "Search insights could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

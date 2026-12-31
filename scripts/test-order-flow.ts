@@ -1,7 +1,8 @@
 import dotenv from "dotenv";
-dotenv.config({ path: ".env.local" });
+dotenv.config({ path: ".env.test.local" });
 
 import mongoose from "mongoose";
+import { assertTestDatabaseUri } from "./test-db-guard";
 import { Cart } from "@/models/Cart";
 import { Product } from "@/models/Product";
 import { createWhatsAppOrder } from "@/lib/orders/create-order";
@@ -13,11 +14,10 @@ import { generateInvoicePdf } from "@/lib/invoices/pdf";
 import fs from "fs/promises";
 
 async function main() {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI missing");
+  const uri = assertTestDatabaseUri(process.env.MONGODB_URI_TEST);
 
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 12000 });
-  console.log("Connected to MongoDB");
+  console.log("Connected to test MongoDB");
 
   // 1. Find a product to add to cart
   const product = await Product.findOne({ publishStatus: "active", stock: { $gt: 0 } }).lean();
@@ -72,8 +72,6 @@ async function main() {
   
   console.log(`\n✅ Order created!`);
   console.log(`   Order Number: ${result.orderNumber}`);
-  console.log(`   Token: ${result.token}`);
-  console.log(`   WhatsApp URL: ${result.whatsappUrl}`);
   console.log(`   Order ID: ${result.orderId}`);
 
   // 4. Check invoice was generated
@@ -84,8 +82,6 @@ async function main() {
     console.log(`   Invoice Number: ${invoice.invoiceNumber}`);
     console.log(`   Revision: ${invoice.revision}`);
     console.log(`   Status: ${invoice.status}`);
-    console.log(`   Access Token: ${invoice.accessTokenHash?.substring(0, 16)}...`);
-    console.log(`   Delivery Token: ${invoice.deliveryTokenHash?.substring(0, 16)}...`);
 
     // 5. Generate PDF
     const settings = await getSetting("general");
@@ -99,7 +95,7 @@ async function main() {
       issuedAt: new Date(String(invoice.issuedAt ?? Date.now())),
       revision: Number(invoice.revision ?? 1),
       deliveryToken: delivery?.token,
-      pin: "123456", // test pin
+      ...(process.env.TEST_DELIVERY_PIN ? { pin: process.env.TEST_DELIVERY_PIN } : {}),
       currencySymbol: settings.currencySymbol,
       currency: settings.currency,
     });
@@ -107,17 +103,9 @@ async function main() {
     await fs.writeFile("/tmp/test-order-invoice.pdf", pdfBuffer);
     console.log(`\n✅ PDF generated: /tmp/test-order-invoice.pdf (${pdfBuffer.length} bytes)`);
     
-    // 6. Check WhatsApp URL contains invoice link
-    console.log(`\n📱 WhatsApp URL (first 200 chars): ${result.whatsappUrl.substring(0, 200)}...`);
-    
-    // 7. Verify invoice URL in WhatsApp message
+    // 6. Check WhatsApp URL contains invoice link without printing the access token
     const invoiceUrl = `${getSiteUrl()}/invoice/${result.token}`;
-    if (result.whatsappUrl.includes(invoiceUrl)) {
-      console.log(`✅ WhatsApp message contains invoice link: ${invoiceUrl}`);
-    } else {
-      console.log(`⚠️  Invoice link check: ${invoiceUrl}`);
-    }
-    
+    console.log(result.whatsappUrl.includes(invoiceUrl) ? "✅ WhatsApp message contains invoice link" : "⚠️ Invoice link missing from WhatsApp message");
   } else {
     console.log("❌ No invoice found!");
   }
@@ -127,6 +115,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.error("Test failed:", error);
+  console.error("Test failed:", error instanceof Error ? error.name : "unknown");
   process.exit(1);
 });

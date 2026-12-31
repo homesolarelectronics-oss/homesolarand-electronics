@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Category } from "@/models/Category";
@@ -41,8 +42,9 @@ export async function GET(request: NextRequest) {
       },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
-    return NextResponse.json({ ok: false, error: "Suggestions failed" }, { status: 500 });
+  } catch (error) {
+    logServerError("search:suggestions", error);
+    return NextResponse.json({ ok: false, error: "Suggestions could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
 

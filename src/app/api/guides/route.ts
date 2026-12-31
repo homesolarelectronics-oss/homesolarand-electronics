@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { BuyingGuide } from "@/models/BuyingGuide";
@@ -10,8 +11,12 @@ export async function GET() {
       .select("title slug excerpt coverImage category tags featuredOrder publishedAt")
       .lean();
 
-    return NextResponse.json({ ok: true, guides });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch guides" }, { status: 500 });
+    return NextResponse.json(
+      { ok: true, guides },
+      { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" } },
+    );
+  } catch (error) {
+    logServerError("guides:list", error);
+    return NextResponse.json({ ok: false, error: "Guides could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

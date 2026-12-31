@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { connectToDatabase } from "@/lib/mongodb";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { WebVital, type WebVitalName } from "@/models/WebVital";
+import { logServerError } from "@/lib/server-log";
 
 const NAMES: WebVitalName[] = ["LCP", "INP", "CLS", "TTFB", "FCP"];
 const RATINGS = ["good", "needs-improvement", "poor"] as const;
@@ -28,12 +29,6 @@ function bucketKey(request: NextRequest): string {
 }
 
 export async function POST(request: NextRequest) {
-  // Rate limit: 120 samples per IP per 10 minutes beats any real browser.
-  const allowed = await checkRateLimit(bucketKey(request), 120, 10 * 60 * 1000);
-  if (!allowed) {
-    return NextResponse.json({ ok: false, error: "Too many samples." }, { status: 429 });
-  }
-
   let body: Incoming;
   try {
     body = (await request.json()) as Incoming;
@@ -51,20 +46,34 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false, error: "Invalid value." }, { status: 400 });
   }
 
-  await connectToDatabase();
-  await WebVital.create({
-    name: name as WebVitalName,
-    value,
-    rating: RATINGS.includes(body.rating as (typeof RATINGS)[number])
-      ? (body.rating as (typeof RATINGS)[number])
-      : "good",
-    route: String(body.route ?? "/").slice(0, 200),
-    navigationType: String(body.navigationType ?? "navigate").slice(0, 40),
-    deviceClass: String(body.deviceClass ?? "unknown").slice(0, 20),
-    effectiveType: String(body.effectiveType ?? "unknown").slice(0, 20),
-    saveData: Boolean(body.saveData),
-    metricId: String(body.metricId ?? "").slice(0, 60),
-  });
+  try {
+    // Rate limit: 120 samples per IP per 10 minutes beats any real browser.
+    const allowed = await checkRateLimit(bucketKey(request), 120, 10 * 60 * 1000);
+    if (!allowed) {
+      return NextResponse.json({ ok: false, error: "Too many samples." }, { status: 429 });
+    }
 
-  return NextResponse.json({ ok: true }, { headers: { "cache-control": "no-store" } });
+    await connectToDatabase();
+    await WebVital.create({
+      name: name as WebVitalName,
+      value,
+      rating: RATINGS.includes(body.rating as (typeof RATINGS)[number])
+        ? (body.rating as (typeof RATINGS)[number])
+        : "good",
+      route: String(body.route ?? "/").slice(0, 200),
+      navigationType: String(body.navigationType ?? "navigate").slice(0, 40),
+      deviceClass: String(body.deviceClass ?? "unknown").slice(0, 20),
+      effectiveType: String(body.effectiveType ?? "unknown").slice(0, 20),
+      saveData: Boolean(body.saveData),
+      metricId: String(body.metricId ?? "").slice(0, 60),
+    });
+
+    return NextResponse.json({ ok: true }, { headers: { "cache-control": "no-store" } });
+  } catch (error) {
+    logServerError("vitals:record", error);
+    return NextResponse.json(
+      { ok: false, error: "The performance sample could not be recorded." },
+      { status: 500, headers: { "cache-control": "no-store" } },
+    );
+  }
 }

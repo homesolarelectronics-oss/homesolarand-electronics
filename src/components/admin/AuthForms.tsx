@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
-import { Loader2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import {
   changePasswordAction,
   loginAction,
@@ -30,15 +30,29 @@ function FormMessage({ result }: { result: ActionResult<unknown> | null }) {
   );
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export function LoginForm({ nextPath }: { nextPath: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [emailTouched, setEmailTouched] = useState(false);
+  const [passwordTouched, setPasswordTouched] = useState(false);
   const [result, setResult] = useState<ActionResult<{ forcePasswordChange: boolean }> | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const emailValid = EMAIL_RE.test(email.trim());
+  const passwordValid = password.length >= 1;
+  const formValid = emailValid && passwordValid;
+  const emailInvalid = emailTouched && !emailValid;
+  const passwordInvalid = passwordTouched && !passwordValid;
+
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setEmailTouched(true);
+    setPasswordTouched(true);
+    if (!formValid || pending) return;
+    setResult(null);
     startTransition(async () => {
       const response = await loginAction({ email, password });
       setResult(response);
@@ -50,20 +64,40 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
   };
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="space-y-4" noValidate>
       <FormMessage result={result} />
       <div>
         <label className={labelClass} htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="email"
-          autoComplete="username"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          className={inputClass}
-        />
-        <FieldError message={!result?.ok ? result?.fieldErrors?.email : undefined} />
+        <div className="relative">
+          <input
+            id="email"
+            type="email"
+            autoComplete="username"
+            required
+            value={email}
+            onBlur={() => setEmailTouched(true)}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              if (result) setResult(null);
+            }}
+            aria-invalid={emailInvalid}
+            className={`${inputClass} pr-9 ${emailInvalid ? "border-danger" : emailValid && emailTouched ? "border-success" : ""}`}
+          />
+          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
+            {pending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-brand" aria-hidden="true" />
+            ) : emailTouched && emailValid ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+            ) : emailInvalid ? (
+              <AlertCircle className="h-3.5 w-3.5 text-danger" aria-hidden="true" />
+            ) : null}
+          </span>
+        </div>
+        {emailInvalid ? (
+          <p className={errorClass}>Enter a valid email address.</p>
+        ) : (
+          <FieldError message={!result?.ok ? result?.fieldErrors?.email : undefined} />
+        )}
       </div>
       <div>
         <div className="flex items-center justify-between">
@@ -72,24 +106,44 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
             Forgot password
           </Link>
         </div>
-        <input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          className={inputClass}
-        />
-        <FieldError message={!result?.ok ? result?.fieldErrors?.password : undefined} />
+        <div className="relative">
+          <input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onBlur={() => setPasswordTouched(true)}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              if (result) setResult(null);
+            }}
+            aria-invalid={passwordInvalid}
+            className={`${inputClass} pr-9 ${passwordInvalid ? "border-danger" : passwordTouched && passwordValid ? "border-success" : ""}`}
+          />
+          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
+            {pending ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-brand" aria-hidden="true" />
+            ) : passwordTouched && passwordValid ? (
+              <CheckCircle2 className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+            ) : passwordInvalid ? (
+              <AlertCircle className="h-3.5 w-3.5 text-danger" aria-hidden="true" />
+            ) : null}
+          </span>
+        </div>
+        {passwordInvalid ? (
+          <p className={errorClass}>Enter your password.</p>
+        ) : (
+          <FieldError message={!result?.ok ? result?.fieldErrors?.password : undefined} />
+        )}
       </div>
       <button
         type="submit"
-        disabled={pending}
-        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-60"
+        disabled={pending || !formValid}
+        className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[6px] bg-navy px-4 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-        Sign in
+        {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+        {pending ? "Signing in…" : "Sign in"}
       </button>
     </form>
   );

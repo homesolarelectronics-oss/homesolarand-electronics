@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getInvoiceByOrderToken, getInvoiceByToken, toInvoiceSnapshot } from "@/lib/invoices";
@@ -47,10 +48,12 @@ export default async function InvoicePage({ params }: { params: Promise<{ token:
           <header className="flex flex-col gap-5 border-b border-line pb-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex items-start gap-4">
               {snapshot.seller.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <Image
                   src={snapshot.seller.logo}
                   alt={snapshot.seller.businessName || "Store logo"}
+                  width={160}
+                  height={64}
+                  sizes="160px"
                   className="h-16 w-auto max-w-[160px] object-contain"
                 />
               ) : null}

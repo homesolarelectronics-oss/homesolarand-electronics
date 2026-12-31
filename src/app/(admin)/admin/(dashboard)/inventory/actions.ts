@@ -14,6 +14,7 @@ import { assertSameOrigin, requirePermission } from "@/lib/admin/auth";
 import { recordAudit } from "@/lib/admin/audit";
 import { actionError, actionOk, fieldErrorsFromZod, runAdminAction, type ActionResult } from "@/lib/admin/action-result";
 import { revalidateStorefront } from "@/lib/admin/revalidate";
+import { logServerError } from "@/lib/server-log";
 import { detectImageMime, storeImage } from "@/lib/admin/storage";
 import { findMediaUsage } from "@/lib/admin/media-usage";
 import { inventoryAdjustSchema } from "@/schemas/inventory";
@@ -141,7 +142,8 @@ export async function attachProductPhotosAction(
           uploadedBy: session.id,
         });
       } catch (error) {
-        errors.push(`${file.name || "Photo"}: ${error instanceof Error ? error.message : "upload failed"}.`);
+        logServerError("inventory:upload", error);
+        errors.push(`${file.name || "Photo"}: upload failed. Please try again.`);
       }
     }
 

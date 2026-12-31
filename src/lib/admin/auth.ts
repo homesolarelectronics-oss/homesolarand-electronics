@@ -165,12 +165,13 @@ export async function getUserAgent() {
 export async function assertSameOrigin() {
   const store = await headers();
   const origin = store.get("origin");
-  const host = store.get("host");
+  const forwardedHost = store.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = (forwardedHost ?? store.get("host"))?.toLowerCase();
   if (!origin) throw new AdminAuthError("Missing request origin.", 403);
 
   let originHost: string;
   try {
-    originHost = new URL(origin).host;
+    originHost = new URL(origin).host.toLowerCase();
   } catch {
     throw new AdminAuthError("Invalid request origin.", 403);
   }

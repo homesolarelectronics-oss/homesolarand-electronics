@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin, Phone, MailCheck, Shield, Factory } from "lucide-react";
 import { SocialIcon } from "@/components/ui/SocialIcon";
+import { NewsletterForm } from "@/components/home/NewsletterForm";
 import type { ContactSettings } from "@/lib/admin/settings-defaults";
-import { buildWhatsAppLink, normalizePhone } from "@/lib/whatsapp-core";
 import type { SiteContentData } from "@/types";
 
 const KNOWN_LINK_HREFS: Record<string, string> = {
@@ -34,20 +34,15 @@ function footerHref(link: { label: string; href: string }) {
 }
 
 export function Footer({
-  content,
+  footer,
   contact,
   brand,
 }: {
-  content: SiteContentData;
+  footer: SiteContentData["footer"];
   contact: ContactSettings;
   brand: { name: string; logo: string };
 }) {
-  const { footer } = content;
   const socials = contact.socials;
-  const whatsappNumber = normalizePhone(contact.whatsappNumber);
-  const whatsappLink = whatsappNumber
-    ? buildWhatsAppLink(whatsappNumber, `Hello ${brand.name}, I have a question.`)
-    : null;
 
   return (
     <footer
@@ -103,30 +98,15 @@ export function Footer({
                 <p className="text-[11px] text-[var(--footer-muted)] mb-3">
                   Get the latest solar tips, product launches, and exclusive offers.
                 </p>
-                <form
-                  className="flex flex-col sm:flex-row gap-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const input = e.target.querySelector('input') as HTMLInputElement;
-                    if (input && input.value) {
-                      input.value = "";
-                      alert("Thank you for subscribing!");
-                    }
+                <NewsletterForm
+                  variant="footer"
+                  copy={{
+                    placeholder: "Enter your email",
+                    button: "Subscribe",
+                    success: "Thanks for subscribing!",
+                    error: "We could not subscribe you right now. Please try again.",
                   }}
-                >
-                  <input
-                    type="email"
-                    placeholder="Enter your email"
-                    className="flex-1 rounded-md px-4 py-2 border border-[var(--footer-border)] bg-[var(--footer-card)] text-[var(--footer-text)] focus:outline-none focus:ring-2 focus:ring-[var(--footer-primary)] focus:border-transparent"
-                    required
-                  />
-                  <button
-                    type="submit"
-                    className="min-w-[140px] px-4 py-2 rounded-md bg-[var(--footer-primary)] text-white font-medium hover:bg-blue-600 transition-colors"
-                  >
-                    Subscribe
-                  </button>
-                </form>
+                />
               </div>
             </div>
 
@@ -285,30 +265,30 @@ export function Footer({
                   <SocialIcon platform={social.platform} className="h-3.5 w-3.5" />
                 </a>
               ))}
-              <a
+              <Link
                 href="/admin/login"
                 title="Admin sign in"
                 className="hidden sm:block inline-flex items-center justify-center px-4 py-2 text-[11px] font-medium text-[var(--footer-muted)] bg-white/10 rounded-md hover:bg-white/20 transition-colors"
               >
                 Admin
-              </a>
+              </Link>
             </div>
           </div>
 
           <div className="mt-4 text-[11px] text-[var(--footer-muted)]">
-            <a
+            <Link
               href="/privacy-policy"
               className="hover:text-[var(--footer-primary)] transition-colors"
             >
               Privacy policy
-            </a>
+            </Link>
             <span className="mx-2">·</span>
-            <a
+            <Link
               href="/terms-and-conditions"
               className="hover:text-[var(--footer-primary)] transition-colors"
             >
               Terms & conditions
-            </a>
+            </Link>
           </div>
         </div>
       </div>

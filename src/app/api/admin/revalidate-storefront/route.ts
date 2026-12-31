@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/admin/auth";
 import { can } from "@/lib/admin/permissions";
+import { adminApiServerError } from "@/lib/api";
+import { logServerError } from "@/lib/server-log";
 import { hasValidOrigin } from "@/lib/request-security";
 
 /**
@@ -31,20 +33,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Invalid origin." }, { status: 403 });
   }
 
-  const session = await getAdminSession();
-  if (!session) {
-    return NextResponse.json({ ok: false, error: "Authentication required." }, { status: 401 });
-  }
-  if (!can(session.role, "products:write")) {
-    return NextResponse.json({ ok: false, error: "Permission denied." }, { status: 403 });
-  }
+  try {
+    const session = await getAdminSession();
+    if (!session) {
+      return NextResponse.json({ ok: false, error: "Authentication required." }, { status: 401 });
+    }
+    if (!can(session.role, "products:write")) {
+      return NextResponse.json({ ok: false, error: "Permission denied." }, { status: 403 });
+    }
 
-  for (const tag of STOREFRONT_TAGS) {
-    revalidateTag(tag, "max");
-  }
-  revalidatePath("/");
-  revalidatePath("/categories");
-  revalidatePath("/search");
+    for (const tag of STOREFRONT_TAGS) {
+      revalidateTag(tag, "max");
+    }
+    revalidatePath("/");
+    revalidatePath("/categories");
+    revalidatePath("/search");
 
-  return NextResponse.json({ ok: true, data: { revalidated: STOREFRONT_TAGS.length } });
+    return NextResponse.json({ ok: true, data: { revalidated: STOREFRONT_TAGS.length } });
+  } catch (error) {
+    logServerError("admin:revalidate-storefront", error);
+    return adminApiServerError("The storefront cache could not be refreshed. Please try again.");
+  }
 }

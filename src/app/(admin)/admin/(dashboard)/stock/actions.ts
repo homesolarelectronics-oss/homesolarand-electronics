@@ -9,6 +9,7 @@ import { assertSameOrigin, requirePermission } from "@/lib/admin/auth";
 import { recordAudit } from "@/lib/admin/audit";
 import { actionError, actionOk, fieldErrorsFromZod, runAdminAction, type ActionResult } from "@/lib/admin/action-result";
 import { revalidateStorefront } from "@/lib/admin/revalidate";
+import { logServerError } from "@/lib/server-log";
 import { stockLevelFor, type StockBulkAction, type StockRow } from "@/lib/admin/stock";
 import {
   ensureStockFallbackCategory,
@@ -529,7 +530,10 @@ export async function importStockItemsAction(
           created += 1;
         }
       } catch (error) {
-        errors.push(`Line ${line}: ${error instanceof Error ? error.message : "could not be imported."}`);
+        const duplicate =
+          typeof error === "object" && error !== null && "code" in error && error.code === 11000;
+        logServerError("stock:import", error);
+        errors.push(`Line ${line}: ${duplicate ? "duplicate SKU or slug." : "could not be imported."}`);
       }
     }
 

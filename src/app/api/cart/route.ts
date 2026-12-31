@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { apiError, zodDetails } from "@/lib/api";
+import { apiError, apiServerError, zodDetails } from "@/lib/api";
+import { logServerError } from "@/lib/server-log";
 import { ensureSessionId } from "@/lib/session";
 import { CartStockError, addToCart, getCart, removeCartItem, updateCartItem } from "@/lib/store";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -33,17 +34,22 @@ async function guardMutation(request: Request) {
 }
 
 export async function GET(request: NextRequest) {
-  const sessionId = await ensureSessionId();
-  const rawDistrict = request.nextUrl.searchParams.get("district")?.trim() || null;
-  const rawProvince = request.nextUrl.searchParams.get("province")?.trim() || null;
-  const district = rawDistrict ? rawDistrict.slice(0, 120) : null;
-  const province = rawProvince ? rawProvince.slice(0, 120) : null;
-  const ebm = request.nextUrl.searchParams.get("ebm") === "1";
-  const cart = await getCart(
-    sessionId,
-    district ? { district, province, ebm } : { ebm },
-  );
-  return NextResponse.json(cart, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const sessionId = await ensureSessionId();
+    const rawDistrict = request.nextUrl.searchParams.get("district")?.trim() || null;
+    const rawProvince = request.nextUrl.searchParams.get("province")?.trim() || null;
+    const district = rawDistrict ? rawDistrict.slice(0, 120) : null;
+    const province = rawProvince ? rawProvince.slice(0, 120) : null;
+    const ebm = request.nextUrl.searchParams.get("ebm") === "1";
+    const cart = await getCart(
+      sessionId,
+      district ? { district, province, ebm } : { ebm },
+    );
+    return NextResponse.json(cart, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    logServerError("cart:get", error);
+    return apiServerError("Your cart could not be loaded. Please try again.");
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -70,7 +76,8 @@ export async function POST(request: NextRequest) {
     if (error instanceof CartStockError) {
       return apiError(error.message, 409, { available: error.available });
     }
-    throw error;
+    logServerError("cart:add", error);
+    return apiServerError("Your cart could not be updated. Please try again.");
   }
 }
 
@@ -97,7 +104,8 @@ export async function PATCH(request: NextRequest) {
     if (error instanceof CartStockError) {
       return apiError(error.message, 409, { available: error.available });
     }
-    throw error;
+    logServerError("cart:update", error);
+    return apiServerError("Your cart could not be updated. Please try again.");
   }
 }
 
@@ -111,7 +119,12 @@ export async function DELETE(request: NextRequest) {
   }
   const variantSku = request.nextUrl.searchParams.get("variantSku")?.slice(0, 80) || undefined;
 
-  const sessionId = await ensureSessionId();
-  const cart = await removeCartItem(sessionId, productId, variantSku);
-  return NextResponse.json(cart, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const sessionId = await ensureSessionId();
+    const cart = await removeCartItem(sessionId, productId, variantSku);
+    return NextResponse.json(cart, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    logServerError("cart:remove", error);
+    return apiServerError("Your cart could not be updated. Please try again.");
+  }
 }

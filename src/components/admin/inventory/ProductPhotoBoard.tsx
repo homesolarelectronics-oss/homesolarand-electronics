@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Camera, CheckCircle2, Eye, ImageIcon, Loader2, Trash2, Upload, X } from "lucide-react";
+import { PlayPauseIcon } from "@/components/ui/MorphIcons";
 import { attachProductPhotosAction, deleteProductPhotoAction, updateProductPriceAction } from "@/app/(admin)/admin/(dashboard)/inventory/actions";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
@@ -70,6 +71,7 @@ export default function ProductPhotoBoard({
   const [editingPriceId, setEditingPriceId] = useState<string | null>(null);
   const [editingPriceValue, setEditingPriceValue] = useState<string>("");
   const [cameraReady, setCameraReady] = useState(false);
+  const [cameraPlaying, setCameraPlaying] = useState(true);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [capturing, setCapturing] = useState(false);
   const [attaching, setAttaching] = useState(false);
@@ -734,6 +736,25 @@ export default function ProductPhotoBoard({
                   <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-[12px] leading-5 text-white">
                     {cameraError}
                   </p>
+                ) : null}
+                {cameraReady && !cameraError ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const video = videoRef.current;
+                      if (!video) return;
+                      if (video.paused) {
+                        void video.play().then(() => setCameraPlaying(true)).catch(() => undefined);
+                      } else {
+                        video.pause();
+                        setCameraPlaying(false);
+                      }
+                    }}
+                    aria-label={cameraPlaying ? "Pause camera preview" : "Play camera preview"}
+                    className="absolute bottom-2 right-2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/75"
+                  >
+                    <PlayPauseIcon playing={cameraPlaying} />
+                  </button>
                 ) : null}
               </div>
             </div>

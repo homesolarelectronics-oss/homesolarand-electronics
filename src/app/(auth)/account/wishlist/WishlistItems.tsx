@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Heart, Trash2, Loader2, ShoppingBag, Plus } from "lucide-react";
+import { ProductThumb } from "@/components/product/ProductThumb";
 import { removeFromWishlist } from "@/app/(auth)/actions/dashboard-actions";
 
 type WishlistItem = {
@@ -28,17 +29,19 @@ export default function WishlistItems({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [removing, setRemoving] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   function formatMoney(value: number) {
     return `${currencySymbol} ${value.toLocaleString("en-US")}`;
   }
 
   function handleRemove(productId: string) {
+    setError(null);
     setRemoving(productId);
     startTransition(async () => {
       const response = await removeFromWishlist(productId);
       if (!response.ok) {
-        window.alert(response.error);
+        setError(response.error);
       } else {
         router.refresh();
       }
@@ -47,7 +50,13 @@ export default function WishlistItems({
   }
 
   return (
-    <div className="rounded-[12px] border border-line bg-white overflow-hidden">
+    <div className="space-y-4">
+      {error ? (
+        <div className="rounded-[8px] border border-danger/20 bg-danger-pale px-4 py-3 text-sm text-danger" role="alert">
+          {error}
+        </div>
+      ) : null}
+      <div className="rounded-[12px] border border-line bg-white overflow-hidden">
       {items.length === 0 ? (
         <div className="p-12 text-center">
           <Heart className="h-12 w-12 mx-auto text-muted mb-4" />
@@ -62,9 +71,8 @@ export default function WishlistItems({
         <div className="divide-y divide-line">
           {items.map((item) => (
             <div key={item.id} className="p-4 flex gap-4 hover:bg-tile/50 transition-colors">
-              <Link href={`/product/${item.slug}`} className="w-20 h-20 rounded-[8px] bg-tile flex-shrink-0 overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element -- product images are remote and unoptimized */}
-                <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+              <Link href={`/product/${item.slug}`} className="relative block w-20 h-20 rounded-[8px] bg-tile flex-shrink-0 overflow-hidden">
+                <ProductThumb src={item.image} alt={item.name} sizes="80px" className="object-cover" />
               </Link>
               <div className="flex-1 min-w-0">
                 <Link href={`/product/${item.slug}`} className="font-medium text-ink hover:text-brand line-clamp-2">
@@ -107,6 +115,7 @@ export default function WishlistItems({
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

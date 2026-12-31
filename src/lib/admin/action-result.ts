@@ -1,5 +1,6 @@
 import type { ZodError } from "zod";
 import { AdminAuthError } from "@/lib/admin/auth";
+import { logServerError } from "@/lib/server-log";
 
 export type ActionResult<T = null> =
   | { ok: true; data: T }
@@ -22,16 +23,20 @@ export function fieldErrorsFromZod(error: ZodError): Record<string, string> {
   return errors;
 }
 
+/**
+ * Maps unexpected failures to a safe, user-facing message. Only curated
+ * AdminAuthError messages are surfaced; raw driver/runtime errors can include
+ * connection strings, stack details or internal module paths and must never
+ * reach the browser.
+ */
 export function actionErrorFromUnknown(error: unknown): ActionResult<never> {
   if (error instanceof AdminAuthError) {
     return actionError(error.message);
   }
-  if (error instanceof Error) {
-    if ("code" in error && error.code === 11000) {
-      return actionError("A record with this unique value already exists.");
-    }
-    return actionError(error.message);
+  if (typeof error === "object" && error !== null && "code" in error && error.code === 11000) {
+    return actionError("A record with this unique value already exists.");
   }
+  logServerError("action", error);
   return actionError("Something went wrong. Please try again.");
 }
 
@@ -51,15 +56,6 @@ export async function runAction<T>(
   try {
     return await handler();
   } catch (error) {
-    if (error instanceof AdminAuthError) {
-      return actionError(error.message);
-    }
-    if (error instanceof Error) {
-      if ("code" in error && error.code === 11000) {
-        return actionError("A record with this unique value already exists.");
-      }
-      return actionError(error.message);
-    }
-    return actionError("Something went wrong. Please try again.");
+    return actionErrorFromUnknown(error);
   }
 }

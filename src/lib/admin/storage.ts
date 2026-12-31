@@ -19,6 +19,8 @@ export type StoredImage = {
 
 const MAX_DIMENSION = 1800;
 const THUMB_DIMENSION = 480;
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
 const extensions: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -145,6 +147,14 @@ async function storeCloudinary(buffer: Buffer, mimeType: string): Promise<Stored
 }
 
 export async function storeImage(buffer: Buffer, mimeType: string): Promise<StoredImage> {
+  // Defence in depth for every upload path: enforce size, declared type and
+  // magic-byte signature here, not only in the calling forms.
+  if (!buffer.length || buffer.length > MAX_IMAGE_BYTES) {
+    throw new Error("Image is empty or larger than 5 MB.");
+  }
+  if (!ALLOWED_IMAGE_TYPES.has(mimeType) || detectImageMime(buffer) !== mimeType) {
+    throw new Error("Unsupported or invalid image file.");
+  }
   const adapter = process.env.MEDIA_STORAGE ?? "local";
   if (adapter === "cloudinary") return storeCloudinary(buffer, mimeType);
   if (adapter !== "local") throw new Error(`Unsupported media storage adapter: ${adapter}`);

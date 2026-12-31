@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -49,7 +50,8 @@ export async function GET(request: NextRequest) {
         "Cache-Control": `public, max-age=${COMMERCE_CONFIG.cache.trendingTtlSeconds}, stale-while-revalidate=120`,
       },
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch trending products" }, { status: 500 });
+  } catch (error) {
+    logServerError("products:trending", error);
+    return NextResponse.json({ ok: false, error: "Trending products could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

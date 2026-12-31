@@ -9,6 +9,7 @@ import {
   updateOrderPaymentAction,
 } from "@/app/(admin)/admin/(dashboard)/orders/actions";
 import { useToast } from "@/components/admin/ToastProvider";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
   ORDER_STATUS_LABELS,
   PAYMENT_METHODS,
@@ -48,13 +49,11 @@ export function OrderActions({
   const [sendingEmail, startEmail] = useTransition();
   const [nextPaymentStatus, setNextPaymentStatus] = useState<PaymentStatus>(paymentStatus);
   const [nextPaymentMethod, setNextPaymentMethod] = useState<PaymentMethod>(paymentMethod);
+  const [cancelOpen, setCancelOpen] = useState(false);
 
   const available = nextStatuses(status);
 
-  const changeStatus = (next: OrderStatus) => {
-    if (next === "cancelled" && !window.confirm("Cancel this order and restore any reserved stock?")) {
-      return;
-    }
+  const applyStatus = (next: OrderStatus) => {
     startChange(async () => {
       const result = await changeOrderStatusAction({ id, status: next });
       if (result.ok) {
@@ -64,6 +63,14 @@ export function OrderActions({
         toast(result.error, "error");
       }
     });
+  };
+
+  const changeStatus = (next: OrderStatus) => {
+    if (next === "cancelled") {
+      setCancelOpen(true);
+      return;
+    }
+    applyStatus(next);
   };
 
   const savePayment = () => {
@@ -241,6 +248,16 @@ export function OrderActions({
           </a>
         </div>
       </section>
+
+      <ConfirmDialog
+        open={cancelOpen}
+        onOpenChange={setCancelOpen}
+        title="Cancel this order?"
+        description="Cancelling restores any reserved stock. This cannot be undone."
+        confirmLabel="Cancel order"
+        pending={changing}
+        onConfirm={() => applyStatus("cancelled")}
+      />
     </div>
   );
 }

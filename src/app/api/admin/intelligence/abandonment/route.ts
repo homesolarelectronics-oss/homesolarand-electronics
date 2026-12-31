@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getAbandonmentStats } from "@/lib/cart-abandonment";
@@ -13,7 +14,8 @@ export async function GET() {
     await connectToDatabase();
     const stats = await getAbandonmentStats();
     return NextResponse.json({ ok: true, ...stats });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch abandonment stats" }, { status: 500 });
+  } catch (error) {
+    logServerError("admin:abandonment", error);
+    return NextResponse.json({ ok: false, error: "Abandonment stats could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

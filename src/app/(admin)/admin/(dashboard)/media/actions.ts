@@ -11,6 +11,7 @@ import { actionError, actionOk, fieldErrorsFromZod, runAdminAction, type ActionR
 import { detectImageMime, storeImage } from "@/lib/admin/storage";
 import { findMediaUsage } from "@/lib/admin/media-usage";
 import { revalidateStorefront } from "@/lib/admin/revalidate";
+import { logServerError } from "@/lib/server-log";
 import { idSchema, tagsSchema } from "@/schemas/common";
 
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -78,7 +79,8 @@ export async function uploadMediaAction(
         uploaded += 1;
         items.push({ url: stored.url, thumbUrl: stored.thumbUrl, alt });
       } catch (error) {
-        errors.push(`${file.name}: ${error instanceof Error ? error.message : "upload failed"}.`);
+        logServerError("media:upload", error);
+        errors.push(`${file.name}: upload failed. Please try again.`);
       }
     }
 

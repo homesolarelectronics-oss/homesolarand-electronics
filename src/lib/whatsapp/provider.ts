@@ -2,6 +2,7 @@ import "server-only";
 
 import { normalizePhone } from "@/lib/whatsapp-core";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
+import { logServerError } from "@/lib/server-log";
 
 export type TemplateDocument = {
   id?: string;
@@ -111,19 +112,23 @@ class CloudApiProvider implements WhatsAppProvider {
         | null;
 
       if (!response.ok) {
-        const message = payload?.error?.message ?? `WhatsApp API returned ${response.status}.`;
+        logServerError("whatsapp:send", new Error(`HTTP ${response.status}`));
         const retryable = response.status === 429 || response.status >= 500;
-        return { ok: false, error: message, retryable };
+        return {
+          ok: false,
+          error: `WhatsApp could not send the message (HTTP ${response.status}). Please check the template and try again.`,
+          retryable,
+        };
       }
 
       const messageId = payload?.messages?.[0]?.id;
       if (!messageId) {
-        return { ok: false, error: "WhatsApp API did not return a message id.", retryable: true };
+        return { ok: false, error: "WhatsApp did not confirm the message. Please try again.", retryable: true };
       }
       return { ok: true, messageId };
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Unable to reach the WhatsApp API.";
-      return { ok: false, error: message, retryable: true };
+      logServerError("whatsapp:send", error);
+      return { ok: false, error: "Could not reach WhatsApp. Please try again.", retryable: true };
     }
   }
 
@@ -154,14 +159,18 @@ class CloudApiProvider implements WhatsAppProvider {
         | null;
 
       if (!response.ok || !payload?.id) {
-        const message = payload?.error?.message ?? `WhatsApp media upload returned ${response.status}.`;
+        logServerError("whatsapp:upload", new Error(`HTTP ${response.status}`));
         const retryable = response.status === 429 || response.status >= 500;
-        return { ok: false, error: message, retryable };
+        return {
+          ok: false,
+          error: `WhatsApp could not accept the invoice PDF (HTTP ${response.status}). Please try again.`,
+          retryable,
+        };
       }
       return { ok: true, mediaId: payload.id };
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Unable to upload the invoice PDF.";
-      return { ok: false, error: message, retryable: true };
+      logServerError("whatsapp:upload", error);
+      return { ok: false, error: "Could not upload the invoice PDF to WhatsApp. Please try again.", retryable: true };
     }
   }
 }
@@ -173,7 +182,7 @@ class NullProvider implements WhatsAppProvider {
   async sendTemplate(): Promise<TemplateSendResult> {
     return {
       ok: false,
-      error: "WhatsApp Cloud API is not configured. Set WHATSAPP_* environment variables and enable it in invoice settings.",
+      error: "WhatsApp is not configured. Enable it in invoice settings.",
       retryable: false,
     };
   }
@@ -181,7 +190,7 @@ class NullProvider implements WhatsAppProvider {
   async uploadMedia(): Promise<MediaUploadResult> {
     return {
       ok: false,
-      error: "WhatsApp Cloud API is not configured, so the invoice PDF cannot be uploaded.",
+      error: "WhatsApp is not configured, so the invoice PDF cannot be uploaded.",
       retryable: false,
     };
   }

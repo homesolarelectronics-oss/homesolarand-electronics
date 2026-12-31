@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Camera, ImageIcon, Loader2, Search, Upload, X } from "lucide-react";
+import { PlayPauseIcon } from "@/components/ui/MorphIcons";
 import {
   ACCEPTED_IMAGE_TYPES,
   cameraErrorMessage,
@@ -48,6 +49,7 @@ export function ImagePicker({
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraReady, setCameraReady] = useState(false);
+  const [cameraPlaying, setCameraPlaying] = useState(true);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [capturing, setCapturing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -341,6 +343,7 @@ export function ImagePicker({
           setCameraReady(false);
           setCameraError(null);
           setCapturing(false);
+          setCameraPlaying(true);
         }}
       >
         <Dialog.Portal>
@@ -383,6 +386,25 @@ export function ImagePicker({
                   <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-[12px] leading-5 text-white">
                     {cameraError}
                   </p>
+                ) : null}
+                {cameraReady && !cameraError ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const video = videoRef.current;
+                      if (!video) return;
+                      if (video.paused) {
+                        void video.play().then(() => setCameraPlaying(true)).catch(() => undefined);
+                      } else {
+                        video.pause();
+                        setCameraPlaying(false);
+                      }
+                    }}
+                    aria-label={cameraPlaying ? "Pause camera preview" : "Play camera preview"}
+                    className="absolute bottom-2 right-2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur transition-colors hover:bg-black/75"
+                  >
+                    <PlayPauseIcon playing={cameraPlaying} />
+                  </button>
                 ) : null}
               </div>
             </div>

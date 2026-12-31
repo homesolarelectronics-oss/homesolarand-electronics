@@ -1,6 +1,7 @@
 import "server-only";
 
 import { connectToDatabase } from "@/lib/mongodb";
+import { logServerError } from "@/lib/server-log";
 import { Setting } from "@/models/Setting";
 
 const ONE_HOUR = 60 * 60 * 1000;
@@ -20,6 +21,6 @@ export async function recordSitemapGeneration(): Promise<void> {
       { $set: { "value.sitemapGeneratedAt": new Date().toISOString() } },
     );
   } catch (error) {
-    console.error("Unable to record sitemap generation time:", error);
+    logServerError("sitemap:state", error);
   }
 }

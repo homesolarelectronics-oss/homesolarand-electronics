@@ -146,7 +146,13 @@ export async function sendEmail(input: SendInput): Promise<SendResult> {
       sentBy: input.sentBy ?? null,
       retryOf: input.retryOf ?? null,
     });
-    return { ok: false, error: message, logId: String(log._id) };
+    // Keep SMTP diagnostics in the server-side email log only; never surface
+    // raw provider/stack messages to the admin UI.
+    return {
+      ok: false,
+      error: "The email could not be sent. Check the mail settings and try again.",
+      logId: String(log._id),
+    };
   }
 }
 

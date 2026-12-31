@@ -55,7 +55,7 @@ export function Categories({ categories }: { categories: Category[] }) {
 
       let nextPool = poolRef.current;
       try {
-        const response = await fetch("/api/categories", { cache: "no-store" });
+        const response = await fetch("/api/categories");
         if (response.ok) {
           const data = (await response.json()) as { categories?: Category[] };
           if (Array.isArray(data.categories)) {

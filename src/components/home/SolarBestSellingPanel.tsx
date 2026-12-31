@@ -1,9 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
+import { SPRING_SOFT } from "@/lib/motion";
 import { CampaignBanner } from "@/components/home/CampaignBanner";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ProductGridSkeleton } from "@/components/ui/Skeleton";
 import type { Product, SiteContentData } from "@/types";
 
 const PAGE_SIZE = 6;
@@ -63,9 +66,7 @@ export function SolarBestSellingPanel({
       // Super slugs aggregate their children, so "solar-system" lists the whole
       // department paginated.
       const query = slug ? `category=${encodeURIComponent(slug)}` : "category=solar-system";
-      const response = await fetch(`/api/products?${query}&page=${targetPage}&limit=${PAGE_SIZE}`, {
-        cache: "no-store",
-      });
+      const response = await fetch(`/api/products?${query}&page=${targetPage}&limit=${PAGE_SIZE}`);
       const data = await response.json();
       if (data?.products) {
         setProducts(data.products);
@@ -183,11 +184,22 @@ export function SolarBestSellingPanel({
           data-testid="solar-card-grid"
           className="grid flex-1 -mx-3 grid-cols-2 content-start gap-1 lg:mx-0 lg:grid-cols-3 lg:gap-5"
         >
-          {loading
-            ? Array.from({ length: PAGE_SIZE }).map((_, index) => (
-                <div key={`skeleton-${index}`} className="aspect-[148/105] animate-pulse rounded-[5px] bg-tile" />
-              ))
-            : products.map((product) => <ProductCard key={product.id} product={product} />)}
+          {loading ? (
+            <ProductGridSkeleton count={PAGE_SIZE} className="contents" />
+          ) : (
+            products.map((product) => (
+              <motion.div
+                key={product.id}
+                layout
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={SPRING_SOFT}
+                className="h-full"
+              >
+                <ProductCard product={product} />
+              </motion.div>
+            ))
+          )}
         </div>
       </div>
 

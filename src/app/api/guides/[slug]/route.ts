@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { BuyingGuide } from "@/models/BuyingGuide";
@@ -17,8 +18,12 @@ export async function GET(
     }
 
     const { content, ...rest } = guide;
-    return NextResponse.json({ ok: true, guide: { ...rest, content: sanitizeRichText(content ?? "") } });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch guide" }, { status: 500 });
+    return NextResponse.json(
+      { ok: true, guide: { ...rest, content: sanitizeRichText(content ?? "") } },
+      { headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=900" } },
+    );
+  } catch (error) {
+    logServerError("guides:detail", error);
+    return NextResponse.json({ ok: false, error: "The guide could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

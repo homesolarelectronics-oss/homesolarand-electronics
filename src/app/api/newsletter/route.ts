@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { apiError, zodDetails } from "@/lib/api";
+import { apiError, apiServerError, zodDetails } from "@/lib/api";
+import { logServerError } from "@/lib/server-log";
 import { subscribeToNewsletter } from "@/lib/store";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/admin/auth";
@@ -31,9 +32,14 @@ export async function POST(request: NextRequest) {
     return apiError("Too many subscription attempts. Please try again later.", 429);
   }
 
-  await subscribeToNewsletter(parsed.data.email);
-  return NextResponse.json({
-    ok: true,
-    message: "Thanks for subscribing! If this address was already on the list, you're all set.",
-  });
+  try {
+    await subscribeToNewsletter(parsed.data.email);
+    return NextResponse.json({
+      ok: true,
+      message: "Thanks for subscribing! If this address was already on the list, you're all set.",
+    });
+  } catch (error) {
+    logServerError("newsletter:subscribe", error);
+    return apiServerError("We could not subscribe you right now. Please try again.");
+  }
 }

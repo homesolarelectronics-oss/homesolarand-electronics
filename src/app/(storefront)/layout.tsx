@@ -85,7 +85,8 @@ export default async function StorefrontLayout({ children }: { children: React.R
       <link rel="dns-prefetch" href="https://res.cloudinary.com" />
       <link rel="manifest" href="/manifest.webmanifest" />
       <Header
-        content={content}
+        header={content.header}
+        hero={content.hero}
         brand={{ name: general.storeName, logo: general.logo }}
         contact={contact}
         categories={navCategories}
@@ -96,7 +97,7 @@ export default async function StorefrontLayout({ children }: { children: React.R
       <WebVitals />
       <MobileSocialRow socials={content.footer?.socials ?? content.hero?.socials ?? []} />
       <Footer
-        content={content}
+        footer={content.footer}
         contact={contact}
         brand={{ name: general.storeName, logo: general.logoLight || general.logo }}
       />

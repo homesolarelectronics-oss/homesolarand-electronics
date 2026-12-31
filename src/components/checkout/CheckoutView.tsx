@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { AlertCircle, Loader2, ShoppingBag } from "lucide-react";
 import { Price } from "@/components/currency/Price";
 import { PlaceOrderMark } from "@/components/checkout/PlaceOrderMark";
+import { ProductThumb } from "@/components/product/ProductThumb";
 import {
   DocumentHeader,
   type DocumentSeller,
@@ -504,12 +505,7 @@ export function CheckoutView({
               return (
                 <li key={item.key} className="flex items-start gap-3">
                   <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[4px] bg-tile">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.product.image}
-                      alt={item.product.name}
-                      className="h-full w-full object-contain"
-                    />
+                    <ProductThumb src={item.product.image} alt={item.product.name} sizes="48px" className="object-contain" />
                   </div>
                   <div className="min-w-0 flex-1 text-[12px]">
                     <p className="truncate font-medium text-ink">
@@ -827,13 +823,8 @@ export function CheckoutView({
                   <tr key={item.key} className="align-top">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="h-11 w-11 shrink-0 overflow-hidden rounded-[4px] bg-tile">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={item.product.image}
-                            alt={item.product.name}
-                            className="h-full w-full object-contain"
-                          />
+                        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-[4px] bg-tile">
+                          <ProductThumb src={item.product.image} alt={item.product.name} sizes="44px" className="object-contain" />
                         </div>
                         <div className="min-w-0">
                           <p className="font-medium text-ink">{item.product.name}</p>

@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
+import { logServerError } from "@/lib/server-log";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Category } from "@/models/Category";
 import { Product } from "@/models/Product";
@@ -7,6 +8,7 @@ import { getNavCategories } from "@/lib/data";
 import { buildMarketplaceShowcase } from "@/lib/marketplace-showcase";
 
 export async function GET() {
+  await connection();
   try {
     await connectToDatabase();
 
@@ -79,12 +81,14 @@ export async function GET() {
       products: pool,
     });
 
-    return NextResponse.json(data);
+    return NextResponse.json(data, {
+      headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600" },
+    });
   } catch (error) {
-    console.error("Marketplace showcase API error:", error);
+    logServerError("marketplace:showcase", error);
     return NextResponse.json(
       { categories: [], frequentlySearched: [], promoSlides: [] },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

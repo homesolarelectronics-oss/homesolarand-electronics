@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Setting } from "@/models/Setting";
@@ -17,7 +18,8 @@ export async function GET() {
     if (value && typeof value.serviceWorkerEnabled === "boolean") {
       enabled = value.serviceWorkerEnabled;
     }
-  } catch {
+  } catch (error) {
+    logServerError("performance:service-worker", error);
     // Never break the worker's poll: treat as enabled.
   }
 

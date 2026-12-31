@@ -4,6 +4,7 @@ import { Order } from "@/models/Order";
 import { scoreOrder } from "@/lib/fraud";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
 import { isCronAuthorized } from "@/lib/cron-auth";
+import { logServerError } from "@/lib/server-log";
 
 export async function GET(request: NextRequest) {
   const config = getWhatsAppConfig();
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ ok: true, scored, flagged }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Fraud review cron failed:", error);
+    logServerError("cron:fraud-review", error);
     return NextResponse.json({ ok: false, error: "Failed to process fraud review" }, { status: 500 });
   }
 }

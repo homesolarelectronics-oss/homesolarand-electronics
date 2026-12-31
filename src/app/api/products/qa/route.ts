@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -72,8 +73,9 @@ export async function GET(request: NextRequest) {
       page,
       limit,
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch questions" }, { status: 500 });
+  } catch (error) {
+    logServerError("products:qa-list", error);
+    return NextResponse.json({ ok: false, error: "Questions could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
 
@@ -138,7 +140,8 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 },
     );
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to create question" }, { status: 500 });
+  } catch (error) {
+    logServerError("products:qa-create", error);
+    return NextResponse.json({ ok: false, error: "Your question could not be submitted. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

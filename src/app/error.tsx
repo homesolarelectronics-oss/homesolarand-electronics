@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import Link from "next/link";
 
 export default function ErrorPage({
@@ -10,9 +9,7 @@ export default function ErrorPage({
   error: unknown;
   retry: () => void;
 }) {
-  useEffect(() => {
-    console.error("Page render error:", error instanceof Error ? error.message : "Unknown error");
-  }, [error]);
+  void error;
 
   return (
     <main

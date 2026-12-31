@@ -8,6 +8,7 @@ import { notifyNewOrder } from "@/lib/orders/notifications";
 import { getSiteUrl } from "@/lib/site";
 import { getLatestInvoiceByOrderId, getOrCreateDeliveryToken } from "@/lib/invoices";
 import { safeEqual } from "@/lib/request-security";
+import { logServerError } from "@/lib/server-log";
 
 export async function GET(request: Request) {
   await connection();
@@ -111,7 +112,7 @@ export async function GET(request: Request) {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    console.error("Test order error:", error instanceof Error ? error.name : "unknown");
+    logServerError("test:order", error);
     return NextResponse.json(
       { success: false, error: "Test order failed." },
       { status: 500, headers: { "Cache-Control": "no-store" } },

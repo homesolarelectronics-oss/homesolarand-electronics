@@ -1336,10 +1336,15 @@ async function main() {
     );
   }
 
-  // Create the owner (super admin) account if it does not exist yet. The
-  // password comes from the environment so it is never baked into the
-  // repository; .env.local is git-ignored.
-  const adminEmail = process.env.ADMIN_SEED_EMAIL ?? "admin@solarhome.com";
+  // Create the owner (super admin) account if it does not exist yet. Both the
+  // email and password come from the environment so no credential is baked
+  // into the repository; .env.local is git-ignored.
+  const adminEmail = process.env.ADMIN_SEED_EMAIL?.trim().toLowerCase();
+  if (!adminEmail) {
+    throw new Error(
+      "ADMIN_SEED_EMAIL is not set — add it to .env.local (git-ignored) and run the seed again.",
+    );
+  }
   const adminPassword = process.env.ADMIN_SEED_PASSWORD;
   const existingAdmin = await AdminUser.findOne({ email: adminEmail }).lean();
   if (!existingAdmin) {

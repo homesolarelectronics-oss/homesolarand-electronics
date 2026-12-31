@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { HoldToConfirmButton } from "@/components/ui/HoldToConfirmButton";
 
 export function ConfirmDialog({
   trigger,
@@ -52,19 +53,33 @@ export function ConfirmDialog({
                 Cancel
               </button>
             </Dialog.Close>
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => {
-                onConfirm();
-                setOpen(false);
-              }}
-              className={`inline-flex h-9 items-center rounded-[6px] px-4 text-[13px] font-medium text-white disabled:opacity-60 ${
-                destructive ? "bg-danger hover:bg-danger/90" : "bg-navy hover:bg-navy-deep"
-              }`}
-            >
-              {confirmLabel}
-            </button>
+            {destructive ? (
+              <HoldToConfirmButton
+                label={confirmLabel}
+                holdLabel="Hold to confirm…"
+                pendingLabel="Working…"
+                pending={pending}
+                duration={900}
+                onConfirm={() => {
+                  onConfirm();
+                  setOpen(false);
+                }}
+                className="bg-danger hover:bg-danger/90"
+                fillClassName="bg-white/30"
+              />
+            ) : (
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => {
+                  onConfirm();
+                  setOpen(false);
+                }}
+                className="inline-flex h-9 items-center rounded-[6px] bg-navy px-4 text-[13px] font-medium text-white hover:bg-navy-deep disabled:opacity-60"
+              >
+                {confirmLabel}
+              </button>
+            )}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

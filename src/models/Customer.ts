@@ -38,6 +38,8 @@ export type CustomerDocument = {
   lastOrderAt?: Date | null;
   archivedAt?: Date | null;
   sessionVersion: number;
+  resetTokenHash?: string | null;
+  resetTokenExpiresAt?: Date | null;
   createdAt?: Date;
   updatedAt?: Date;
 };
@@ -84,9 +86,30 @@ const customerSchema = new Schema<CustomerDocument>(
     lastOrderAt: { type: Date, default: null },
     archivedAt: { type: Date, default: null },
     sessionVersion: { type: Number, default: 1 },
+    resetTokenHash: { type: String, default: null, select: false },
+    resetTokenExpiresAt: { type: Date, default: null, select: false },
   },
   { timestamps: true },
 );
+
+customerSchema.set("toJSON", {
+  transform(_doc, ret) {
+    delete (ret as Record<string, unknown>).passwordHash;
+    delete (ret as Record<string, unknown>).resetTokenHash;
+    delete (ret as Record<string, unknown>).resetTokenExpiresAt;
+    delete (ret as Record<string, unknown>).googleId;
+    return ret;
+  },
+});
+customerSchema.set("toObject", {
+  transform(_doc, ret) {
+    delete (ret as Record<string, unknown>).passwordHash;
+    delete (ret as Record<string, unknown>).resetTokenHash;
+    delete (ret as Record<string, unknown>).resetTokenExpiresAt;
+    delete (ret as Record<string, unknown>).googleId;
+    return ret;
+  },
+});
 
 customerSchema.index({ email: 1 }, { unique: true, sparse: true });
 customerSchema.index({ googleId: 1 }, { unique: true, sparse: true });

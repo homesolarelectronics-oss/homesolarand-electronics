@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export type DocumentSeller = {
   businessName: string;
   logo: string;
@@ -24,10 +26,12 @@ export function DocumentHeader({ seller, title, subtitle, note }: DocumentHeader
     <header className="flex flex-col gap-5 border-b border-line pb-6 sm:flex-row sm:items-start sm:justify-between">
       <div className="flex items-start gap-4">
         {seller.logo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <Image
             src={seller.logo}
             alt={seller.businessName || "Store logo"}
+            width={160}
+            height={64}
+            sizes="160px"
             className="h-16 w-auto max-w-[160px] object-contain"
           />
         ) : null}

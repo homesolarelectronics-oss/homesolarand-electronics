@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, Package } from "lucide-react";
+import { ProductThumb } from "@/components/product/ProductThumb";
 import { getOrderDetails } from "@/app/(auth)/actions/dashboard-actions";
 import { AccountLayout } from "@/components/account/AccountLayout";
 import { PrintInvoiceButton } from "./PrintInvoiceButton";
@@ -107,12 +108,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
                   <tr key={`${item.productId}-${item.variantSku ?? item.id}`}>
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="h-12 w-12 rounded-[6px] object-cover"
-                        />
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-[6px] bg-tile">
+                          <ProductThumb src={item.image} alt={item.name} sizes="48px" className="object-cover" />
+                        </div>
                         <div>
                           <p className="font-medium text-ink">{item.name}</p>
                           {item.variantSku ? (

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
+  CheckCircle2,
   MapPin,
   Plus,
   Edit,
@@ -14,6 +16,7 @@ import {
   Landmark,
   Phone,
 } from "lucide-react";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import {
   addCustomerAddress,
   deleteCustomerAddress,
@@ -77,6 +80,29 @@ function toFormState(address: AddressRecord): AddressFormState {
   };
 }
 
+type FieldKey =
+  | "label"
+  | "line1"
+  | "province"
+  | "district"
+  | "sector"
+  | "landmark"
+  | "phone";
+
+type TouchedState = Partial<Record<FieldKey, boolean>>;
+
+function normalizePhone(value: string) {
+  const compact = value.replace(/[\s().-]/g, "");
+  if (compact.startsWith("00")) return `+${compact.slice(2)}`;
+  if (compact.startsWith("0") && compact.length === 10) return `+250${compact.slice(1)}`;
+  if (compact.startsWith("7") && compact.length === 9) return `+250${compact}`;
+  return compact;
+}
+
+function phoneIsValid(value: string) {
+  return /^\+[1-9]\d{7,14}$/.test(normalizePhone(value));
+}
+
 function FieldError({ message }: { message?: string }) {
   if (!message) return null;
   return <p className="mt-1 text-xs text-danger">{message}</p>;
@@ -92,6 +118,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
   const [error, setError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<TouchedState>({});
 
   const districts = form.province ? getDistricts(form.province) : [];
   const sectors =
@@ -99,11 +126,48 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
       ? getSectors(form.province, form.district)
       : [];
 
+  const provinceValid = RWANDA_PROVINCES.some((province) => province.name === form.province);
+  const validation: Record<FieldKey, string> = {
+    label: LABEL_OPTIONS.includes(form.label) ? "" : "Choose an address label.",
+    line1: form.line1.trim().length > 200 ? "Keep this under 200 characters." : "",
+    province: provinceValid ? "" : "Select a province.",
+    district: form.district
+      ? districts.includes(form.district)
+        ? ""
+        : `Select a district in ${form.province}.`
+      : "Select a district.",
+    sector: form.sector
+      ? sectors.includes(form.sector)
+        ? ""
+        : `Select a sector in ${form.district}.`
+      : "Select a sector.",
+    landmark:
+      form.landmark.trim().length < 3
+        ? "Describe the main public place near your home."
+        : form.landmark.trim().length > 300
+          ? "Keep this under 300 characters."
+          : "",
+    phone: phoneIsValid(form.phone)
+      ? ""
+      : "Use an international phone number, for example +250788123456.",
+  };
+  const formValid = Object.values(validation).every((message) => !message);
+  const errorFor = (field: FieldKey) => fieldErrors[field] || (touched[field] ? validation[field] : "");
+  const fieldBase =
+    "w-full rounded-[6px] border bg-white px-3 py-2 text-sm focus:outline-none focus:ring-1 disabled:bg-tile disabled:text-muted";
+  const fieldTone = (field: FieldKey) =>
+    errorFor(field)
+      ? "border-danger/60 focus:border-danger focus:ring-danger/25"
+      : "border-line focus:border-brand focus:ring-brand";
+  const touch = (field: FieldKey) => setTouched((current) => ({ ...current, [field]: true }));
+  const clearErrors = () => setFieldErrors({});
+
   const openNewAddress = () => {
     setForm(EMPTY_FORM);
     setEditingId(null);
     setFormError(null);
     setFieldErrors({});
+    setTouched({});
     setShowForm(true);
   };
 
@@ -112,6 +176,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
     setEditingId(address.id);
     setFormError(null);
     setFieldErrors({});
+    setTouched({});
     setShowForm(true);
   };
 
@@ -121,10 +186,21 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
     setForm(EMPTY_FORM);
     setFormError(null);
     setFieldErrors({});
+    setTouched({});
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    setTouched({
+      label: true,
+      line1: true,
+      province: true,
+      district: true,
+      sector: true,
+      landmark: true,
+      phone: true,
+    });
+    if (!formValid || saving) return;
     setSaving(true);
     setFormError(null);
     setFieldErrors({});
@@ -148,14 +224,6 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
   };
 
   const handleDelete = async (address: AddressRecord) => {
-    if (
-      !confirm(
-        `Delete the "${address.label || "saved"}" address? This cannot be undone.`,
-      )
-    ) {
-      return;
-    }
-
     setBusyId(address.id);
     setError(null);
     try {
@@ -312,19 +380,28 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                       >
                         <Edit className="h-4 w-4" />
                       </button>
-                      <button
-                        onClick={() => handleDelete(address)}
-                        disabled={busy || busyId !== null}
-                        className="p-2 rounded-[6px] text-muted hover:bg-danger/10 hover:text-danger transition-colors disabled:opacity-50"
-                        aria-label="Delete address"
-                        title="Delete address"
-                      >
-                        {busy ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Trash2 className="h-4 w-4" />
-                        )}
-                      </button>
+                      <ConfirmDialog
+                        trigger={
+                          <button
+                            type="button"
+                            disabled={busy || busyId !== null}
+                            className="p-2 rounded-[6px] text-muted hover:bg-danger/10 hover:text-danger transition-colors disabled:opacity-50"
+                            aria-label="Delete address"
+                            title="Delete address"
+                          >
+                            {busy ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="h-4 w-4" />
+                            )}
+                          </button>
+                        }
+                        title={`Delete the "${address.label || "saved"}" address?`}
+                        description="This permanently removes the address and cannot be undone."
+                        confirmLabel="Delete address"
+                        pending={busy}
+                        onConfirm={() => void handleDelete(address)}
+                      />
                     </div>
                   </div>
                 </div>
@@ -366,7 +443,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
               <div>
                 <label htmlFor="address-label" className="block text-sm font-medium text-ink mb-1">
                   Label
@@ -374,8 +451,13 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                 <select
                   id="address-label"
                   value={form.label}
-                  onChange={(e) => setForm({ ...form, label: e.target.value })}
-                  className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                  onChange={(e) => {
+                    setForm({ ...form, label: e.target.value });
+                    clearErrors();
+                  }}
+                  onBlur={() => touch("label")}
+                  aria-invalid={Boolean(errorFor("label"))}
+                  className={`${fieldBase} ${fieldTone("label")}`}
                   required
                 >
                   <option value="">Select label</option>
@@ -385,7 +467,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                     </option>
                   ))}
                 </select>
-                <FieldError message={fieldErrors.label} />
+                <FieldError message={errorFor("label")} />
               </div>
 
               <div>
@@ -396,15 +478,20 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                   id="address-line1"
                   type="text"
                   value={form.line1}
-                  onChange={(e) => setForm({ ...form, line1: e.target.value })}
-                  className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                  onChange={(e) => {
+                    setForm({ ...form, line1: e.target.value });
+                    clearErrors();
+                  }}
+                  onBlur={() => touch("line1")}
+                  aria-invalid={Boolean(errorFor("line1"))}
+                  className={`${fieldBase} ${fieldTone("line1")}`}
                   placeholder="e.g. Plot 12, KG 11 Ave"
                   maxLength={200}
                 />
                 <p className="mt-1 text-xs text-muted">
                   Optional. Use your plot number or the street name if you have one.
                 </p>
-                <FieldError message={fieldErrors.line1} />
+                <FieldError message={errorFor("line1")} />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -415,15 +502,18 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                   <select
                     id="address-province"
                     value={form.province}
-                    onChange={(e) =>
+                    onChange={(e) => {
                       setForm({
                         ...form,
                         province: e.target.value,
                         district: "",
                         sector: "",
-                      })
-                    }
-                    className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                      });
+                      clearErrors();
+                    }}
+                    onBlur={() => touch("province")}
+                    aria-invalid={Boolean(errorFor("province"))}
+                    className={`${fieldBase} ${fieldTone("province")}`}
                     required
                   >
                     <option value="">Select province</option>
@@ -433,7 +523,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                       </option>
                     ))}
                   </select>
-                  <FieldError message={fieldErrors.province} />
+                  <FieldError message={errorFor("province")} />
                 </div>
 
                 <div>
@@ -443,10 +533,13 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                   <select
                     id="address-district"
                     value={form.district}
-                    onChange={(e) =>
-                      setForm({ ...form, district: e.target.value, sector: "" })
-                    }
-                    className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand disabled:bg-tile disabled:text-muted"
+                    onChange={(e) => {
+                      setForm({ ...form, district: e.target.value, sector: "" });
+                      clearErrors();
+                    }}
+                    onBlur={() => touch("district")}
+                    aria-invalid={Boolean(errorFor("district"))}
+                    className={`${fieldBase} ${fieldTone("district")}`}
                     required
                     disabled={!form.province}
                   >
@@ -459,7 +552,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                       </option>
                     ))}
                   </select>
-                  <FieldError message={fieldErrors.district} />
+                  <FieldError message={errorFor("district")} />
                 </div>
               </div>
 
@@ -484,7 +577,7 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                     </option>
                   ))}
                 </select>
-                <FieldError message={fieldErrors.sector} />
+                <FieldError message={errorFor("sector")} />
               </div>
 
               <div>
@@ -494,8 +587,13 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                 <textarea
                   id="address-landmark"
                   value={form.landmark}
-                  onChange={(e) => setForm({ ...form, landmark: e.target.value })}
-                  className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                  onChange={(e) => {
+                    setForm({ ...form, landmark: e.target.value });
+                    clearErrors();
+                  }}
+                  onBlur={() => touch("landmark")}
+                  aria-invalid={Boolean(errorFor("landmark"))}
+                  className={`${fieldBase} ${fieldTone("landmark")}`}
                   placeholder="e.g. Near Kabuga market, opposite the health centre"
                   rows={2}
                   maxLength={300}
@@ -505,27 +603,43 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                   This is required. Mention a market, school, church, health
                   centre, bus stop or other place everyone nearby knows.
                 </p>
-                <FieldError message={fieldErrors.landmark} />
+                <FieldError message={errorFor("landmark")} />
               </div>
 
               <div>
                 <label htmlFor="address-phone" className="block text-sm font-medium text-ink mb-1">
                   Phone
                 </label>
-                <input
-                  id="address-phone"
-                  type="tel"
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className="w-full rounded-[6px] border border-line bg-white px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
-                  placeholder="+250 7XX XXX XXX"
-                  maxLength={40}
-                  required
-                />
+                <div className="relative">
+                  <input
+                    id="address-phone"
+                    type="tel"
+                    value={form.phone}
+                    onChange={(e) => {
+                      setForm({ ...form, phone: e.target.value });
+                      clearErrors();
+                    }}
+                    onBlur={() => touch("phone")}
+                    aria-invalid={Boolean(errorFor("phone"))}
+                    className={`${fieldBase} ${fieldTone("phone")} pr-9`}
+                    placeholder="+250 7XX XXX XXX"
+                    maxLength={40}
+                    required
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center">
+                    {saving ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-brand" aria-hidden="true" />
+                    ) : !validation.phone ? (
+                      <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
+                    ) : errorFor("phone") ? (
+                      <AlertCircle className="h-4 w-4 text-danger" aria-hidden="true" />
+                    ) : null}
+                  </span>
+                </div>
                 <p className="mt-1 text-xs text-muted">
                   The courier will call this number on delivery.
                 </p>
-                <FieldError message={fieldErrors.phone} />
+                <FieldError message={errorFor("phone")} />
               </div>
 
               <div className="flex items-center gap-2">
@@ -552,11 +666,11 @@ export default function AddressesList({ addresses }: { addresses: AddressRecord[
                 </button>
                 <button
                   type="submit"
-                  disabled={saving}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:opacity-50"
+                  disabled={saving || !formValid}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-[6px] bg-navy px-4 py-2 text-sm font-medium text-white hover:bg-navy-deep disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                  {editingId ? "Save Changes" : "Add Address"}
+                  {saving ? "Saving…" : editingId ? "Save Changes" : "Add Address"}
                 </button>
               </div>
             </form>

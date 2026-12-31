@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { CategoryProducts } from "@/components/product/CategoryProducts";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { CategorySkeleton } from "@/components/ui/Skeleton";
 import { CATEGORY_PAGE_SIZE } from "@/lib/catalog/category-page";
 import {
   getCategoryBySlug,
@@ -141,19 +142,6 @@ async function CategoryContent({ params }: { params: Promise<{ slug: string }> }
         initialProducts={products}
         total={total}
       />
-    </div>
-  );
-}
-
-function CategorySkeleton() {
-  return (
-    <div className="container-page py-6 sm:py-10">
-      <div className="h-40 animate-pulse bg-tile" />
-      <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="aspect-[144/118] animate-pulse bg-tile" />
-        ))}
-      </div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getFraudReviewQueue, reviewFraudScore } from "@/lib/fraud";
@@ -23,8 +24,9 @@ export async function GET() {
     await connectToDatabase();
     const queue = await getFraudReviewQueue();
     return NextResponse.json({ ok: true, queue });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch fraud queue" }, { status: 500 });
+  } catch (error) {
+    logServerError("admin:fraud-queue", error);
+    return NextResponse.json({ ok: false, error: "The fraud queue could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
 
@@ -53,7 +55,8 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to review fraud score" }, { status: 500 });
+  } catch (error) {
+    logServerError("admin:fraud-review", error);
+    return NextResponse.json({ ok: false, error: "The review could not be saved. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

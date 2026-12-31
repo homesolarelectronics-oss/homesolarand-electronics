@@ -41,6 +41,8 @@ import {
   Activity,
 } from "lucide-react";
 import { logoutAction } from "@/app/(admin)/admin/auth-actions";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { MenuToggleIcon } from "@/components/ui/MorphIcons";
 import { ROLE_LABELS, can, type AdminRole } from "@/lib/admin/permissions";
 import { SIDE_LABELS, type AdminNavGroup } from "@/lib/admin/nav";
 
@@ -283,7 +285,7 @@ export function AdminShell({
             <div className="flex h-[60px] items-center justify-between border-b border-white/10 px-4">
               <span className="text-[14px] font-semibold">Homesolar Admin</span>
               <button type="button" onClick={() => setDrawerOpen(false)} aria-label="Close navigation" className="p-1">
-                <X className="h-5 w-5" />
+                <MenuToggleIcon open className="h-5 w-5" />
               </button>
             </div>
             {navContent}
@@ -299,7 +301,7 @@ export function AdminShell({
             className="rounded-[5px] p-1.5 text-ink hover:bg-tile lg:hidden"
             aria-label="Open navigation"
           >
-            <Menu className="h-5 w-5" />
+            <MenuToggleIcon open={drawerOpen} />
           </button>
           {!restricted ? (
             <button
@@ -315,6 +317,7 @@ export function AdminShell({
             </button>
           ) : null}
           <div className="ml-auto flex items-center gap-1.5">
+            <ThemeToggle />
             {!restricted ? (
               <Link
                 href="/"

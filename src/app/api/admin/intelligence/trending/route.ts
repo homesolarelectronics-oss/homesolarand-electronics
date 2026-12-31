@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -46,7 +47,8 @@ export async function GET() {
     ]).exec();
 
     return NextResponse.json({ ok: true, products: trending });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch trending" }, { status: 500 });
+  } catch (error) {
+    logServerError("admin:trending", error);
+    return NextResponse.json({ ok: false, error: "Trending products could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

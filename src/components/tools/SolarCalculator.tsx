@@ -3,6 +3,7 @@
 import { useState, useCallback } from "react";
 import { Plus, Minus, Trash2, Sparkles, Zap, Battery, Cpu, Sun, Package, ArrowRight, CheckCircle } from "lucide-react";
 import { formatMoneyWithSymbol } from "@/lib/money";
+import { ProductThumb } from "@/components/product/ProductThumb";
 
 interface ApplianceItem {
   applianceId: string;
@@ -341,7 +342,9 @@ function ResultsPanel({ result }: ResultsPanelProps) {
         <div className="space-y-3">
           {result.recommendedProducts.map((item, index) => (
             <div key={item.productId + "-" + index} className="flex items-center gap-4 rounded-[6px] border border-line p-3">
-              <img src={item.image} alt={item.name} width={60} height={60} className="w-14 h-14 rounded-[4px] object-cover" />
+              <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-[4px] bg-tile">
+                <ProductThumb src={item.image} alt={item.name} sizes="56px" className="object-cover" />
+              </div>
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-ink truncate">{item.name}</p>
                 <p className="text-[12px] text-muted capitalize">{item.role} \u00D7 {item.quantity}</p>

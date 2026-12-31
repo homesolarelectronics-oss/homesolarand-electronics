@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { CustomerSegment } from "@/models/CustomerSegment";
@@ -37,7 +38,8 @@ export async function GET() {
       gold: tierCounts.gold,
       pointsRedeemed: 0,
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch loyalty stats" }, { status: 500 });
+  } catch (error) {
+    logServerError("admin:loyalty", error);
+    return NextResponse.json({ ok: false, error: "Loyalty stats could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

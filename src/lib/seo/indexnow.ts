@@ -3,6 +3,7 @@ import "server-only";
 import { getSitemapEntries } from "@/lib/data";
 import { buildSitemapEntries } from "@/lib/seo/sitemap";
 import { getSiteUrl } from "@/lib/site";
+import { logServerError } from "@/lib/server-log";
 
 export type IndexNowResult =
   | { ok: true; submitted: number; status: number }
@@ -48,9 +49,10 @@ export async function submitIndexNow(urls?: string[]): Promise<IndexNowResult> {
 
     return { ok: true, submitted: list.length, status: response.status };
   } catch (error) {
+    logServerError("seo:indexnow", error);
     return {
       ok: false,
-      error: error instanceof Error ? `IndexNow request failed: ${error.message}` : "IndexNow request failed.",
+      error: "IndexNow request failed. Check server connectivity and try again.",
     };
   }
 }

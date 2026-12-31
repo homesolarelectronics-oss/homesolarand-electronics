@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { computeRFMAndSegments, processRetentionTriggers, checkPriceDropAndBackInStock } from "@/lib/retention";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
 import { isCronAuthorized } from "@/lib/cron-auth";
+import { logServerError } from "@/lib/server-log";
 
 export async function GET(request: NextRequest) {
   const config = getWhatsAppConfig();
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ ok: true, ...result }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Retention cron failed:", error);
+    logServerError("cron:retention", error);
     return NextResponse.json({ ok: false, error: "Failed to process retention" }, { status: 500 });
   }
 }

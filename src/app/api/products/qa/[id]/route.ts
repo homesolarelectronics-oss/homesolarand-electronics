@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -83,8 +84,9 @@ export async function PATCH(
         answeredBy: question.answeredBy ?? null,
       },
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to update question" }, { status: 500 });
+  } catch (error) {
+    logServerError("products:qa-update", error);
+    return NextResponse.json({ ok: false, error: "The question could not be updated. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
 
@@ -108,7 +110,8 @@ export async function DELETE(
     }
 
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to delete question" }, { status: 500 });
+  } catch (error) {
+    logServerError("products:qa-delete", error);
+    return NextResponse.json({ ok: false, error: "The question could not be deleted. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

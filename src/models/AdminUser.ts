@@ -51,6 +51,16 @@ const adminUserSchema = new Schema<AdminUserDocument>(
   { timestamps: true },
 );
 
+function redactAdminUser(_doc: unknown, ret: Record<string, unknown>) {
+  delete ret.passwordHash;
+  delete ret.resetTokenHash;
+  delete ret.resetTokenExpiresAt;
+  return ret;
+}
+
+adminUserSchema.set("toJSON", { transform: redactAdminUser });
+adminUserSchema.set("toObject", { transform: redactAdminUser });
+
 adminUserSchema.index({ email: 1, active: 1 });
 
 export const AdminUser: Model<AdminUserDocument> =

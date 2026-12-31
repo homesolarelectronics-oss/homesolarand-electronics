@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -149,8 +150,9 @@ export async function POST(request: NextRequest) {
     await updateSessionProfile(sessionId, validEvents);
 
     return NextResponse.json({ ok: true, received: validEvents.length });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to record events" }, { status: 500 });
+  } catch (error) {
+    logServerError("events:create", error);
+    return NextResponse.json({ ok: false, error: "Activity could not be recorded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
 

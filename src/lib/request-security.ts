@@ -24,11 +24,11 @@ export function hasValidOrigin(
   if (!origin) return !options.requireOrigin;
 
   const forwardedHost = request.headers.get("x-forwarded-host");
-  const host = (forwardedHost ?? request.headers.get("host"))?.split(",")[0]?.trim();
+  const host = (forwardedHost ?? request.headers.get("host"))?.split(",")[0]?.trim().toLowerCase();
   if (!host) return false;
 
   try {
-    return new URL(origin).host === host;
+    return new URL(origin).host.toLowerCase() === host;
   } catch {
     return false;
   }

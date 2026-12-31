@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { PromotionRule } from "@/models/PromotionRule";
@@ -18,7 +19,8 @@ export async function GET() {
       .lean();
 
     return NextResponse.json({ ok: true, promotions });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch promotions" }, { status: 500 });
+  } catch (error) {
+    logServerError("admin:promotions", error);
+    return NextResponse.json({ ok: false, error: "Promotions could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

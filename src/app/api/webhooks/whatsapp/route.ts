@@ -4,6 +4,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { MessageOutbox } from "@/models/MessageOutbox";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
 import { safeEqual } from "@/lib/request-security";
+import { logServerError } from "@/lib/server-log";
 
 const MAX_WEBHOOK_BYTES = 1024 * 1024;
 
@@ -75,38 +76,47 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Invalid payload." }, { status: 400 });
   }
 
-  await connectToDatabase();
   const statuses = (payload.entry ?? []).flatMap((entry) =>
     (entry.changes ?? []).flatMap((change) => change.value?.statuses ?? []),
   );
 
-  for (const status of statuses) {
-    if (!status.id || !status.status) continue;
-    const error = status.errors?.[0]?.message ?? status.errors?.[0]?.title ?? "";
-    const nextStatus =
-      status.status === "delivered" || status.status === "read"
-        ? status.status
-        : status.status === "failed"
-          ? "failed"
-          : null;
-    await MessageOutbox.updateOne(
-      {
-        providerMessageId: status.id,
-        ...(status.status === "delivered" ? { status: { $ne: "read" } } : {}),
-      },
-      {
-        $set: {
-          deliveryStatus: status.status,
-          ...(nextStatus ? { status: nextStatus } : {}),
-          ...(error
-            ? { lastError: error.slice(0, 1000) }
-            : status.status === "failed"
+  try {
+    await connectToDatabase();
+
+    for (const status of statuses) {
+      if (!status.id || !status.status) continue;
+      const nextStatus =
+        status.status === "delivered" || status.status === "read"
+          ? status.status
+          : status.status === "failed"
+            ? "failed"
+            : null;
+      if (status.status === "failed") {
+        logServerError("whatsapp:webhook", new Error(`status ${status.id ? "failed" : "unknown"}`));
+      }
+      await MessageOutbox.updateOne(
+        {
+          providerMessageId: status.id,
+          ...(status.status === "delivered" ? { status: { $ne: "read" } } : {}),
+        },
+        {
+          $set: {
+            deliveryStatus: status.status,
+            ...(nextStatus ? { status: nextStatus } : {}),
+            ...(status.status === "failed"
               ? { lastError: "WhatsApp reported that the message failed." }
               : {}),
+          },
         },
-      },
+      );
+    }
+
+    return NextResponse.json({ ok: true, updated: statuses.length });
+  } catch (error) {
+    logServerError("whatsapp:webhook", error);
+    return NextResponse.json(
+      { ok: false, error: "The webhook could not be processed." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
     );
   }
-
-  return NextResponse.json({ ok: true, updated: statuses.length });
 }

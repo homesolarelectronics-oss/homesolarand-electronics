@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -32,8 +33,9 @@ export async function GET() {
       products: history?.productIds ?? [],
       searches: history?.searchQueries ?? [],
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch history" }, { status: 500 });
+  } catch (error) {
+    logServerError("visit-history:get", error);
+    return NextResponse.json({ ok: false, error: "Browsing history could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
 
@@ -92,8 +94,9 @@ export async function POST(request: NextRequest) {
     await history.save();
 
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to record visit" }, { status: 500 });
+  } catch (error) {
+    logServerError("visit-history:create", error);
+    return NextResponse.json({ ok: false, error: "Your visit could not be recorded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
 
@@ -106,7 +109,8 @@ export async function DELETE() {
     await VisitHistory.deleteOne({ sessionId });
 
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to clear history" }, { status: 500 });
+  } catch (error) {
+    logServerError("visit-history:clear", error);
+    return NextResponse.json({ ok: false, error: "Browsing history could not be cleared. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

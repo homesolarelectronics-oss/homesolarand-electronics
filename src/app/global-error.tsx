@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
-
 export default function GlobalError({
   error,
   retry,
@@ -9,9 +7,7 @@ export default function GlobalError({
   error: unknown;
   retry: () => void;
 }) {
-  useEffect(() => {
-    console.error("Application error:", error instanceof Error ? error.message : "Unknown error");
-  }, [error]);
+  void error;
 
   return (
     <html lang="en">

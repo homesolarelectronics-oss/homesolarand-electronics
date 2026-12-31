@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { calculateDelivery } from "@/lib/delivery";
@@ -33,7 +34,8 @@ export async function POST(request: NextRequest) {
     const result = calculateDelivery(parsed.data);
 
     return NextResponse.json({ ok: true, ...result });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to calculate delivery" }, { status: 500 });
+  } catch (error) {
+    logServerError("delivery:calculate", error);
+    return NextResponse.json({ ok: false, error: "Delivery could not be calculated. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

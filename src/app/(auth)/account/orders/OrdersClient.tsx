@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { getCustomerOrders, cancelOrder, reorderAction } from "@/app/(auth)/actions/dashboard-actions";
 import { canTransition, type OrderStatus } from "@/lib/admin/order-status";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 
 const STATUS_OPTIONS = [
   { value: "all", label: "All orders" },
@@ -97,6 +98,7 @@ export default function OrdersClient() {
   const [pending, startTransition] = useTransition();
   const [ordersData, setOrdersData] = useState<OrdersData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [cancelTarget, setCancelTarget] = useState<string | null>(null);
 
   const loadOrders = (pageNumber: number) => {
     startTransition(async () => {
@@ -126,21 +128,22 @@ export default function OrdersClient() {
   }, [page, status]);
 
   const handleCancel = async (orderId: string) => {
-    if (!window.confirm("Cancel this order? Reserved stock will be released.")) return;
+    setError(null);
     const response = await cancelOrder(orderId);
     if (response.ok) {
       loadOrders(page);
     } else {
-      window.alert(response.error);
+      setError(response.error);
     }
   };
 
   const handleReorder = async (orderId: string) => {
+    setError(null);
     const response = await reorderAction(orderId);
     if (response.ok) {
       router.push(response.data.cartUrl);
     } else {
-      window.alert(response.error);
+      setError(response.error);
     }
   };
 
@@ -242,7 +245,7 @@ export default function OrdersClient() {
                     {canTransition(orderStatus, "cancelled") ? (
                       <button
                         type="button"
-                        onClick={() => void handleCancel(order.id)}
+                        onClick={() => setCancelTarget(order.id)}
                         disabled={pending}
                         className="inline-flex items-center gap-2 rounded-[6px] border border-danger/30 bg-danger-pale px-4 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger/10 disabled:opacity-50"
                       >
@@ -298,6 +301,20 @@ export default function OrdersClient() {
           </div>
         ) : null}
       </div>
+
+      <ConfirmDialog
+        open={Boolean(cancelTarget)}
+        onOpenChange={(open) => {
+          if (!open) setCancelTarget(null);
+        }}
+        title="Cancel this order?"
+        description="Reserved stock will be released. This cannot be undone."
+        confirmLabel="Cancel order"
+        pending={pending}
+        onConfirm={() => {
+          if (cancelTarget) void handleCancel(cancelTarget);
+        }}
+      />
     </div>
   );
 }

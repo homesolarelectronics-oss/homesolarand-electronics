@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,7 +10,7 @@ import { CurrencySelector } from "@/components/currency/CurrencySelector";
 import { HeaderCounts } from "@/components/layout/HeaderCounts";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { PromoStrip } from "@/components/layout/PromoStrip";
-import { SmartSearchDialog } from "@/components/search/SmartSearchDialog";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SocialIcon } from "@/components/ui/SocialIcon";
 import { storefrontNavItems } from "@/lib/storefront-nav";
 import { buildWhatsAppLink } from "@/lib/whatsapp-core";
@@ -20,6 +21,13 @@ import type {
   PromoStripData,
   SiteContentData,
 } from "@/types";
+
+// The search dialog is only mounted when opened, so its code (and the
+// debounce/results UI) stays out of the initial storefront bundle.
+const SmartSearchDialog = dynamic(
+  () => import("@/components/search/SmartSearchDialog").then((mod) => mod.SmartSearchDialog),
+  { ssr: false },
+);
 
 /**
  * Site header.
@@ -168,6 +176,8 @@ export function HomeHeader({
               <div className="flex h-10 shrink-0 items-center rounded-[4px] px-1 transition-colors hover:bg-tile">
                 <CurrencySelector codes={header.currencies} />
               </div>
+
+              <ThemeToggle />
 
               <HeaderCounts
                 labels={{ wishlist: header.wishlistLabel, cart: header.cartLabel }}
@@ -344,11 +354,13 @@ export function HomeHeader({
         </div>
       </header>
 
-      <SmartSearchDialog
-        open={searchOpen}
-        onClose={closeSearch}
-        placeholder={header.searchPlaceholder}
-      />
+      {searchOpen ? (
+        <SmartSearchDialog
+          open
+          onClose={closeSearch}
+          placeholder={header.searchPlaceholder}
+        />
+      ) : null}
     </>
   );
 }

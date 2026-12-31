@@ -5,6 +5,8 @@ import { guardStorefrontSlug } from "@/lib/seo/storefront-guard";
 const COOKIE_NAME = "homesolar_admin";
 const PROMO_SLOT_COOKIE = "homesolar_promo_slot";
 const PUBLIC_PATHS = ["/admin/login", "/admin/forgot-password", "/admin/reset-password"];
+const CORS_METHODS = "GET,HEAD,POST,PUT,PATCH,DELETE,OPTIONS";
+const CORS_HEADERS = "Content-Type,Authorization,X-Requested-With,Accept";
 
 function canonicalHost() {
   try {
@@ -14,12 +16,103 @@ function canonicalHost() {
   }
 }
 
+/** Explicit origin allowlist: same host, the canonical site origin, and any
+ * operator-configured ALLOWED_ORIGINS. Never returns "*". */
+function resolveCorsOrigin(request: NextRequest): string | null {
+  const origin = request.headers.get("origin");
+  if (!origin) return null;
+  let parsed: URL;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+
+  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const host = (forwardedHost ?? request.headers.get("host"))?.toLowerCase();
+  const sameHost = Boolean(host && parsed.host.toLowerCase() === host);
+  if (sameHost) {
+    if (parsed.protocol === "https:" || process.env.NODE_ENV !== "production" || parsed.hostname === "localhost") {
+      return parsed.origin;
+    }
+  }
+
+  const allowed = new Set<string>();
+  const addOrigin = (value: string) => {
+    try {
+      const candidate = new URL(value);
+      if (candidate.protocol === "https:" || candidate.protocol === "http:") {
+        allowed.add(candidate.origin);
+      }
+    } catch {
+      // Invalid entries are ignored rather than widening the allowlist.
+    }
+  };
+  for (const entry of (process.env.ALLOWED_ORIGINS ?? "").split(",")) {
+    const trimmed = entry.trim();
+    if (trimmed && trimmed !== "*") addOrigin(trimmed);
+  }
+  const canonicalRaw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (canonicalRaw) addOrigin(canonicalRaw);
+  return allowed.has(parsed.origin) ? parsed.origin : null;
+}
+
+function withCorsHeaders(response: NextResponse, request: NextRequest, allowedOrigin: string | null): NextResponse {
+  if (!request.nextUrl.pathname.startsWith("/api/")) return response;
+  if (request.headers.get("origin")) {
+    response.headers.append("Vary", "Origin");
+  }
+  if (allowedOrigin) {
+    response.headers.set("Access-Control-Allow-Origin", allowedOrigin);
+    response.headers.set("Access-Control-Allow-Credentials", "true");
+  }
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const allowedOrigin = resolveCorsOrigin(request);
+  const originHeader = request.headers.get("origin");
+
+  if (pathname.startsWith("/api/") && originHeader) {
+    if (request.method === "OPTIONS") {
+      if (!allowedOrigin) {
+        return NextResponse.json({ ok: false, error: "Origin not allowed." }, { status: 403 });
+      }
+      return new NextResponse(null, {
+        status: 204,
+        headers: {
+          "Access-Control-Allow-Origin": allowedOrigin,
+          "Access-Control-Allow-Credentials": "true",
+          "Access-Control-Allow-Methods": CORS_METHODS,
+          "Access-Control-Allow-Headers": CORS_HEADERS,
+          "Access-Control-Max-Age": "600",
+          Vary: "Origin",
+        },
+      });
+    }
+    // Cross-origin writes are rejected outright. Cross-origin reads simply
+    // receive no CORS grant, so browsers cannot read the response.
+    if (!allowedOrigin && ["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {
+      return NextResponse.json(
+        { ok: false, error: "Origin not allowed." },
+        { status: 403, headers: { Vary: "Origin" } },
+      );
+    }
+  }
+
+  const response = await handleRequest(request);
+  return withCorsHeaders(response, request, allowedOrigin);
+}
+
+async function handleRequest(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl;
 
   const canonical = canonicalHost();
   if (canonical) {
-    const requestHost = request.headers.get("host")?.split(":")[0]?.toLowerCase();
+    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const requestHost = (forwardedHost ?? request.headers.get("host"))?.split(":")[0]?.toLowerCase();
     if (requestHost && requestHost === `www.${canonical.hostname.toLowerCase()}`) {
       const url = request.nextUrl.clone();
       url.protocol = canonical.protocol;
@@ -75,10 +168,11 @@ export async function proxy(request: NextRequest) {
 
   if (["POST", "PUT", "PATCH", "DELETE"].includes(request.method)) {
     const origin = request.headers.get("origin");
-    const host = request.headers.get("host");
+    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const host = (forwardedHost ?? request.headers.get("host"))?.toLowerCase();
     if (origin) {
       try {
-        if (new URL(origin).host !== host) {
+        if (new URL(origin).host.toLowerCase() !== host) {
           return NextResponse.json({ ok: false, error: "Cross-site request blocked." }, { status: 403 });
         }
       } catch {

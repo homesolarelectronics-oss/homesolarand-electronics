@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
 import { processOutbox } from "@/lib/whatsapp/outbox";
 import { isCronAuthorized } from "@/lib/cron-auth";
+import { logServerError } from "@/lib/server-log";
 
 export async function GET(request: Request) {
   const config = getWhatsAppConfig();
@@ -15,10 +16,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "Unauthorized." }, { status: 401 });
   }
 
-  const limit = Math.min(
-    50,
-    Math.max(1, Number.parseInt(new URL(request.url).searchParams.get("limit") ?? "20", 10) || 20),
-  );
-  const result = await processOutbox(limit);
-  return NextResponse.json({ ok: true, ...result }, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const limit = Math.min(
+      50,
+      Math.max(1, Number.parseInt(new URL(request.url).searchParams.get("limit") ?? "20", 10) || 20),
+    );
+    const result = await processOutbox(limit);
+    return NextResponse.json({ ok: true, ...result }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    logServerError("cron:outbox", error);
+    return NextResponse.json({ ok: false, error: "Failed to process outbox" }, { status: 500 });
+  }
 }

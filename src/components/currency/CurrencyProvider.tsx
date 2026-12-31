@@ -78,7 +78,7 @@ export function CurrencyProvider({
 
     let active = true;
 
-    fetch("/api/rates", { cache: "no-store" })
+    fetch("/api/rates")
       .then((response) => (response.ok ? response.json() : null))
       .then((data: RatesPayload & { source?: string; updatedAt?: string } | null) => {
         if (!active || !data) return;

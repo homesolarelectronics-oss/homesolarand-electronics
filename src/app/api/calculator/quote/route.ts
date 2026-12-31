@@ -9,6 +9,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/admin/auth";
 import { apiError, zodDetails } from "@/lib/api";
 import { hasValidOrigin } from "@/lib/request-security";
+import { logServerError } from "@/lib/server-log";
 
 const SYSTEM_LOSSES = 0.15;
 const BATTERY_DOD = 0.8;
@@ -263,7 +264,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ ok: true, result });
   } catch (error) {
-    console.error("Calculator quote error:", error instanceof Error ? error.name : "unknown");
+    logServerError("calculator:quote", error);
     return NextResponse.json({ ok: false, error: "Failed to calculate quote" }, { status: 500 });
   }
 }

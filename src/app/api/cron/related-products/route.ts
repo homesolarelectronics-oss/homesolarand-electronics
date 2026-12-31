@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { computeRelatedProducts } from "@/lib/related-products";
 import { getWhatsAppConfig } from "@/lib/whatsapp/config";
 import { isCronAuthorized } from "@/lib/cron-auth";
+import { logServerError } from "@/lib/server-log";
 
 export async function GET(request: NextRequest) {
   const config = getWhatsAppConfig();
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
     const result = await computeRelatedProducts();
     return NextResponse.json({ ok: true, ...result }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Related products cron failed:", error);
+    logServerError("cron:related-products", error);
     return NextResponse.json({ ok: false, error: "Failed to compute related products" }, { status: 500 });
   }
 }

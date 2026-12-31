@@ -1,11 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { SPRING_LAYOUT, SPRING_SOFT } from "@/lib/motion";
 import Image from "next/image";
 import Link from "next/link";
 import { Columns3, Grid3x3 } from "lucide-react";
 import { SectionTitleBand } from "@/components/home/SectionTitleBand";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ProductGridSkeleton } from "@/components/ui/Skeleton";
 import { PriceRange } from "@/components/currency/Price";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { DEPARTMENT_FILTER_EVENT } from "@/lib/home-filter";
@@ -232,11 +235,10 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
       <section id="in-stock" className="scroll-mt-28 pt-10 lg:scroll-mt-36 lg:pt-14">
         <SectionTitleBand>{title}</SectionTitleBand>
         <div className="container-page">
-          <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, index) => (
-              <div key={index} className="aspect-[148/105] animate-pulse rounded-[10px] bg-tile" />
-            ))}
-          </div>
+          <ProductGridSkeleton
+            count={8}
+            className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4"
+          />
         </div>
       </section>
     );
@@ -501,7 +503,16 @@ export function InStock({ title = "Explore Products" }: InStockProps) {
             <div className="mt-6 origin-top scale-[0.9]">
               <div className="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                 {visible.map((product) => (
-                  <ProductCard key={product.id} product={product} size="lg" />
+                  <motion.div
+                    key={product.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.98 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ ...SPRING_SOFT, layout: SPRING_LAYOUT }}
+                    className="h-full"
+                  >
+                    <ProductCard product={product} size="lg" />
+                  </motion.div>
                 ))}
               </div>
             </div>

@@ -1,20 +1,28 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({
-  assertSameOrigin: vi.fn(),
-  requirePermission: vi.fn(),
-  connectToDatabase: vi.fn(),
-  productFindById: vi.fn(),
-  productUpdateOne: vi.fn(),
-  productDeleteOne: vi.fn(),
-  recordAudit: vi.fn(),
-  revalidateStorefront: vi.fn(),
-}));
+const mocks = vi.hoisted(() => {
+  class AdminAuthError extends Error {
+    status = 403;
+    constructor(message: string) {
+      super(message);
+      this.name = "AdminAuthError";
+    }
+  }
+  return {
+    AdminAuthError,
+    assertSameOrigin: vi.fn(),
+    requirePermission: vi.fn(),
+    connectToDatabase: vi.fn(),
+    productFindById: vi.fn(),
+    productUpdateOne: vi.fn(),
+    productDeleteOne: vi.fn(),
+    recordAudit: vi.fn(),
+    revalidateStorefront: vi.fn(),
+  };
+});
 
 vi.mock("@/lib/admin/auth", () => ({
-  AdminAuthError: class AdminAuthError extends Error {
-    status = 403;
-  },
+  AdminAuthError: mocks.AdminAuthError,
   assertSameOrigin: mocks.assertSameOrigin,
   requirePermission: mocks.requirePermission,
 }));
@@ -87,7 +95,9 @@ describe("price entry actions", () => {
   });
 
   it("requires the price entry write permission and same-origin request", async () => {
-    mocks.requirePermission.mockRejectedValueOnce(new Error("Your role does not allow this action."));
+    mocks.requirePermission.mockRejectedValueOnce(
+      new mocks.AdminAuthError("Your role does not allow this action."),
+    );
 
     const result = await updatePriceEntryAction({ id: PRODUCT_ID, price: 100 });
 

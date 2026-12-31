@@ -5,6 +5,7 @@ import { getInvoiceByDeliveryToken, getInvoiceSettings } from "@/lib/invoices";
 import { confirmDelivery } from "@/lib/delivery";
 import { getClientIp, getUserAgent } from "@/lib/admin/auth";
 import { enqueueDeliveryMessage, processOutbox } from "@/lib/whatsapp/outbox";
+import { logServerError } from "@/lib/server-log";
 
 const confirmSchema = z.object({
   pin: z.string().regex(/^\d{6}$/, "Enter the 6 digit delivery code.").optional(),
@@ -36,7 +37,16 @@ export async function POST(
     return NextResponse.json({ ok: false, error: "Too many delivery attempts. Try again later." }, { status: 429 });
   }
 
-  const invoice = await getInvoiceByDeliveryToken(token);
+  let invoice;
+  try {
+    invoice = await getInvoiceByDeliveryToken(token);
+  } catch (error) {
+    logServerError("delivery:lookup", error);
+    return NextResponse.json(
+      { ok: false, error: "Delivery could not be loaded. Please try again." },
+      { status: 500 },
+    );
+  }
   if (!invoice) {
     return NextResponse.json({ ok: false, error: "Delivery link not found." }, { status: 404 });
   }
@@ -50,7 +60,16 @@ export async function POST(
     );
   }
 
-  const invoiceSettings = await getInvoiceSettings();
+  let invoiceSettings;
+  try {
+    invoiceSettings = await getInvoiceSettings();
+  } catch (error) {
+    logServerError("delivery:settings", error);
+    return NextResponse.json(
+      { ok: false, error: "Delivery could not be confirmed. Please try again." },
+      { status: 500 },
+    );
+  }
   if (invoiceSettings.confirmationMode !== "scan_only" && !parsed.data.pin) {
     return NextResponse.json(
       {
@@ -62,17 +81,26 @@ export async function POST(
     );
   }
 
-  const result = await confirmDelivery({
-    orderId: String(invoice.orderId),
-    deliveryToken: token,
-    pin: parsed.data.pin ?? "",
-    confirmedBy: parsed.data.confirmedBy,
-    collectedAmount: parsed.data.collectedAmount,
-    collectedMethod: parsed.data.collectedMethod === "mobile_money" ? "mobile_money" : "cash_on_delivery",
-    coordinates: parsed.data.coordinates ?? null,
-    userAgent: await getUserAgent(),
-    ip,
-  });
+  let result;
+  try {
+    result = await confirmDelivery({
+      orderId: String(invoice.orderId),
+      deliveryToken: token,
+      pin: parsed.data.pin ?? "",
+      confirmedBy: parsed.data.confirmedBy,
+      collectedAmount: parsed.data.collectedAmount,
+      collectedMethod: parsed.data.collectedMethod === "mobile_money" ? "mobile_money" : "cash_on_delivery",
+      coordinates: parsed.data.coordinates ?? null,
+      userAgent: await getUserAgent(),
+      ip,
+    });
+  } catch (error) {
+    logServerError("delivery:confirm", error);
+    return NextResponse.json(
+      { ok: false, error: "Delivery could not be confirmed. Please try again." },
+      { status: 500 },
+    );
+  }
 
   if (!result.ok) {
     return NextResponse.json({ ok: false, error: result.error }, { status: result.locked ? 423 : 400 });
@@ -84,7 +112,8 @@ export async function POST(
       try {
         await enqueueDeliveryMessage(orderId);
         await processOutbox(5);
-      } catch {
+      } catch (error) {
+        logServerError("delivery:confirm-outbox", error);
         // Pending outbox rows are retried by the cron route.
       }
     });

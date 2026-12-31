@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
-import { apiError, zodDetails } from "@/lib/api";
+import { apiError, apiServerError, zodDetails } from "@/lib/api";
 import { getProductBySlugOrId, getProductReviews } from "@/lib/data";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { ensureSessionId } from "@/lib/session";
@@ -9,6 +9,7 @@ import { Review } from "@/models/Review";
 import { recomputeProductRating } from "@/lib/reviews";
 import { getClientIp } from "@/lib/admin/auth";
 import { hasValidOrigin } from "@/lib/request-security";
+import { logServerError } from "@/lib/server-log";
 
 const reviewSchema = z.object({
   author: z.string().trim().min(2).max(80),
@@ -21,15 +22,22 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> },
 ) {
-  const { slug } = await params;
-  const product = await getProductBySlugOrId(slug);
-  if (!product) return apiError("Product not found.", 404);
+  try {
+    const { slug } = await params;
+    const product = await getProductBySlugOrId(slug);
+    if (!product) return apiError("Product not found.", 404);
 
-  const page = clampNumber(request.nextUrl.searchParams.get("page"), 1, 1, 1000);
-  const limit = clampNumber(request.nextUrl.searchParams.get("limit"), 6, 1, 50);
-  const reviews = await getProductReviews(product.id, page, limit);
+    const page = clampNumber(request.nextUrl.searchParams.get("page"), 1, 1, 1000);
+    const limit = clampNumber(request.nextUrl.searchParams.get("limit"), 6, 1, 50);
+    const reviews = await getProductReviews(product.id, page, limit);
 
-  return NextResponse.json(reviews);
+    return NextResponse.json(reviews, {
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+    });
+  } catch (error) {
+    logServerError("reviews:list", error);
+    return apiServerError("Reviews could not be loaded. Please try again.");
+  }
 }
 
 export async function POST(
@@ -40,57 +48,62 @@ export async function POST(
     return apiError("Cross-site request blocked.", 403);
   }
 
-  const { slug } = await params;
-  const product = await getProductBySlugOrId(slug);
-  if (!product) return apiError("Product not found.", 404);
-
-  const body = await request.json().catch(() => null);
-  const parsed = reviewSchema.safeParse(body);
-  if (!parsed.success) {
-    return apiError("Invalid review.", 422, zodDetails(parsed.error));
-  }
-
-  const sessionId = await ensureSessionId();
-  const ip = await getClientIp();
-
-  if (!(await checkRateLimit(`review:${ip}:${sessionId}`, 5, 30 * 60 * 1000))) {
-    return apiError("Too many reviews submitted. Please try again later.", 429);
-  }
-
-  const review = await Review.create({
-    productId: product.id,
-    author: parsed.data.author,
-    rating: parsed.data.rating,
-    title: parsed.data.title,
-    body: parsed.data.body,
-  });
-
   try {
-    // New reviews are pending. Rebuild the rating from approved reviews only,
-    // so a submission cannot move the public score before moderation.
-    await recomputeProductRating(product.id);
-  } catch (error) {
-    await Review.deleteOne({ _id: review._id }).catch(() => undefined);
-    throw error;
-  }
+    const { slug } = await params;
+    const product = await getProductBySlugOrId(slug);
+    if (!product) return apiError("Product not found.", 404);
 
-  revalidateTag("products", "max");
-  revalidateTag(`reviews-${product.id}`, "max");
+    const body = await request.json().catch(() => null);
+    const parsed = reviewSchema.safeParse(body);
+    if (!parsed.success) {
+      return apiError("Invalid review.", 422, zodDetails(parsed.error));
+    }
 
-  return NextResponse.json(
-    {
-      review: {
-        id: review._id.toString(),
-        productId: product.id,
-        author: review.author,
-        rating: review.rating,
-        title: review.title,
-        body: review.body,
-        createdAt: review.createdAt?.toISOString() ?? new Date().toISOString(),
+    const sessionId = await ensureSessionId();
+    const ip = await getClientIp();
+
+    if (!(await checkRateLimit(`review:${ip}:${sessionId}`, 5, 30 * 60 * 1000))) {
+      return apiError("Too many reviews submitted. Please try again later.", 429);
+    }
+
+    const review = await Review.create({
+      productId: product.id,
+      author: parsed.data.author,
+      rating: parsed.data.rating,
+      title: parsed.data.title,
+      body: parsed.data.body,
+    });
+
+    try {
+      // New reviews are pending. Rebuild the rating from approved reviews only,
+      // so a submission cannot move the public score before moderation.
+      await recomputeProductRating(product.id);
+    } catch (error) {
+      await Review.deleteOne({ _id: review._id }).catch(() => undefined);
+      throw error;
+    }
+
+    revalidateTag("products", "max");
+    revalidateTag(`reviews-${product.id}`, "max");
+
+    return NextResponse.json(
+      {
+        review: {
+          id: review._id.toString(),
+          productId: product.id,
+          author: review.author,
+          rating: review.rating,
+          title: review.title,
+          body: review.body,
+          createdAt: review.createdAt?.toISOString() ?? new Date().toISOString(),
+        },
       },
-    },
-    { status: 201, headers: { "Cache-Control": "no-store" } },
-  );
+      { status: 201, headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    logServerError("reviews:create", error);
+    return apiServerError("Your review could not be submitted. Please try again.");
+  }
 }
 
 function clampNumber(value: string | null, fallback: number, min: number, max: number) {

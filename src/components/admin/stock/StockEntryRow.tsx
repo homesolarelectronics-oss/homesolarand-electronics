@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import {
   AlertCircle,
   Archive,
@@ -34,6 +35,7 @@ import {
   type StockPublishStatus,
   type StockRow,
 } from "@/lib/admin/stock";
+import { SPRING_LAYOUT } from "@/lib/motion";
 
 export const STOCK_GRID_COLUMN_COUNT = 17;
 
@@ -256,7 +258,12 @@ export function StockEntryRow({
 
   return (
     <>
-      <tr className={`${rowBackground} align-middle`} data-stock-row={row?.id ?? "new"}>
+      <motion.tr
+        layout="position"
+        transition={SPRING_LAYOUT}
+        className={`${rowBackground} align-middle`}
+        data-stock-row={row?.id ?? "new"}
+      >
         <td className="border-b border-r border-admin-line px-1.5 py-1 text-center">
           {isNew ? null : (
             <input
@@ -554,7 +561,7 @@ export function StockEntryRow({
             </div>
           )}
         </td>
-      </tr>
+      </motion.tr>
       {saveState === "error" && errorMessage ? (
         <tr className="bg-danger-pale">
           <td

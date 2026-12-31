@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ExpandableProductCard } from "@/components/product/ExpandableProductCard";
 import { ProductCardBuyRow, ProductWishlistButton } from "@/components/product/ProductCardActions";
 import { ProductThumb } from "@/components/product/ProductThumb";
 import { PriceTag } from "@/components/currency/Price";
@@ -47,9 +48,22 @@ export function ProductCard({
   const titleSizeClass = large ? "text-[18px]!" : small ? "text-[13px]!" : "text-[15px]!";
   const descriptionSizeClass = large ? "text-[15px]!" : "text-[13px]!";
   const outOfStock = product.stock <= 0 || product.status === "out_of_stock";
+  const quickView = {
+    id: product.id,
+    slug: product.slug,
+    name: title,
+    image: product.image,
+    price: price ?? null,
+    description,
+    categoryName,
+    categorySlug: product.category?.slug ?? "",
+    stock: product.stock,
+    badge,
+  };
 
   if (small) {
     return (
+      <ExpandableProductCard detail={quickView}>
       <article className="group relative flex h-full flex-col overflow-hidden rounded-[5px] border border-line bg-white transition-all duration-150 pointer-fine:hover:border-brand/40 pointer-fine:hover:shadow-[0_8px_20px_rgba(29,78,216,0.12)] focus-within:border-brand/40">
         <Link
           href={`/product/${product.slug}`}
@@ -101,10 +115,12 @@ export function ProductCard({
           <ProductCardBuyRow product={product} outOfStock={outOfStock} compact />
         </div>
       </article>
+      </ExpandableProductCard>
     );
   }
 
   return (
+    <ExpandableProductCard detail={quickView}>
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[5px] border border-line bg-white transition-all duration-150 pointer-fine:hover:border-brand/40 pointer-fine:hover:shadow-[0_10px_26px_rgba(29,78,216,0.13)] focus-within:border-brand/40 focus-within:shadow-[0_10px_26px_rgba(29,78,216,0.13)]">
       <div className="relative shrink-0">
         <Link
@@ -159,5 +175,6 @@ export function ProductCard({
         <ProductCardBuyRow product={product} outOfStock={outOfStock} />
       </div>
     </article>
+    </ExpandableProductCard>
   );
 }

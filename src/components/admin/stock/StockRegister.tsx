@@ -26,6 +26,7 @@ import {
   StockImportDialog,
   type StockImportResult,
 } from "@/components/admin/stock/StockImportDialog";
+import { StockSelectionDock } from "@/components/admin/stock/StockSelectionDock";
 import {
   bulkStockAction,
   deleteStockItemAction,
@@ -869,6 +870,17 @@ export function StockRegister({
         confirmLabel="Delete permanently"
         onConfirm={() => void performBulkDelete()}
         pending={bulkPending}
+      />
+
+      <StockSelectionDock
+        selectedRows={selectedRows}
+        selectedCount={selected.size}
+        pending={bulkPending}
+        onPublish={() => void runBulkStatus("publish")}
+        onDraft={() => void runBulkStatus("draft")}
+        onArchive={() => void runBulkStatus("archive")}
+        onDelete={() => setBulkDeleteOpen(true)}
+        onClear={() => setSelected(new Set())}
       />
     </div>
   );

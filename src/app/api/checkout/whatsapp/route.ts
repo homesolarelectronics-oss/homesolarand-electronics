@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
-import { apiError, zodDetails } from "@/lib/api";
+import { apiError, apiServerError, zodDetails } from "@/lib/api";
+import { logServerError } from "@/lib/server-log";
 import { ensureSessionId } from "@/lib/session";
 import { checkoutSchema } from "@/schemas/checkout";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
     if (error instanceof CheckoutError) {
       return apiError(error.message, error.status, error.fieldErrors);
     }
-    throw error;
+    logServerError("checkout:whatsapp", error);
+    return apiServerError("We could not place the order. Please try again.");
   }
 }

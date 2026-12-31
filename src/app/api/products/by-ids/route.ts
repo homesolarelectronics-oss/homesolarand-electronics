@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextRequest, NextResponse } from "next/server";
 import { Types } from "mongoose";
 import { z } from "zod";
@@ -58,7 +59,8 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json({ ok: true, products: withPricing });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to fetch products" }, { status: 500 });
+  } catch (error) {
+    logServerError("products:by-ids", error);
+    return NextResponse.json({ ok: false, error: "Products could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }

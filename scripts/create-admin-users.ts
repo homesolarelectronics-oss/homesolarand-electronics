@@ -110,7 +110,7 @@ async function main() {
 }
 
 main().catch(async (error) => {
-  console.error("Failed:", error instanceof Error ? error.message : error);
+  console.error("Failed:", error instanceof Error ? error.name : "unknown");
   await mongoose.disconnect().catch(() => undefined);
   process.exit(1);
 });

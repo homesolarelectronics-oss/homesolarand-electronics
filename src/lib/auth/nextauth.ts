@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { createOrUpdateCustomerFromGoogle, issueSessionCookie } from "@/lib/auth/customer";
+import { logServerError } from "@/lib/server-log";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   secret: process.env.CUSTOMER_APP_SECRET ?? process.env.APP_SECRET,
@@ -54,7 +55,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           sessionVersion: customer.sessionVersion,
         });
       } catch (error) {
-        console.error("Google sign-in error:", error);
+        logServerError("auth:google", error);
         return "/login?error=OAuthCallback";
       }
 

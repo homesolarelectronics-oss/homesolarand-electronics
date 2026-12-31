@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { NextResponse, type NextRequest } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { getExploreFeedPage, getStorefrontDepartmentPage } from "@/lib/data";
@@ -53,8 +54,9 @@ export async function GET(request: NextRequest) {
       remaining: feed.remaining,
       hasMore: feed.remaining > 0,
     });
-  } catch {
-    return NextResponse.json({ ok: false, error: "Failed to load products" }, { status: 500 });
+  } catch (error) {
+    logServerError("home:in-stock", error);
+    return NextResponse.json({ ok: false, error: "Products could not be loaded. Please try again." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
 
@@ -63,7 +65,8 @@ async function readSeenIds(sessionId: string): Promise<string[]> {
     await connectToDatabase();
     const state = await ExploreFeedState.findOne({ sessionId }).select("shownProductIds").lean();
     return (state?.shownProductIds ?? []).map((id) => String(id));
-  } catch {
+  } catch (error) {
+    logServerError("home:in-stock-read-state", error);
     // Rotation memory is best-effort: a hiccup serves an unrotated page
     // instead of failing the shelf.
     return [];
@@ -85,7 +88,8 @@ async function recordSeenIds(
     await connectToDatabase();
     const merged = mergeSeenIds(seen, shownIds);
     await ExploreFeedState.updateOne({ sessionId }, { $set: { shownProductIds: merged } }, { upsert: true });
-  } catch {
+  } catch (error) {
+    logServerError("home:in-stock-write-state", error);
     // The page is already served; losing one rotation step is harmless.
   }
 }

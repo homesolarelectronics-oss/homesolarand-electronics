@@ -1,3 +1,4 @@
+import { logServerError } from "@/lib/server-log";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Category } from "@/models/Category";
 import type { CategoryDocument } from "@/models/Category";
@@ -424,7 +425,11 @@ export async function GET(request: Request) {
       conversion: current.conversion,
       currencySymbol,
     });
-  } catch {
-    return Response.json({ ok: false, error: "Failed to load overview data" }, { status: 500 });
+  } catch (error) {
+    logServerError("admin:overview", error);
+    return Response.json(
+      { ok: false, error: "Dashboard data could not be loaded. Please try again." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
   }
 }

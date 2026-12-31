@@ -256,7 +256,9 @@ export async function sendTestWhatsAppAction(
         mimeType: "application/pdf",
         data: pdf,
       });
-      if (!uploaded.ok) return actionError(uploaded.error);
+      if (!uploaded.ok) {
+        return actionError("WhatsApp could not upload the sample invoice. Check the Cloud API configuration and try again.");
+      }
       document = { id: uploaded.mediaId, filename: "INV-TEST.pdf" };
     }
 
@@ -277,7 +279,9 @@ export async function sendTestWhatsAppAction(
       document,
     });
 
-    if (!result.ok) return actionError(result.error);
+    if (!result.ok) {
+      return actionError("WhatsApp could not send the test message. Check the template, number and Cloud API credentials.");
+    }
 
     await recordAudit({
       actor: session,

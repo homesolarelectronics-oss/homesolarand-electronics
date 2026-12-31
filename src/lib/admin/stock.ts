@@ -6,6 +6,7 @@ export type StockRow = {
   sku: string;
   name: string;
   slug: string;
+  image?: string;
   categoryId: string;
   categoryName: string;
   publishStatus: StockPublishStatus;
