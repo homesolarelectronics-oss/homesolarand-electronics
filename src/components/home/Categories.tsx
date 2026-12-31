@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
@@ -96,9 +97,11 @@ export function Categories({ categories }: { categories: Category[] }) {
       <div className="group/categories container-page relative">
         <div className="grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((category) => (
-            <article
+            <motion.article
               key={category.id}
-              className="group relative h-[280px] overflow-hidden rounded-full bg-white sm:h-[300px]"
+              whileTap={{ scale: 0.96, rotateX: 5 }}
+              transition={{ type: "spring", stiffness: 400, damping: 17 }}
+              className="group relative h-[200px] sm:h-[280px] overflow-hidden rounded-[24px] bg-white transition-all duration-300 hover:shadow-[0_12px_32px_rgba(11,31,58,0.12)]"
             >
               <Link
                 href={`/category/${category.slug}`}
@@ -110,13 +113,12 @@ export function Categories({ categories }: { categories: Category[] }) {
                   alt={category.name}
                   fill
                   sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-contain p-2 pb-8 transition-transform duration-300 group-hover:scale-[1.03] sm:p-3 sm:pb-8"
+                  className="object-contain p-2 sm:p-3 transition-transform duration-300 group-hover:scale-[1.02]"
                 />
               </Link>
-              {/* Fades the photo into the text block at the bottom of the card. */}
-              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(7,21,39,0)_25%,rgba(7,21,39,0.7)_60%,rgba(7,21,39,0.97)_100%)]" />
-              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                <h3 className="line-clamp-2 text-[22px]! font-semibold! leading-tight! tracking-[-0.02em]! text-white sm:text-[26px]!">
+              <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(7,21,39,0)_20%,rgba(7,21,39,0.6)_60%,rgba(7,21,39,0.95)_100%)]" />
+              <div className="absolute inset-x-0 bottom-0 p-3 sm:p-4">
+                <h3 className="line-clamp-2 text-[18px]! font-semibold! leading-tight! tracking-[-0.02em]! text-white sm:text-[22px]!">
                   <Link
                     href={`/category/${category.slug}`}
                     className="transition-colors hover:text-amber"
@@ -124,20 +126,20 @@ export function Categories({ categories }: { categories: Category[] }) {
                     {category.name}
                   </Link>
                 </h3>
-                <p className="mt-1.5 line-clamp-2 text-[14px]! leading-snug! text-white/85 sm:text-[16px]!">
+                <p className="mt-1 line-clamp-2 text-[13px]! leading-snug! text-white/85 sm:text-[14px]!">
                   {category.description}
                 </p>
-                <div className="mt-2.5 flex justify-end">
+                <div className="mt-2 flex justify-end">
                   <Link
                     href={`/search?q=${encodeURIComponent(category.name)}`}
-                    className="category-view-all inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white px-4 py-1.5 text-[12px] font-semibold text-navy transition-colors"
+                    className="category-view-all inline-flex items-center gap-1.5 rounded-[6px] border border-white/25 bg-white px-3 py-1 text-[11px] font-semibold text-navy transition-colors"
                   >
                     View all {category.name}
-                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    <ArrowUpRight className="h-3 w-3" />
                   </Link>
                 </div>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
 

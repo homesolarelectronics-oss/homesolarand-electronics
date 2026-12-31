@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Compass, Home, Search, ShoppingCart, UserRound } from "lucide-react";
+import { Compass, Home, Search, UserRound } from "lucide-react";
 
 /**
  * Fixed bottom navigation for the mobile storefront.
@@ -17,31 +16,6 @@ import { Compass, Home, Search, ShoppingCart, UserRound } from "lucide-react";
  */
 export function MobileBottomNav() {
   const pathname = usePathname();
-  const [cartCount, setCartCount] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-
-    const load = async () => {
-      try {
-        const response = await fetch("/api/cart", { cache: "no-store" });
-        if (!active || !response.ok) return;
-        const data = (await response.json()) as { count?: number };
-        setCartCount(data.count ?? 0);
-      } catch {
-        // The badge is decorative; the cart page is the source of truth.
-      }
-    };
-
-    const onCartChanged = () => void load();
-
-    void load();
-    window.addEventListener("cart:changed", onCartChanged);
-    return () => {
-      active = false;
-      window.removeEventListener("cart:changed", onCartChanged);
-    };
-  }, []);
 
   const isProductPage = pathname?.startsWith("/product/") ?? false;
   if (isProductPage) return null;
@@ -100,27 +74,11 @@ export function MobileBottomNav() {
           </Link>
 
           <Link
-            href="/cart"
-            aria-label="Cart"
-            aria-current={isActive("/cart") ? "page" : undefined}
-            className={tabClass(isActive("/cart"))}
-          >
-            <span className="relative">
-              <ShoppingCart className="h-[22px] w-[22px]" strokeWidth={2} />
-              {cartCount > 0 ? (
-                <span className="absolute -right-2 -top-2 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border border-[#e85d10] bg-[#ff6b1a] px-1 text-[10px] font-bold leading-none text-[#111111]">
-                  {cartCount}
-                </span>
-              ) : null}
-            </span>
-            <span className={labelClass}>Cart</span>
-          </Link>
-
-          <Link
-            href="/account"
+            href="/login"
             aria-label="Account"
-            aria-current={isActive("/account") ? "page" : undefined}
-            className={tabClass(isActive("/account"))}
+            aria-current={isActive("/login") || isActive("/account") ? "page" : undefined}
+            className={tabClass(isActive("/login") || isActive("/account"))}
+            onClick={() => {}}
           >
             <UserRound className="h-[22px] w-[22px]" strokeWidth={2} />
             <span className={labelClass}>Account</span>

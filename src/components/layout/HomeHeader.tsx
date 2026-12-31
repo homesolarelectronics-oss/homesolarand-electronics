@@ -286,10 +286,13 @@ export function HomeHeader({
                 />
               </Link>
               <div className="flex min-w-0 items-center justify-end">
-                <HeaderCounts
-                  labels={{ wishlist: header.wishlistLabel, cart: header.cartLabel }}
-                  showWishlist={false}
-                />
+                <Link
+                  href="/login"
+                  aria-label="Account"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-white text-navy transition-colors hover:bg-brand hover:text-white hover:border-brand"
+                >
+                  <UserRound className="h-[22px] w-[22px]" strokeWidth={1.8} />
+                </Link>
               </div>
             </div>
 
