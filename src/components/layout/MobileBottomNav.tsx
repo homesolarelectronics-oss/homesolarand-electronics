@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Home, Search, UserRound } from "lucide-react";
+import { ShoppingCart, Home, Search } from "lucide-react";
 
 /**
  * Fixed bottom navigation for the mobile storefront.
  *
- * Five stops, with search as the main element: a raised circular button in the
- * middle so the primary action is the easiest target on a phone. The icons are
- * the same classic outline set the rest of the site uses (1.8 stroke, no fills)
- * so the bar reads as part of the existing chrome instead of a new icon family.
+ * Three stops, with search as the main element: a raised circular button in the
+ * middle so the primary action is the easiest target on a phone. Home and Cart
+ * sit as small outline tabs on either side; Search stays large and centred.
  *
  * Desktop never renders it: the bar and its page spacer are both `lg:hidden`.
  */
@@ -50,18 +49,8 @@ export function MobileBottomNav() {
             <span className={labelClass}>Home</span>
           </Link>
 
-          <Link
-            href="/categories"
-            aria-label="Explore categories"
-            aria-current={isActive("/categories") || isActive("/category/") ? "page" : undefined}
-            className={tabClass(isActive("/categories") || isActive("/category/"))}
-          >
-            <Compass className="h-[22px] w-[22px]" strokeWidth={2} />
-            <span className={labelClass}>Explore</span>
-          </Link>
-
           {/* Search is the main element: larger, raised, and filled with the
-              brand navy so it stands out from the four outline tabs. */}
+              brand navy so it stands out from the two outline tabs. */}
           <Link
             href="/search"
             aria-label="Search products"
@@ -74,14 +63,13 @@ export function MobileBottomNav() {
           </Link>
 
           <Link
-            href="/login"
-            aria-label="Account"
-            aria-current={isActive("/login") || isActive("/account") ? "page" : undefined}
-            className={tabClass(isActive("/login") || isActive("/account"))}
-            onClick={() => {}}
+            href="/cart"
+            aria-label="Cart"
+            aria-current={isActive("/cart") ? "page" : undefined}
+            className={tabClass(isActive("/cart"))}
           >
-            <UserRound className="h-[22px] w-[22px]" strokeWidth={2} />
-            <span className={labelClass}>Account</span>
+            <ShoppingCart className="h-[22px] w-[22px]" strokeWidth={2} />
+            <span className={labelClass}>Cart</span>
           </Link>
         </div>
       </div>
