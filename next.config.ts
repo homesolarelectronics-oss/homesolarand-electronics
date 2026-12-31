@@ -111,7 +111,6 @@ const nextConfig: NextConfig = {
       "www.shsrwanda.com",
       "homesolar.rw",
       "www.homesolar.rw",
-      "homesolar-brown.vercel.app",
     ];
     const canonicalHost = (() => {
       try { return new URL(siteUrl).host; } catch { return ""; }
