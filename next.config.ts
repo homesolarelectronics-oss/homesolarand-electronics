@@ -100,21 +100,30 @@ const nextConfig: NextConfig = {
     };
   },
   async redirects() {
-    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://homesolar.rw").replace(/\/$/, "");
+    const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://shrwanda.com").replace(/\/+$/, "");
+    // Misspelled/alternate domains that should land on the canonical site.
+    // Canonical domain is controlled by NEXT_PUBLIC_SITE_URL (Vercel env).
     const aliases = [
-      "shrwanda.com",
       "www.shrwanda.com",
       "sshrwanda.com",
       "www.sshrwanda.com",
       "shsrwanda.com",
       "www.shsrwanda.com",
+      "homesolar.rw",
+      "www.homesolar.rw",
+      "homesolar-brown.vercel.app",
     ];
-    return aliases.map((host) => ({
-      source: "/:path*",
-      has: [{ type: "host" as const, value: host }],
-      destination: `${siteUrl}/:path*`,
-      permanent: true,
-    }));
+    const canonicalHost = (() => {
+      try { return new URL(siteUrl).host; } catch { return ""; }
+    })();
+    return aliases
+      .filter((host) => host !== canonicalHost)
+      .map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: `${siteUrl}/:path*`,
+        permanent: true,
+      }));
   },
   async headers() {
     return [
