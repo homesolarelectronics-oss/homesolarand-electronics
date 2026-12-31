@@ -103,6 +103,14 @@ export function Footer({
                 ))}
               </div>
             ) : null}
+
+            <Link
+              href="/tools/solar-calculator"
+              className="mt-5 inline-flex items-center gap-2 text-[14px] font-medium text-[#1D4ED8] transition-colors hover:text-[#1E40AF]"
+            >
+              Solar calculator
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
 
           <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-[minmax(0,0.7fr)_minmax(0,0.7fr)_minmax(0,1fr)] xl:gap-10">

@@ -217,6 +217,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
               quoteHref={quoteHref}
               contactPhone={store.telephone || undefined}
               contactEmail={store.email || undefined}
+              deliveryNote={shipping.shippingNote}
+              paymentLabels={Object.entries(shipping.payments)
+                .filter(([, value]) => value === true)
+                .map(([key]) => ({ mtnMomo: "MTN MoMo", airtelMoney: "Airtel Money", cashOnDelivery: "Cash on delivery", bankTransfer: "Bank transfer", card: "Card" }[key] ?? key))}
             />
           </div>
 

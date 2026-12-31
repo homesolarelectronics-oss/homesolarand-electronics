@@ -23,6 +23,8 @@ type ProductBuyBoxProps = {
   quoteHref: string;
   contactPhone?: string;
   contactEmail?: string;
+  deliveryNote?: string;
+  paymentLabels?: string[];
 };
 
 export function ProductBuyBox({
@@ -30,6 +32,8 @@ export function ProductBuyBox({
   quoteHref,
   contactPhone,
   contactEmail,
+  deliveryNote,
+  paymentLabels,
 }: ProductBuyBoxProps) {
   const colors = product.options.colors;
   const sizes = product.options.sizes;
@@ -332,6 +336,27 @@ export function ProductBuyBox({
         <p className="mt-5 max-w-[56ch] text-[15px]! leading-[1.75]! text-muted">
           {product.shortDescription}
         </p>
+      ) : null}
+
+      {(deliveryNote || (paymentLabels && paymentLabels.length > 0)) ? (
+        <div className="mt-5 grid gap-3 rounded-[5px] bg-[#FAF8F4] p-4 text-[13px] leading-6 text-muted">
+          <div className="flex items-start justify-between gap-3">
+            <span className="font-semibold text-ink">Stock</span>
+            <span>{outOfStock ? "Out of stock" : stock <= 5 ? `Low stock (${stock} left)` : "In stock"}</span>
+          </div>
+          {deliveryNote ? (
+            <div className="flex items-start justify-between gap-3">
+              <span className="font-semibold text-ink">Delivery</span>
+              <span className="text-right">{deliveryNote}</span>
+            </div>
+          ) : null}
+          {paymentLabels && paymentLabels.length > 0 ? (
+            <div className="flex items-start justify-between gap-3">
+              <span className="font-semibold text-ink">Payments</span>
+              <span className="text-right">{paymentLabels.join(", ")}</span>
+            </div>
+          ) : null}
+        </div>
       ) : null}
 
       {hasColors || hasSizes ? (
