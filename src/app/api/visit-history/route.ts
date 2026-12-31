@@ -8,6 +8,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { sanitizePlainText } from "@/lib/sanitize";
 import { apiError, zodDetails } from "@/lib/api";
 import { hasValidOrigin } from "@/lib/request-security";
+import { getSetting } from "@/lib/admin/settings";
 
 const MAX_PRODUCTS = 12;
 const MAX_SEARCHES = 8;
@@ -21,6 +22,9 @@ const visitSchema = z
 
 export async function GET() {
   try {
+    const settings = await getSetting("personalization");
+    if (!settings.enabled) return NextResponse.json({ ok: true, products: [], searches: [] });
+
     const sessionId = await ensureSessionId();
     if (!sessionId) return NextResponse.json({ ok: true, products: [], searches: [] });
 
@@ -29,8 +33,8 @@ export async function GET() {
 
     return NextResponse.json({
       ok: true,
-      products: history?.productIds ?? [],
-      searches: history?.searchQueries ?? [],
+      products: settings.recentlyViewed.enabled ? history?.productIds ?? [] : [],
+      searches: settings.recentSearches.enabled ? history?.searchQueries ?? [] : [],
     });
   } catch {
     return NextResponse.json({ ok: false, error: "Failed to fetch history" }, { status: 500 });
@@ -62,10 +66,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: false, error: "Rate limit exceeded" }, { status: 429 });
     }
 
-    const productId = parsed.data.productId;
-    const searchQuery = parsed.data.searchQuery ? sanitizePlainText(parsed.data.searchQuery) : "";
+    const settings = await getSetting("personalization");
+    if (!settings.enabled) return NextResponse.json({ ok: true, ignored: true });
+
+    const productId = settings.recentlyViewed.enabled ? parsed.data.productId : undefined;
+    const searchQuery =
+      settings.recentSearches.enabled && parsed.data.searchQuery
+        ? sanitizePlainText(parsed.data.searchQuery)
+        : "";
     if (!productId && !searchQuery) {
-      return NextResponse.json({ ok: false, error: "Nothing to record" }, { status: 400 });
+      return NextResponse.json({ ok: true, ignored: true });
     }
 
     await connectToDatabase();

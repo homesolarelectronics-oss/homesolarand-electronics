@@ -9,6 +9,8 @@ import { ProductDetails } from "@/components/product/ProductDetails";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { CurrencySelector } from "@/components/currency/CurrencySelector";
 import { RelatedProducts } from "@/components/product/RelatedProducts";
+import { RecentlyViewed } from "@/components/product/RecentlyViewed";
+import { ProductViewTracker } from "@/components/product/ProductViewTracker";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSetting } from "@/lib/admin/settings";
 import { resolveStoreCurrency } from "@/lib/calculator";
@@ -146,6 +148,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <div className="mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-8">
         <JsonLd data={productSchema} />
         <JsonLd data={breadcrumb} />
+        <ProductViewTracker productId={product.id} />
 
         <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mb-6 sm:gap-x-6">
           <ProductBackButton fallbackHref={`/category/${product.category.slug}`} />
@@ -239,6 +242,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
             categorySlug={product.category.slug}
             categoryName={product.category.name}
           />
+
+          <RecentlyViewed excludeProductId={product.id} />
         </article>
       </div>
     </div>
