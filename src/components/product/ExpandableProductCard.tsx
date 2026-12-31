@@ -99,13 +99,13 @@ export function ExpandableProductCard({
                     role="dialog"
                     aria-modal="true"
                     aria-label={`${detail.name} quick view`}
-                    className="relative z-10 my-auto w-full max-w-[760px] overflow-hidden rounded-full border border-line bg-white shadow-[0_30px_80px_rgba(11,31,58,0.32)]"
+                    className="relative z-10 my-auto w-full max-w-[760px] overflow-hidden rounded-[5px] border border-line bg-white shadow-[0_30px_80px_rgba(11,31,58,0.32)]"
                   >
                     <button
                       type="button"
                       onClick={() => setOpen(false)}
                       aria-label="Close quick view"
-                      className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white/95 text-navy transition-colors hover:border-brand hover:text-brand"
+                      className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-[5px] border border-line bg-white/95 text-navy transition-colors hover:border-brand hover:text-brand"
                     >
                       <X className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
                     </button>
@@ -150,7 +150,7 @@ export function ExpandableProductCard({
                           <Link
                             href={`/product/${detail.slug}`}
                             onClick={() => setOpen(false)}
-                            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-navy px-5 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep"
+                            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[5px] bg-navy px-5 text-[13px] font-semibold text-white transition-colors hover:bg-navy-deep"
                           >
                             View full details
                             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -158,7 +158,7 @@ export function ExpandableProductCard({
                           <button
                             type="button"
                             onClick={() => setOpen(false)}
-                            className="inline-flex h-11 items-center justify-center rounded-full border border-line px-5 text-[13px] font-semibold text-ink transition-colors hover:border-navy"
+                            className="inline-flex h-11 items-center justify-center rounded-[5px] border border-line px-5 text-[13px] font-semibold text-ink transition-colors hover:border-navy"
                           >
                             Close
                           </button>
