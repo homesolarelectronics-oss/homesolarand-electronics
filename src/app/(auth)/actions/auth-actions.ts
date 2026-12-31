@@ -13,6 +13,8 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { recordAudit } from "@/lib/admin/audit";
 import { actionError, actionOk, fieldErrorsFromZod, runAction, type ActionResult } from "@/lib/admin/action-result";
 import { emailSchema } from "@/schemas/common";
+import { readSessionId } from "@/lib/session";
+import { mergeGuestWishlist } from "@/lib/store";
 
 const registerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100),
@@ -65,6 +67,7 @@ export async function registerAction(input: unknown): Promise<ActionResult<null>
       };
 
       await issueSessionCookie(session);
+      await mergeGuestWishlist(await readSessionId(), session.id).catch(() => 0);
 
       await recordAudit({
         actor: { email: customer.email, role: "customer" },
@@ -121,6 +124,7 @@ export async function loginAction(input: unknown): Promise<ActionResult<null>> {
     };
 
     await issueSessionCookie(session);
+    await mergeGuestWishlist(await readSessionId(), session.id).catch(() => 0);
 
     await recordAudit({
       actor: { id: session.id, email: session.email, role: "customer" },

@@ -245,10 +245,29 @@ export async function removeCartItem(
   return getCart(sessionId);
 }
 
-export async function getWishlist(sessionId: string): Promise<WishlistResponse> {
+export type WishlistOwner =
+  | string
+  | { sessionId?: string | null; customerId?: string | null };
+
+function normalizeWishlistOwner(owner: WishlistOwner): {
+  filter: Record<string, string>;
+  setOnInsert: Record<string, string>;
+} {
+  if (typeof owner === "string") {
+    return { filter: { sessionId: owner }, setOnInsert: { sessionId: owner } };
+  }
+  if (owner.customerId) {
+    return { filter: { customerId: owner.customerId }, setOnInsert: { customerId: owner.customerId } };
+  }
+  const sessionId = owner.sessionId ?? "";
+  return { filter: { sessionId }, setOnInsert: { sessionId } };
+}
+
+export async function getWishlist(owner: WishlistOwner): Promise<WishlistResponse> {
   await connectToDatabase();
   const context: PricingContext = { campaigns: await getPricingCampaigns(), now: new Date() };
-  const wishlist = (await Wishlist.findOne({ sessionId })
+  const { filter } = normalizeWishlistOwner(owner);
+  const wishlist = (await Wishlist.findOne(filter)
     .populate({ path: "products", populate: { path: "category" } })
     .lean()) as PopulatedWishlist | null;
 
@@ -262,24 +281,51 @@ export async function getWishlist(sessionId: string): Promise<WishlistResponse> 
   return { items, count: items.length };
 }
 
-export async function addToWishlist(sessionId: string, productId: string) {
+export async function addToWishlist(owner: WishlistOwner, productId: string) {
   await connectToDatabase();
   const product = await Product.findById(productId).select("_id").lean();
   if (!product) return null;
 
+  const { filter, setOnInsert } = normalizeWishlistOwner(owner);
   await Wishlist.findOneAndUpdate(
-    { sessionId },
-    { $setOnInsert: { sessionId }, $addToSet: { products: product._id } },
+    filter,
+    { $setOnInsert: setOnInsert, $addToSet: { products: product._id } },
     { upsert: true, returnDocument: "after" },
   );
 
-  return getWishlist(sessionId);
+  return getWishlist(owner);
 }
 
-export async function removeFromWishlist(sessionId: string, productId: string) {
+export async function removeFromWishlist(owner: WishlistOwner, productId: string) {
   await connectToDatabase();
-  await Wishlist.updateOne({ sessionId }, { $pull: { products: productId } });
-  return getWishlist(sessionId);
+  const { filter } = normalizeWishlistOwner(owner);
+  await Wishlist.updateOne(filter, { $pull: { products: productId } });
+  return getWishlist(owner);
+}
+
+/**
+ * Moves a guest wishlist onto the customer account after login/registration.
+ * Products already saved on the account are preserved.
+ */
+export async function mergeGuestWishlist(
+  sessionId: string | null | undefined,
+  customerId: string | null | undefined,
+): Promise<number> {
+  if (!sessionId || !customerId) return 0;
+  await connectToDatabase();
+  const guest = await Wishlist.findOne({ sessionId, customerId: null }).lean();
+  const products = guest?.products ?? [];
+  if (!guest) return 0;
+
+  if (products.length) {
+    await Wishlist.findOneAndUpdate(
+      { customerId },
+      { $setOnInsert: { customerId }, $addToSet: { products: { $each: products } } },
+      { upsert: true, returnDocument: "after" },
+    );
+  }
+  await Wishlist.deleteOne({ _id: guest._id, customerId: null });
+  return products.length;
 }
 
 export async function subscribeToNewsletter(email: string, source = "homepage") {
